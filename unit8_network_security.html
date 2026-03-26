@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 8 – Network Security & Revision</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04080f;
+    --surface: #080f1c;
+    --surface2: #0c1628;
+    --surface3: #101f35;
+    --border: #162540;
+    --accent-red: #ff2d55;
+    --accent-orange: #ff6b35;
+    --accent-yellow: #ffd60a;
+    --accent-green: #30d158;
+    --accent-blue: #0a84ff;
+    --accent-purple: #bf5af2;
+    --accent-cyan: #32ade6;
+    --text: #dce4f0;
+    --muted: #4a6080;
+    --code-bg: #020509;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent-red); border-radius: 3px; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 70px 32px 55px; text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255,45,85,.2) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 10% 110%, rgba(10,132,255,.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 90% 110%, rgba(191,90,242,.1) 0%, transparent 60%);
+  }
+  .hero::after {
+    content:''; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,45,85,.03) 40px, rgba(255,45,85,.03) 41px),
+                      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(10,132,255,.03) 40px, rgba(10,132,255,.03) 41px);
+  }
+  .hero-inner { position:relative; z-index:1; }
+  .unit-badge {
+    display:inline-block;
+    background: linear-gradient(135deg, #ff2d55, #bf5af2);
+    color:#fff; font-family:'Orbitron',monospace;
+    font-size:11px; font-weight:700; letter-spacing:3px;
+    padding:7px 20px; border-radius:20px; margin-bottom:22px;
+    text-transform:uppercase;
+  }
+  .hero h1 {
+    font-family:'Orbitron',monospace;
+    font-size: clamp(1.6rem,4vw,3rem);
+    font-weight:900; letter-spacing:-1px;
+    background: linear-gradient(135deg,#fff 20%,#ff6b35 50%,#ff2d55 80%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:10px; line-height:1.15;
+  }
+  .hero-sub { color:var(--muted); font-size:.95rem; margin-bottom:18px; }
+  .page-range {
+    display:inline-block; border:1px solid rgba(255,45,85,.3);
+    border-radius:8px; padding:6px 22px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent-red);
+    background:rgba(255,45,85,.05);
+  }
+  .threat-meter {
+    display:flex; justify-content:center; gap:8px; margin-top:22px; flex-wrap:wrap;
+  }
+  .threat-pill {
+    background:rgba(255,45,85,.08); border:1px solid rgba(255,45,85,.2);
+    border-radius:20px; padding:4px 14px; font-size:11px;
+    font-family:'JetBrains Mono',monospace; color:var(--accent-red);
+  }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position:sticky; top:0; z-index:200;
+    background:rgba(4,8,15,.92); backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    padding:9px 20px; display:flex; gap:8px; overflow-x:auto; white-space:nowrap;
+  }
+  .sticky-nav a {
+    color:var(--muted); text-decoration:none;
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    padding:5px 12px; border-radius:5px; transition:.2s; border:1px solid transparent;
+  }
+  .sticky-nav a:hover { color:var(--accent-red); border-color:rgba(255,45,85,.3); background:rgba(255,45,85,.05); }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 1080px; margin: 0 auto; padding: 0 22px 80px; }
+
+  /* ── SECTION TITLES ── */
+  .sec-title {
+    font-family:'Orbitron',monospace; font-size:10px;
+    letter-spacing:3px; color:var(--accent-red);
+    text-transform:uppercase; margin: 48px 0 20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .sec-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--accent-red),transparent); }
+
+  /* ── CARDS ── */
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; margin-bottom:36px; overflow:hidden;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .card:hover { border-color:var(--accent-red); box-shadow:0 0 30px rgba(255,45,85,.07); }
+  .card-head {
+    padding:22px 26px 18px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:flex-start; gap:14px;
+    background:linear-gradient(135deg,rgba(255,45,85,.04),transparent);
+  }
+  .card-emoji { font-size:2rem; flex-shrink:0; line-height:1; }
+  .card-head h2 { font-size:1.35rem; font-weight:700; color:#fff; margin-bottom:3px; font-family:'Orbitron',monospace; }
+  .card-head .sub { color:var(--muted); font-size:12.5px; }
+  .card-body { padding:22px 26px; }
+
+  /* ── INDEX ── */
+  .index-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+  .idx-item {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:9px; padding:11px 14px;
+    text-decoration:none; color:var(--text); font-size:13px;
+    display:flex; align-items:center; gap:10px; transition:.2s;
+  }
+  .idx-item:hover { border-color:var(--accent-red); color:var(--accent-red); transform:translateY(-2px); }
+  .idx-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent-purple); min-width:26px; }
+
+  /* ── TAGS ── */
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .tag {
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    padding:3px 10px; border-radius:4px; font-weight:600;
+  }
+  .t-red { background:rgba(255,45,85,.1); color:var(--accent-red); border:1px solid rgba(255,45,85,.25); }
+  .t-blue { background:rgba(10,132,255,.1); color:var(--accent-blue); border:1px solid rgba(10,132,255,.25); }
+  .t-green { background:rgba(48,209,88,.1); color:var(--accent-green); border:1px solid rgba(48,209,88,.25); }
+  .t-orange { background:rgba(255,107,53,.1); color:var(--accent-orange); border:1px solid rgba(255,107,53,.25); }
+  .t-purple { background:rgba(191,90,242,.1); color:var(--accent-purple); border:1px solid rgba(191,90,242,.25); }
+  .t-yellow { background:rgba(255,214,10,.1); color:var(--accent-yellow); border:1px solid rgba(255,214,10,.25); }
+
+  /* ── DEF BOX ── */
+  .def-box {
+    background:var(--surface2); border-left:3px solid var(--accent-red);
+    border-radius:0 10px 10px 0; padding:14px 18px; margin-bottom:18px; font-size:14px; color:#b8c8dc;
+  }
+
+  /* ── GRID ── */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:16px; }
+  @media(max-width:640px){ .g2,.g3 { grid-template-columns:1fr; } }
+  .ibox {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:10px; padding:15px;
+  }
+  .ibox h4 {
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:2px; text-transform:uppercase; margin-bottom:10px;
+    color:var(--accent-orange);
+  }
+  .ibox ul { list-style:none; font-size:13px; }
+  .ibox ul li { padding:2.5px 0; display:flex; gap:8px; }
+  .ibox ul li::before { content:'▸'; color:var(--accent-red); flex-shrink:0; }
+
+  /* ── CODE ── */
+  .code-block { background:var(--code-bg); border:1px solid var(--border); border-radius:11px; margin:14px 0; overflow:hidden; }
+  .code-label { background:rgba(255,45,85,.08); padding:6px 14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); border-bottom:1px solid var(--border); letter-spacing:1px; }
+  .code-block pre { padding:16px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.65; overflow-x:auto; }
+  .cmd { color:#4ade80; }
+  .comment { color:var(--muted); font-style:italic; }
+  .val { color:#fbbf24; }
+  .out { color:#c084fc; }
+  .err { color:var(--accent-red); }
+  .ok { color:var(--accent-green); }
+
+  /* ── TABLE ── */
+  .tbl { width:100%; border-collapse:collapse; margin:16px 0; font-size:13px; }
+  .tbl th { background:var(--surface2); color:var(--accent-cyan); font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:1px; padding:10px 13px; text-align:left; border:1px solid var(--border); }
+  .tbl td { padding:9px 13px; border:1px solid var(--border); color:#b8c8dc; }
+  .tbl tr:hover td { background:rgba(255,45,85,.03); }
+  .tbl td.danger { color:var(--accent-red); font-weight:600; }
+  .tbl td.safe { color:var(--accent-green); font-weight:600; }
+  .tbl td.warn { color:var(--accent-yellow); }
+
+  /* ── FLOW ── */
+  .flowchart { background:var(--code-bg); border:1px solid var(--border); border-radius:12px; padding:20px; margin:16px 0; overflow-x:auto; }
+  .flowchart h4 { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--accent-orange); text-transform:uppercase; margin-bottom:14px; }
+  .flow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .fs { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 13px; font-size:12px; text-align:center; min-width:90px; }
+  .fs.start { border-color:var(--accent-green); color:var(--accent-green); }
+  .fs.end { border-color:var(--accent-red); color:var(--accent-red); }
+  .fs.mid { border-color:var(--accent-blue); color:var(--accent-blue); }
+  .fs.warn { border-color:var(--accent-yellow); color:var(--accent-yellow); }
+  .fs.proc { border-color:var(--accent-purple); color:var(--accent-purple); }
+  .fa { color:var(--muted); font-size:18px; }
+
+  /* ── ATTACK CARD ── */
+  .attack-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin:16px 0; }
+  .attack-item {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:12px; padding:16px; border-top:3px solid var(--accent-red);
+    transition:.2s;
+  }
+  .attack-item:hover { border-color:var(--accent-red); box-shadow:0 4px 20px rgba(255,45,85,.1); }
+  .attack-item h3 { color:#fff; font-size:.95rem; font-weight:700; margin-bottom:6px; display:flex; gap:8px; align-items:center; }
+  .attack-item p { color:#7a94b0; font-size:12.5px; line-height:1.6; }
+  .attack-item .atag { margin-top:8px; }
+
+  /* ── ADV/DISADV ── */
+  .adg { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+  @media(max-width:540px){ .adg { grid-template-columns:1fr; } }
+  .ab { border-radius:10px; padding:14px; }
+  .ab.g { background:rgba(48,209,88,.06); border:1px solid rgba(48,209,88,.2); }
+  .ab.r { background:rgba(255,45,85,.06); border:1px solid rgba(255,45,85,.2); }
+  .ab h5 { font-size:12px; font-weight:700; margin-bottom:8px; }
+  .ab.g h5 { color:var(--accent-green); }
+  .ab.r h5 { color:var(--accent-red); }
+  .ab ul { list-style:none; font-size:12.5px; }
+  .ab.g ul li::before { content:'✅ '; }
+  .ab.r ul li::before { content:'❌ '; }
+  .ab ul li { padding:2px 0; }
+
+  /* ── EXAM BOX ── */
+  .exam-box {
+    background:linear-gradient(135deg,rgba(255,214,10,.06),rgba(255,107,53,.04));
+    border:1px solid rgba(255,214,10,.25); border-radius:12px; padding:18px; margin:16px 0;
+  }
+  .exam-box h4 { color:var(--accent-yellow); font-size:12.5px; margin-bottom:10px; font-family:'JetBrains Mono',monospace; letter-spacing:1px; }
+  .exam-box ol { font-size:13px; padding-left:18px; }
+  .exam-box ol li { padding:3px 0; }
+
+  /* ── REALTIME ── */
+  .rt-box { background:var(--code-bg); border:1px dashed rgba(48,209,88,.3); border-radius:10px; padding:15px; margin:13px 0; }
+  .rt-box h4 { color:var(--accent-green); font-size:11px; font-family:'JetBrains Mono',monospace; letter-spacing:1px; margin-bottom:8px; }
+  .rt-box p { font-size:13px; color:#94a3b8; }
+
+  /* ── DIAGRAM ASCII ── */
+  .diagram { background:var(--code-bg); border:1px solid var(--border); border-radius:12px; padding:18px; margin:16px 0; font-family:'JetBrains Mono',monospace; font-size:12px; color:#64c8ff; white-space:pre; overflow-x:auto; line-height:1.7; }
+
+  /* ── TOOL CARDS ── */
+  .tool-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin:16px 0; }
+  .tool-card {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:11px; padding:15px; transition:.2s;
+  }
+  .tool-card:hover { border-color:var(--accent-blue); }
+  .tool-card h3 { font-size:.9rem; font-weight:700; color:var(--accent-cyan); margin-bottom:5px; }
+  .tool-card p { font-size:12px; color:var(--muted); line-height:1.55; }
+  .tool-card .tport { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent-orange); margin-top:6px; }
+
+  /* ── EXAM NOTE ── */
+  .exam-note {
+    background:rgba(255,214,10,.05); border:1px solid rgba(255,214,10,.2);
+    border-radius:10px; padding:14px 16px; margin:12px 0; font-size:13px;
+  }
+  .exam-note strong { color:var(--accent-yellow); }
+
+  /* ── REVISION GRID ── */
+  .rev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin:16px 0; }
+  .rev-item {
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px;
+    border-left:3px solid var(--accent-purple);
+  }
+  .rev-item h4 { color:var(--accent-purple); font-size:13px; font-weight:700; margin-bottom:8px; }
+  .rev-item ul { list-style:none; font-size:12.5px; }
+  .rev-item ul li { padding:2px 0; color:#94a3b8; }
+  .rev-item ul li::before { content:'→ '; color:var(--accent-cyan); }
+
+  /* ── CONCLUSION ── */
+  .conclusion {
+    background:linear-gradient(135deg,rgba(255,45,85,.1),rgba(191,90,242,.08));
+    border:1px solid rgba(255,45,85,.3); border-radius:18px; padding:32px; margin:44px 0; text-align:center;
+  }
+  .conclusion h2 { font-family:'Orbitron',monospace; color:#fff; font-size:1.4rem; margin-bottom:14px; }
+  .conclusion p { color:#7a94b0; font-size:14px; max-width:720px; margin:0 auto 10px; }
+
+  /* ── SUMMARY TABLE ── */
+  .summary-wrap { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px; margin:44px 0; overflow-x:auto; }
+
+  /* ── KEY POINT BOX ── */
+  .kp { display:flex; gap:10px; background:rgba(10,132,255,.06); border:1px solid rgba(10,132,255,.2); border-radius:8px; padding:12px 15px; margin:10px 0; font-size:13px; }
+  .kp .icon { flex-shrink:0; }
+
+  /* target highlight */
+  :target { animation: glow 1.8s ease; }
+  @keyframes glow { 0% { box-shadow:0 0 0 3px var(--accent-red); } 100% { box-shadow:none; } }
+
+  .mt16 { margin-top:16px; }
+  .mb16 { margin-bottom:16px; }
+  strong { color:#e2e8f0; }
+
+  /* CIA TRIAD visual */
+  .cia { display:flex; gap:12px; margin:16px 0; flex-wrap:wrap; }
+  .cia-card { flex:1; min-width:160px; border-radius:12px; padding:18px; text-align:center; }
+  .cia-card.c { background:rgba(10,132,255,.08); border:1px solid rgba(10,132,255,.3); }
+  .cia-card.i { background:rgba(48,209,88,.08); border:1px solid rgba(48,209,88,.3); }
+  .cia-card.a { background:rgba(255,214,10,.08); border:1px solid rgba(255,214,10,.3); }
+  .cia-card h3 { font-family:'Orbitron',monospace; font-size:1.3rem; margin-bottom:4px; }
+  .cia-card.c h3 { color:var(--accent-blue); }
+  .cia-card.i h3 { color:var(--accent-green); }
+  .cia-card.a h3 { color:var(--accent-yellow); }
+  .cia-card p { font-size:12px; color:var(--muted); }
+  .cia-card .word { font-size:.75rem; font-weight:700; margin-bottom:6px; color:#94a3b8; }
+
+  /* severity */
+  .sev { display:inline-block; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+  .sev.crit { background:rgba(255,45,85,.15); color:var(--accent-red); }
+  .sev.high { background:rgba(255,107,53,.15); color:var(--accent-orange); }
+  .sev.med { background:rgba(255,214,10,.15); color:var(--accent-yellow); }
+  .sev.low { background:rgba(48,209,88,.15); color:var(--accent-green); }
+
+  /* final revision big cards */
+  .final-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px;
+    border-top:2px solid var(--accent-purple);
+  }
+  .final-card h3 { font-family:'Orbitron',monospace; color:var(--accent-purple); font-size:1rem; margin-bottom:14px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="unit-badge">⚠ UNIT 8</div>
+    <h1>🔴 Network Security<br>& Revision</h1>
+    <p class="hero-sub">Threats · Attacks · Defenses · Tools · Exam Notes · Full Revision</p>
+    <div class="page-range">📄 Pages 146 – 150</div>
+    <div class="threat-meter">
+      <span class="threat-pill">🔥 CRITICAL UNIT</span>
+      <span class="threat-pill">⚡ EXAM FOCUSED</span>
+      <span class="threat-pill">🛡️ SECURITY CORE</span>
+      <span class="threat-pill">📋 FINAL REVISION</span>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <a href="#index">📋 Index</a>
+  <a href="#security">🛡️ Security Basics</a>
+  <a href="#cia">🔐 CIA Triad</a>
+  <a href="#attacks">💀 Attacks</a>
+  <a href="#malware">🦠 Malware</a>
+  <a href="#social">🎭 Social Eng.</a>
+  <a href="#tools">🔧 Tools</a>
+  <a href="#firewall">🔥 Firewall</a>
+  <a href="#encryption">🔑 Encryption</a>
+  <a href="#exam">📝 Exam Notes</a>
+  <a href="#revision">📚 Full Revision</a>
+  <a href="#summary">📊 Summary</a>
+  <a href="#conclusion">🏁 Conclusion</a>
+</nav>
+
+<div class="wrapper">
+
+<!-- ══════════════════════════════════ INDEX -->
+<section id="index">
+  <div class="sec-title">📋 Index — Navigate to Any Topic</div>
+  <div class="index-grid">
+    <a class="idx-item" href="#security"><span class="idx-num">146</span>🛡️ Network Security Basics</a>
+    <a class="idx-item" href="#attacks"><span class="idx-num">147</span>💀 Types of Attacks</a>
+    <a class="idx-item" href="#tools"><span class="idx-num">148</span>🔧 Security Tools & Firewalls</a>
+    <a class="idx-item" href="#exam"><span class="idx-num">149</span>📝 Exam-Oriented Notes</a>
+    <a class="idx-item" href="#revision"><span class="idx-num">150</span>📚 Full Computer Networks Revision</a>
+    <!-- Sub-topics -->
+    <a class="idx-item" href="#cia">🔐 CIA Triad</a>
+    <a class="idx-item" href="#malware">🦠 Malware Types</a>
+    <a class="idx-item" href="#social">🎭 Social Engineering</a>
+    <a class="idx-item" href="#firewall">🔥 Firewalls</a>
+    <a class="idx-item" href="#encryption">🔑 Encryption</a>
+    <a class="idx-item" href="#vpn">🌐 VPN</a>
+    <a class="idx-item" href="#ids">🚨 IDS/IPS</a>
+    <a class="idx-item" href="#summary">📊 Master Summary Table</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PAGE 146 — SECURITY BASICS -->
+<section id="security">
+  <div class="sec-title">🛡️ Page 146 — Network Security Basics</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-emoji">🛡️</div>
+      <div>
+        <h2>Network Security</h2>
+        <div class="sub">Protecting data, systems, and networks from unauthorized access, misuse, or destruction</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>Network Security</strong> is the practice of implementing policies, processes, and technologies to protect the integrity, confidentiality, and availability of computer networks and data. It guards against threats from inside and outside the organization.</div>
+
+      <div class="tags">
+        <span class="tag t-red">🔒 Core Concept</span>
+        <span class="tag t-blue">All OSI Layers</span>
+        <span class="tag t-green">Defense in Depth</span>
+        <span class="tag t-purple">CIA Triad Foundation</span>
+      </div>
+
+      <!-- CIA TRIAD -->
+      <div id="cia">
+        <h3 style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:20px 0 12px;">🔐 The CIA Triad — Foundation of Security</h3>
+        <div class="cia">
+          <div class="cia-card c">
+            <h3>C</h3>
+            <div class="word">CONFIDENTIALITY</div>
+            <p>Only authorized users can access data. Encryption, access control, passwords.</p>
+            <br><small style="color:#4a6080;">🔑 Examples: HTTPS, SSH, file permissions</small>
+          </div>
+          <div class="cia-card i">
+            <h3>I</h3>
+            <div class="word">INTEGRITY</div>
+            <p>Data is accurate and unaltered. No unauthorized modification.</p>
+            <br><small style="color:#4a6080;">🔐 Examples: Checksums, hashing (MD5/SHA), digital signatures</small>
+          </div>
+          <div class="cia-card a">
+            <h3>A</h3>
+            <div class="word">AVAILABILITY</div>
+            <p>Systems and data are accessible when needed by authorized users.</p>
+            <br><small style="color:#4a6080;">⚡ Examples: Backups, redundancy, DDoS protection</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="ibox">
+          <h4>📌 Security Goals</h4>
+          <ul>
+            <li>Prevent unauthorized access</li>
+            <li>Protect sensitive data</li>
+            <li>Ensure system availability</li>
+            <li>Maintain data integrity</li>
+            <li>Detect & respond to threats</li>
+            <li>Comply with regulations (GDPR)</li>
+          </ul>
+        </div>
+        <div class="ibox">
+          <h4>🏗️ Security Layers</h4>
+          <ul>
+            <li><strong>Physical</strong> — Locks, CCTV, access cards</li>
+            <li><strong>Network</strong> — Firewall, VPN, IDS/IPS</li>
+            <li><strong>Host</strong> — Antivirus, OS hardening</li>
+            <li><strong>Application</strong> — WAF, input validation</li>
+            <li><strong>Data</strong> — Encryption, backup</li>
+            <li><strong>User</strong> — Training, MFA</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Defense in Depth -->
+      <div class="flowchart">
+        <h4>🔁 Defense in Depth — Layered Security Model</h4>
+        <div class="flow">
+          <div class="fs start">🌍 Internet<br><small>Untrusted</small></div>
+          <div class="fa">→</div>
+          <div class="fs mid">🔥 Firewall<br><small>Layer 1</small></div>
+          <div class="fa">→</div>
+          <div class="fs warn">🚨 IDS/IPS<br><small>Layer 2</small></div>
+          <div class="fa">→</div>
+          <div class="fs proc">🌐 DMZ<br><small>Layer 3</small></div>
+          <div class="fa">→</div>
+          <div class="fs mid">🔐 VPN/Auth<br><small>Layer 4</small></div>
+          <div class="fa">→</div>
+          <div class="fs start">🏢 Internal<br><small>Network</small></div>
+        </div>
+      </div>
+
+      <div class="diagram">NETWORK SECURITY ARCHITECTURE
+
+Internet (Untrusted Zone)
+        │
+   [Perimeter Firewall]  ← First line of defense
+        │
+   [DMZ - Demilitarized Zone]
+   ┌────┴────┐
+  [Web]  [Mail]  ← Public-facing servers
+   Server  Server
+        │
+   [Internal Firewall]  ← Second firewall
+        │
+   [Internal LAN] ← Trusted Zone
+   ┌────┬────┬────┐
+  [PC] [DB] [File] [Printers]
+        │
+   [IDS/IPS]  ← Monitors internal traffic
+        │
+   [SIEM]  ← Logs & alerts everything</div>
+
+      <div class="g2">
+        <div class="ibox">
+          <h4>🔑 Authentication Methods</h4>
+          <ul>
+            <li><strong>Something you know</strong> — Password, PIN</li>
+            <li><strong>Something you have</strong> — Token, smart card</li>
+            <li><strong>Something you are</strong> — Biometrics (fingerprint)</li>
+            <li><strong>MFA</strong> — Two or more factors combined</li>
+            <li><strong>SSO</strong> — Single Sign-On</li>
+          </ul>
+        </div>
+        <div class="ibox">
+          <h4>📋 Security Policies</h4>
+          <ul>
+            <li>Acceptable Use Policy (AUP)</li>
+            <li>Password Policy (length, complexity)</li>
+            <li>Incident Response Policy</li>
+            <li>Data Backup Policy</li>
+            <li>Access Control Policy</li>
+            <li>BYOD Policy</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Basic Security Commands</div>
+        <pre><span class="cmd">ufw status verbose</span>              <span class="comment"># UFW firewall status</span>
+<span class="cmd">ufw enable</span>                      <span class="comment"># Enable firewall</span>
+<span class="cmd">ufw allow 22/tcp</span>               <span class="comment"># Allow SSH</span>
+<span class="cmd">ufw deny 23</span>                    <span class="comment"># Block Telnet</span>
+<span class="cmd">passwd username</span>                <span class="comment"># Change user password</span>
+<span class="cmd">chmod 700 secret.txt</span>           <span class="comment"># Restrict file access</span>
+<span class="cmd">chown root:root /etc/passwd</span>    <span class="comment"># Set file ownership</span>
+<span class="cmd">last</span>                           <span class="comment"># View login history</span>
+<span class="cmd">who</span>                            <span class="comment"># Who is logged in</span>
+<span class="cmd">cat /var/log/auth.log</span>          <span class="comment"># Auth/security logs</span>
+<span class="cmd">fail2ban-client status</span>         <span class="comment"># Brute-force protection</span></pre>
+      </div>
+
+      <div class="rt-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>A bank uses <strong>multi-layer security</strong>: HTTPS encrypts your connection (confidentiality), transaction records use SHA-256 hashing (integrity), servers run in HA clusters with backups (availability). When you log in, MFA sends an OTP to your phone — combining "something you know" (password) + "something you have" (phone).</p>
+      </div>
+
+      <div class="exam-box">
+        <h4>🧠 Exercises — Network Security Basics</h4>
+        <ol>
+          <li>Define the CIA triad and give one example for each.</li>
+          <li>What is "Defense in Depth"?</li>
+          <li>Name three authentication factors.</li>
+          <li>What is the difference between authentication and authorization?</li>
+          <li>Why is a DMZ used in network security?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PAGE 147 — ATTACKS -->
+<section id="attacks">
+  <div class="sec-title">💀 Page 147 — Types of Attacks</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-emoji">💀</div>
+      <div>
+        <h2>Types of Network Attacks</h2>
+        <div class="sub">Active attacks, passive attacks, malware, social engineering & more</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 A <strong>network attack</strong> is any deliberate action aimed at compromising the security, integrity, or availability of a computer network or its data. Attacks can be <strong>passive</strong> (eavesdropping) or <strong>active</strong> (disruption, modification).</div>
+
+      <div class="tags">
+        <span class="tag t-red">⚠️ Passive Attacks</span>
+        <span class="tag t-orange">🔥 Active Attacks</span>
+        <span class="tag t-purple">🦠 Malware</span>
+        <span class="tag t-yellow">🎭 Social Engineering</span>
+      </div>
+
+      <!-- Active vs Passive -->
+      <table class="tbl">
+        <tr><th>Category</th><th>Type</th><th>Description</th><th>CIA Impact</th><th>Severity</th></tr>
+        <tr><td>Passive</td><td>Eavesdropping/Sniffing</td><td>Intercept network traffic silently</td><td>Confidentiality</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Passive</td><td>Traffic Analysis</td><td>Analyze patterns without reading content</td><td>Confidentiality</td><td><span class="sev med">MED</span></td></tr>
+        <tr><td>Active</td><td>DoS / DDoS</td><td>Overwhelm server to deny service</td><td>Availability</td><td><span class="sev crit">CRITICAL</span></td></tr>
+        <tr><td>Active</td><td>Man-in-the-Middle (MITM)</td><td>Intercept & alter communication</td><td>All Three</td><td><span class="sev crit">CRITICAL</span></td></tr>
+        <tr><td>Active</td><td>Replay Attack</td><td>Capture & resend valid data packets</td><td>Integrity</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Active</td><td>ARP Spoofing</td><td>Send fake ARP replies, redirect traffic</td><td>Confidentiality</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Active</td><td>DNS Poisoning</td><td>Inject false DNS records</td><td>Integrity</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Active</td><td>SQL Injection</td><td>Inject malicious SQL into web forms</td><td>All Three</td><td><span class="sev crit">CRITICAL</span></td></tr>
+        <tr><td>Active</td><td>XSS</td><td>Inject scripts into web pages</td><td>Confidentiality</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Active</td><td>Brute Force</td><td>Try all password combinations</td><td>Confidentiality</td><td><span class="sev high">HIGH</span></td></tr>
+        <tr><td>Active</td><td>Session Hijacking</td><td>Steal/take over active user session</td><td>Confidentiality</td><td><span class="sev crit">CRITICAL</span></td></tr>
+        <tr><td>Social Eng.</td><td>Phishing</td><td>Fake emails/sites to steal credentials</td><td>Confidentiality</td><td><span class="sev crit">CRITICAL</span></td></tr>
+      </table>
+
+      <!-- Attack Cards -->
+      <h3 style="color:#fff; margin:20px 0 12px; font-size:1rem; font-family:'Orbitron',monospace;">💥 Major Attack Deep-Dives</h3>
+      <div class="attack-grid">
+        <div class="attack-item">
+          <h3>🌊 DoS / DDoS</h3>
+          <p><strong>Denial of Service</strong> — floods a server with traffic until it crashes. <strong>DDoS</strong> uses thousands of compromised devices (botnet) to amplify the attack.</p>
+          <div class="atag"><span class="sev crit">CRITICAL</span> <span class="tag t-red" style="font-size:10px;">Availability</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>🕵️ Man-in-the-Middle</h3>
+          <p>Attacker secretly intercepts and potentially alters communication between two parties who think they're communicating directly.</p>
+          <div class="atag"><span class="sev crit">CRITICAL</span> <span class="tag t-orange" style="font-size:10px;">All CIA</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>🎣 Phishing</h3>
+          <p>Fraudulent emails/sites disguised as legitimate to steal login credentials, credit card numbers, or install malware.</p>
+          <div class="atag"><span class="sev crit">CRITICAL</span> <span class="tag t-purple" style="font-size:10px;">Social Eng.</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>💉 SQL Injection</h3>
+          <p>Inserting malicious SQL code into input fields to manipulate database queries. Can dump entire databases or bypass login.</p>
+          <div class="atag"><span class="sev crit">CRITICAL</span> <span class="tag t-red" style="font-size:10px;">Data Breach</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>📡 ARP Spoofing</h3>
+          <p>Sending forged ARP replies to associate attacker's MAC with a victim's IP, redirecting all traffic through attacker.</p>
+          <div class="atag"><span class="sev high">HIGH</span> <span class="tag t-orange" style="font-size:10px;">MITM enabler</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>☠️ DNS Poisoning</h3>
+          <p>Corrupting DNS cache with false records, redirecting users to malicious websites even when typing correct URLs.</p>
+          <div class="atag"><span class="sev high">HIGH</span> <span class="tag t-yellow" style="font-size:10px;">Integrity</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>🔁 Replay Attack</h3>
+          <p>Capturing a valid authentication packet and retransmitting it to gain unauthorized access, bypassing authentication.</p>
+          <div class="atag"><span class="sev high">HIGH</span> <span class="tag t-blue" style="font-size:10px;">Auth bypass</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>🔨 Brute Force</h3>
+          <p>Systematically trying every possible password combination until the correct one is found. Dictionary attacks use common words.</p>
+          <div class="atag"><span class="sev high">HIGH</span> <span class="tag t-red" style="font-size:10px;">Password attack</span></div>
+        </div>
+        <div class="attack-item">
+          <h3>🕷️ Zero-Day</h3>
+          <p>Exploiting unknown vulnerabilities before the vendor has released a patch. Extremely dangerous as no defense exists yet.</p>
+          <div class="atag"><span class="sev crit">CRITICAL</span> <span class="tag t-orange" style="font-size:10px;">Unknown threat</span></div>
+        </div>
+      </div>
+
+      <!-- Malware Section -->
+      <h3 id="malware" style="color:#fff; margin:24px 0 12px; font-size:1rem; font-family:'Orbitron',monospace;">🦠 Malware Types</h3>
+      <table class="tbl">
+        <tr><th>Malware Type</th><th>Definition</th><th>How It Spreads</th><th>Impact</th><th>Example</th></tr>
+        <tr><td>🦠 Virus</td><td>Self-replicating code that attaches to programs</td><td>Infected files, USB</td><td>File corruption</td><td>ILOVEYOU</td></tr>
+        <tr><td>🪱 Worm</td><td>Self-replicates across network without host file</td><td>Network, email</td><td>Network congestion</td><td>WannaCry</td></tr>
+        <tr><td>🐴 Trojan</td><td>Disguised as legitimate software</td><td>Downloads, email</td><td>Backdoor access</td><td>Zeus Trojan</td></tr>
+        <tr><td>💰 Ransomware</td><td>Encrypts files, demands ransom payment</td><td>Phishing, exploit</td><td>Data lockdown</td><td>LockBit</td></tr>
+        <tr><td>🕵️ Spyware</td><td>Monitors user activity secretly</td><td>Bundled software</td><td>Data theft</td><td>Pegasus</td></tr>
+        <tr><td>📢 Adware</td><td>Displays unwanted advertisements</td><td>Freeware bundles</td><td>Performance hit</td><td>Fireball</td></tr>
+        <tr><td>🤖 Botnet</td><td>Network of infected devices (zombies)</td><td>Malware infection</td><td>DDoS, spam</td><td>Mirai</td></tr>
+        <tr><td>🔑 Keylogger</td><td>Records every keystroke</td><td>Trojan, USB</td><td>Credential theft</td><td>Olympic Vision</td></tr>
+        <tr><td>🌱 Rootkit</td><td>Hides malware at OS/kernel level</td><td>Admin exploit</td><td>Full control</td><td>Necurs</td></tr>
+        <tr><td>🧨 Logic Bomb</td><td>Triggers malicious code at specific time/event</td><td>Insider threat</td><td>Data destruction</td><td>Time-triggered</td></tr>
+      </table>
+
+      <!-- Social Engineering -->
+      <h3 id="social" style="color:#fff; margin:24px 0 12px; font-size:1rem; font-family:'Orbitron',monospace;">🎭 Social Engineering Attacks</h3>
+      <div class="g2">
+        <div class="ibox">
+          <h4>🎭 Attack Types</h4>
+          <ul>
+            <li><strong>Phishing</strong> — Fake email to steal data</li>
+            <li><strong>Spear Phishing</strong> — Targeted phishing on a specific person</li>
+            <li><strong>Whaling</strong> — Targeting C-level executives</li>
+            <li><strong>Vishing</strong> — Voice/phone-based phishing</li>
+            <li><strong>Smishing</strong> — SMS-based phishing</li>
+            <li><strong>Baiting</strong> — Leaving infected USB drives</li>
+            <li><strong>Tailgating</strong> — Following into secure areas</li>
+            <li><strong>Pretexting</strong> — Creating a fake scenario</li>
+          </ul>
+        </div>
+        <div class="ibox">
+          <h4>🛡️ Social Eng. Defenses</h4>
+          <ul>
+            <li>Security awareness training</li>
+            <li>Verify caller identity always</li>
+            <li>Never click suspicious links</li>
+            <li>Check email sender domains</li>
+            <li>Use email filtering/spam detection</li>
+            <li>Report suspicious activity</li>
+            <li>Multi-factor authentication</li>
+            <li>Zero-trust security model</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- DDoS Flow -->
+      <div class="flowchart">
+        <h4>🌊 DDoS Attack Flow</h4>
+        <div class="flow">
+          <div class="fs end">Attacker<br><small>Master</small></div>
+          <div class="fa">→</div>
+          <div class="fs proc">Command &<br>Control Server</div>
+          <div class="fa">→</div>
+          <div class="fs warn">Botnet<br><small>1000s of bots</small></div>
+          <div class="fa">→</div>
+          <div class="fs end">🎯 Target<br><small>Server</small></div>
+          <div class="fa">→</div>
+          <div class="fs end">💥 Crash<br><small>Unavailable</small></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Attack Detection Commands</div>
+        <pre><span class="comment"># Detect port scanning</span>
+<span class="cmd">tcpdump -i eth0 'tcp[tcpflags] & (tcp-syn) != 0'</span>
+
+<span class="comment"># Monitor active connections</span>
+<span class="cmd">netstat -an | grep ESTABLISHED</span>
+<span class="cmd">ss -tn state established</span>
+
+<span class="comment"># Check for brute force attempts</span>
+<span class="cmd">grep "Failed password" /var/log/auth.log | tail -20</span>
+<span class="cmd">fail2ban-client status sshd</span>
+
+<span class="comment"># Monitor unusual traffic</span>
+<span class="cmd">iftop -i eth0</span>                  <span class="comment"># Real-time bandwidth</span>
+<span class="cmd">nethogs eth0</span>                   <span class="comment"># Per-process bandwidth</span>
+<span class="cmd">nmap -sS 192.168.1.0/24</span>       <span class="comment"># Scan your network</span>
+
+<span class="comment"># Check ARP table for spoofing</span>
+<span class="cmd">arp -a</span>
+<span class="cmd">arping -c 3 192.168.1.1</span></pre>
+      </div>
+
+      <div class="rt-box">
+        <h4>🌍 REAL-TIME EXAMPLE — DDoS on Netflix</h4>
+        <p>In major DDoS attacks, hackers deploy botnets of <strong>100,000+ compromised IoT devices</strong> (cameras, routers) to flood a target with <strong>1+ Tbps</strong> of traffic. Netflix and AWS use <strong>DDoS scrubbing centers</strong> and <strong>Anycast routing</strong> to absorb and filter attack traffic before it reaches production servers.</p>
+      </div>
+
+      <div class="exam-box">
+        <h4>🧠 Exercises — Types of Attacks</h4>
+        <ol>
+          <li>What is the difference between DoS and DDoS?</li>
+          <li>Explain how a Man-in-the-Middle attack works.</li>
+          <li>What CIA property does ransomware primarily attack?</li>
+          <li>Differentiate between a virus, worm, and Trojan.</li>
+          <li>What is spear phishing? How is it different from regular phishing?</li>
+          <li>How does ARP spoofing enable a MITM attack?</li>
+          <li>What is a zero-day vulnerability?</li>
+          <li>Give a real-world example of a SQL injection attack.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PAGE 148 — TOOLS & FIREWALLS -->
+<section id="tools">
+  <div class="sec-title">🔧 Page 148 — Security Tools & Firewalls</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-emoji">🔧</div>
+      <div>
+        <h2>Security Tools & Firewalls</h2>
+        <div class="sub">Firewalls, IDS/IPS, VPN, Encryption, Antivirus, and monitoring tools</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- FIREWALL -->
+      <h3 id="firewall" style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:0 0 12px;">🔥 Firewalls</h3>
+      <div class="def-box">📖 A <strong>firewall</strong> is a network security device that monitors and controls incoming/outgoing network traffic based on predefined security rules. It acts as a barrier between trusted internal networks and untrusted external networks (internet).</div>
+
+      <table class="tbl">
+        <tr><th>Firewall Type</th><th>OSI Layer</th><th>How It Works</th><th>Pros</th><th>Cons</th></tr>
+        <tr><td>Packet Filter</td><td>Layer 3/4</td><td>Checks source/dest IP, port, protocol</td><td class="safe">Fast, simple</td><td class="danger">No stateful tracking</td></tr>
+        <tr><td>Stateful Inspection</td><td>Layer 3/4</td><td>Tracks connection state (SYN/ACK)</td><td class="safe">Smarter, secure</td><td class="warn">More resource-intensive</td></tr>
+        <tr><td>Application (Proxy)</td><td>Layer 7</td><td>Deep inspection of application data</td><td class="safe">Most thorough</td><td class="danger">Slower performance</td></tr>
+        <tr><td>Next-Gen Firewall (NGFW)</td><td>All layers</td><td>DPI + IPS + Application awareness</td><td class="safe">Comprehensive</td><td class="danger">Expensive</td></tr>
+        <tr><td>WAF (Web App FW)</td><td>Layer 7</td><td>Protects web apps from SQL/XSS</td><td class="safe">App-specific</td><td class="warn">HTTP/HTTPS only</td></tr>
+      </table>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Firewall Commands (iptables & ufw)</div>
+        <pre><span class="comment"># UFW (Uncomplicated Firewall)</span>
+<span class="cmd">ufw enable</span>                        <span class="comment"># Turn on firewall</span>
+<span class="cmd">ufw allow ssh</span>                     <span class="comment"># Allow SSH (port 22)</span>
+<span class="cmd">ufw allow 80/tcp</span>                  <span class="comment"># Allow HTTP</span>
+<span class="cmd">ufw allow 443/tcp</span>                 <span class="comment"># Allow HTTPS</span>
+<span class="cmd">ufw deny 23</span>                       <span class="comment"># Block Telnet</span>
+<span class="cmd">ufw deny from 192.168.1.100</span>       <span class="comment"># Block specific IP</span>
+<span class="cmd">ufw status numbered</span>               <span class="comment"># View rules</span>
+<span class="cmd">ufw delete 3</span>                      <span class="comment"># Delete rule #3</span>
+
+<span class="comment"># iptables (Advanced)</span>
+<span class="cmd">iptables -L -v -n</span>                 <span class="comment"># List all rules</span>
+<span class="cmd">iptables -A INPUT -p tcp --dport 22 -j ACCEPT</span>
+<span class="cmd">iptables -A INPUT -p tcp --dport 23 -j DROP</span>
+<span class="cmd">iptables -A INPUT -s 10.0.0.5 -j DROP</span>   <span class="comment"># Block IP</span>
+<span class="cmd">iptables-save &gt; /etc/iptables/rules.v4</span>   <span class="comment"># Save rules</span></pre>
+      </div>
+
+      <div class="flowchart">
+        <h4>🔁 Firewall Rule Processing</h4>
+        <div class="flow">
+          <div class="fs start">Packet<br>Arrives</div>
+          <div class="fa">→</div>
+          <div class="fs mid">Match Rule 1?<br><small>IP/Port check</small></div>
+          <div class="fa">→</div>
+          <div class="fs warn">Match Rule 2?<br><small>Protocol check</small></div>
+          <div class="fa">→</div>
+          <div class="fs proc">Match Rule N?<br><small>...</small></div>
+          <div class="fa">→</div>
+          <div class="fs end">Default Policy<br><small>DENY all</small></div>
+        </div>
+        <p style="color:var(--muted); font-size:12px; margin-top:10px;">Rules processed top to bottom. First match wins. Default deny = implicit DROP of unmatched traffic.</p>
+      </div>
+
+      <!-- IDS/IPS -->
+      <h3 id="ids" style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:20px 0 12px;">🚨 IDS & IPS</h3>
+      <div class="def-box">📖 <strong>IDS</strong> (Intrusion Detection System) monitors and <em>alerts</em> on suspicious activity. <strong>IPS</strong> (Intrusion Prevention System) actively <em>blocks</em> the threat in real-time — IDS detects, IPS prevents.</div>
+
+      <table class="tbl">
+        <tr><th>Feature</th><th>IDS</th><th>IPS</th></tr>
+        <tr><td>Action on Threat</td><td>Alert/Log only</td><td>Block + Alert</td></tr>
+        <tr><td>Placement</td><td>Out-of-band (mirror port)</td><td>Inline (in traffic path)</td></tr>
+        <tr><td>Response Speed</td><td>After the fact</td><td>Real-time prevention</td></tr>
+        <tr><td>False Positive Impact</td><td>Extra alerts only</td><td>Blocks legitimate traffic!</td></tr>
+        <tr><td>Types</td><td>NIDS, HIDS</td><td>NIPS, HIPS</td></tr>
+        <tr><td>Example Tools</td><td>Snort (detect mode), Suricata</td><td>Snort (inline), Suricata IPS</td></tr>
+      </table>
+
+      <!-- ENCRYPTION -->
+      <h3 id="encryption" style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:20px 0 12px;">🔑 Encryption</h3>
+      <div class="def-box">📖 <strong>Encryption</strong> converts plaintext data into unreadable ciphertext using an algorithm and key. Only authorized parties with the correct key can decrypt it back. Fundamental to confidentiality.</div>
+
+      <table class="tbl">
+        <tr><th>Type</th><th>Key Type</th><th>Algorithm</th><th>Speed</th><th>Use Case</th></tr>
+        <tr><td>Symmetric</td><td>Same key (shared)</td><td>AES, DES, 3DES</td><td class="safe">Fast</td><td>File encryption, VPN data</td></tr>
+        <tr><td>Asymmetric</td><td>Public + Private key pair</td><td>RSA, ECC, DSA</td><td class="danger">Slow</td><td>HTTPS, email signing, SSH</td></tr>
+        <tr><td>Hashing</td><td>No key (one-way)</td><td>MD5, SHA-1, SHA-256</td><td class="safe">Very fast</td><td>Password storage, integrity check</td></tr>
+        <tr><td>Hybrid</td><td>Both symmetric + asymmetric</td><td>TLS/SSL</td><td class="safe">Balanced</td><td>HTTPS (asymmetric for key exchange, AES for data)</td></tr>
+      </table>
+
+      <div class="diagram">ASYMMETRIC ENCRYPTION (RSA) FLOW
+
+  Alice                              Bob
+  ┌──────────┐                  ┌──────────┐
+  │ Private  │                  │ Public   │
+  │ Key (A)  │                  │ Key (A)  │ ← Bob has Alice's public key
+  └──────────┘                  └──────────┘
+       │                              │
+  "Hello Bob"                    Encrypted
+  (plaintext)  → encrypt with →  ciphertext  → Alice's private key → "Hello Bob"
+               Bob's public key             decrypts it
+
+Symmetric (AES):
+  [Plaintext] + [Key K] → AES → [Ciphertext]
+  [Ciphertext] + [Key K] → AES-1 → [Plaintext]
+  ⚡ Same key encrypts AND decrypts</div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Encryption Commands</div>
+        <pre><span class="comment"># Hash a file (integrity check)</span>
+<span class="cmd">sha256sum file.txt</span>
+<span class="cmd">md5sum file.txt</span>
+
+<span class="comment"># Encrypt/decrypt a file with OpenSSL (AES)</span>
+<span class="cmd">openssl enc -aes-256-cbc -in file.txt -out file.enc -k mypassword</span>
+<span class="cmd">openssl enc -d -aes-256-cbc -in file.enc -out decrypted.txt -k mypassword</span>
+
+<span class="comment"># Generate RSA key pair</span>
+<span class="cmd">openssl genrsa -out private.key 2048</span>
+<span class="cmd">openssl rsa -in private.key -pubout -out public.key</span>
+
+<span class="comment"># Check SSL certificate</span>
+<span class="cmd">openssl s_client -connect google.com:443</span>
+<span class="cmd">openssl x509 -in cert.pem -text -noout</span>
+
+<span class="comment"># Password hash (Linux)</span>
+<span class="cmd">echo -n "password" | sha256sum</span>
+<span class="cmd">openssl passwd -6 mypassword</span>       <span class="comment"># SHA-512 crypt</span></pre>
+      </div>
+
+      <!-- VPN -->
+      <h3 id="vpn" style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:20px 0 12px;">🌐 VPN — Virtual Private Network</h3>
+      <div class="def-box">📖 A <strong>VPN</strong> creates an encrypted "tunnel" over a public network (internet), allowing users to send and receive data as if they were on a private network. It provides <strong>confidentiality, integrity, and authentication</strong>.</div>
+
+      <div class="g2">
+        <div class="ibox">
+          <h4>🔌 VPN Types</h4>
+          <ul>
+            <li><strong>Remote Access VPN</strong> — User → Corporate network</li>
+            <li><strong>Site-to-Site VPN</strong> — Office ↔ Office</li>
+            <li><strong>SSL VPN</strong> — Browser-based VPN</li>
+            <li><strong>IPSec VPN</strong> — Network layer tunnel</li>
+            <li><strong>OpenVPN</strong> — Open-source VPN</li>
+            <li><strong>WireGuard</strong> — Modern, fast VPN</li>
+          </ul>
+        </div>
+        <div class="ibox">
+          <h4>🔧 VPN Protocols</h4>
+          <ul>
+            <li><strong>IPSec</strong> — Industry standard, strong</li>
+            <li><strong>L2TP/IPSec</strong> — Layer 2 tunneling</li>
+            <li><strong>OpenVPN</strong> — Open source, TLS-based</li>
+            <li><strong>WireGuard</strong> — Fast, modern, simple</li>
+            <li><strong>PPTP</strong> — Legacy, weak (avoid)</li>
+            <li><strong>SSTP</strong> — Windows-specific</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram">VPN TUNNEL DIAGRAM
+
+Home PC ──[Encrypted Tunnel]──────────────── Company Server
+   │                                              │
+   │  Internet (Public - Untrusted)               │
+   │  ╔══════════════════════════════╗            │
+   └──║  IPSec/TLS Encrypted Packet ║────────────┘
+      ╚══════════════════════════════╝
+      
+Without VPN: ISP can see all traffic
+With VPN:    ISP sees only encrypted data → destination VPN server</div>
+
+      <!-- Security Tools Grid -->
+      <h3 style="color:#fff; font-family:'Orbitron',monospace; font-size:1rem; margin:20px 0 12px;">🛠️ Essential Security Tools</h3>
+      <div class="tool-grid">
+        <div class="tool-card">
+          <h3>🦈 Wireshark</h3>
+          <p>Network packet analyzer. Captures and inspects all packets on a network interface in real-time.</p>
+          <div class="tport">GUI + CLI (tshark)</div>
+        </div>
+        <div class="tool-card">
+          <h3>🗺️ Nmap</h3>
+          <p>Network mapper. Discovers hosts, open ports, running services, and OS detection.</p>
+          <div class="tport">nmap -sS -A target</div>
+        </div>
+        <div class="tool-card">
+          <h3>💥 Metasploit</h3>
+          <p>Penetration testing framework. Tests systems for vulnerabilities using known exploits.</p>
+          <div class="tport">Ethical hacking only</div>
+        </div>
+        <div class="tool-card">
+          <h3>🔐 Snort/Suricata</h3>
+          <p>Open-source IDS/IPS. Detects and optionally blocks malicious network traffic using rules.</p>
+          <div class="tport">Port: inline mode</div>
+        </div>
+        <div class="tool-card">
+          <h3>🛡️ Fail2ban</h3>
+          <p>Automatically bans IPs that show malicious signs (too many failed login attempts).</p>
+          <div class="tport">fail2ban-client status</div>
+        </div>
+        <div class="tool-card">
+          <h3>📊 Splunk / SIEM</h3>
+          <p>Security Information and Event Management. Aggregates logs from all systems for analysis and alerts.</p>
+          <div class="tport">Port 514 (syslog)</div>
+        </div>
+        <div class="tool-card">
+          <h3>🔍 Nessus</h3>
+          <p>Vulnerability scanner that identifies known vulnerabilities, misconfigurations, and missing patches.</p>
+          <div class="tport">Port 8834 (web UI)</div>
+        </div>
+        <div class="tool-card">
+          <h3>🌐 Burp Suite</h3>
+          <p>Web application security testing tool. Proxy-based, tests for XSS, SQL injection, CSRF, etc.</p>
+          <div class="tport">Port 8080 (proxy)</div>
+        </div>
+      </div>
+
+      <div class="adg">
+        <div class="ab g">
+          <h5>✅ Security Best Practices</h5>
+          <ul>
+            <li>Use strong, unique passwords + MFA</li>
+            <li>Keep all software patched/updated</li>
+            <li>Encrypt sensitive data (at rest + transit)</li>
+            <li>Follow principle of least privilege</li>
+            <li>Regular backups (3-2-1 rule)</li>
+            <li>Security awareness training</li>
+            <li>Network segmentation / VLAN</li>
+          </ul>
+        </div>
+        <div class="ab r">
+          <h5>❌ Security Anti-Patterns</h5>
+          <ul>
+            <li>Using default passwords</li>
+            <li>No firewall or disabled firewall</li>
+            <li>Unencrypted data transmission</li>
+            <li>Admin accounts for daily use</li>
+            <li>No security monitoring/logs</li>
+            <li>Ignoring software updates</li>
+            <li>No backup strategy</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exam-box">
+        <h4>🧠 Exercises — Security Tools & Firewalls</h4>
+        <ol>
+          <li>What is the difference between IDS and IPS?</li>
+          <li>Name three types of firewalls and explain each.</li>
+          <li>Configure UFW to: allow SSH, HTTP, HTTPS, deny Telnet.</li>
+          <li>What is the difference between symmetric and asymmetric encryption?</li>
+          <li>Why is HTTPS more secure than HTTP?</li>
+          <li>Run <code>nmap -sV localhost</code> — what services do you see?</li>
+          <li>What is hashing? Is it encryption? Why is it used for passwords?</li>
+          <li>What is a VPN and when would you use one?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PAGE 149 — EXAM NOTES -->
+<section id="exam">
+  <div class="sec-title">📝 Page 149 — Exam-Oriented Notes</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-emoji">📝</div>
+      <div>
+        <h2>Exam-Oriented Notes</h2>
+        <div class="sub">Key facts, memorization tips, frequently tested concepts & quick-fire answers</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="exam-note">
+        <strong>⭐ EXAM TIP:</strong> These are the most commonly tested concepts. Memorize definitions, port numbers, attack types, and the CIA triad!
+      </div>
+
+      <!-- QUICK FIRE FACTS -->
+      <h3 style="color:var(--accent-yellow); font-family:'Orbitron',monospace; font-size:.95rem; margin:16px 0 12px;">⚡ Quick-Fire Must-Know Facts</h3>
+
+      <div class="rev-grid">
+        <div class="rev-item">
+          <h4>🔐 CIA Triad</h4>
+          <ul>
+            <li>C = Confidentiality → Encryption</li>
+            <li>I = Integrity → Hashing</li>
+            <li>A = Availability → Backups/Redundancy</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🌊 DoS vs DDoS</h4>
+          <ul>
+            <li>DoS = One attacker</li>
+            <li>DDoS = Distributed (botnet) attack</li>
+            <li>Target: Availability (A in CIA)</li>
+            <li>Defense: Rate limiting, scrubbing</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🎭 Phishing Types</h4>
+          <ul>
+            <li>Phishing = Mass fake email</li>
+            <li>Spear = Targeted individual</li>
+            <li>Whaling = CEO/Executive target</li>
+            <li>Vishing = Voice call</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🦠 Malware Quick Ref</h4>
+          <ul>
+            <li>Virus = needs host file</li>
+            <li>Worm = spreads itself (no host)</li>
+            <li>Trojan = disguised as legit</li>
+            <li>Ransomware = encrypts, demands $$</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🔑 Encryption Quick Ref</h4>
+          <ul>
+            <li>Symmetric = same key (AES)</li>
+            <li>Asymmetric = public+private (RSA)</li>
+            <li>Hashing = one-way (SHA-256)</li>
+            <li>HTTPS = TLS (hybrid encryption)</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🔥 Firewall Types</h4>
+          <ul>
+            <li>Packet filter = Layer 3/4 (IP/port)</li>
+            <li>Stateful = tracks connections</li>
+            <li>Application = Layer 7 deep inspect</li>
+            <li>NGFW = all layers + IPS</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🚨 IDS vs IPS</h4>
+          <ul>
+            <li>IDS = Detects, alerts only</li>
+            <li>IPS = Detects + Blocks</li>
+            <li>IDS = out-of-band</li>
+            <li>IPS = inline (in traffic path)</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🌐 VPN Protocols</h4>
+          <ul>
+            <li>IPSec = most common enterprise</li>
+            <li>OpenVPN = open source, reliable</li>
+            <li>WireGuard = modern, fast</li>
+            <li>PPTP = old, insecure (avoid)</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🗺️ Attack Types Summary</h4>
+          <ul>
+            <li>Passive = eavesdrop (no change)</li>
+            <li>Active = modify/disrupt</li>
+            <li>MITM = intercept + alter</li>
+            <li>Replay = re-send valid packets</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>📡 ARP Spoofing</h4>
+          <ul>
+            <li>Fake ARP replies = traffic redirect</li>
+            <li>Enables MITM attacks</li>
+            <li>Defense: Dynamic ARP Inspection</li>
+            <li>Tool: arpspoof, ettercap</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>💉 SQL Injection</h4>
+          <ul>
+            <li>' OR 1=1 -- (classic)</li>
+            <li>Bypasses login forms</li>
+            <li>Defense: Parameterized queries</li>
+            <li>Use prepared statements</li>
+          </ul>
+        </div>
+        <div class="rev-item">
+          <h4>🔐 Authentication</h4>
+          <ul>
+            <li>Know = Password/PIN</li>
+            <li>Have = Token/Smart card</li>
+            <li>Are = Biometrics</li>
+            <li>MFA = 2+ factors combined</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ONE-LINERS -->
+      <h3 style="color:var(--accent-yellow); font-family:'Orbitron',monospace; font-size:.95rem; margin:20px 0 12px;">📌 One-Line Definitions (Memorize These!)</h3>
+      <table class="tbl">
+        <tr><th>Term</th><th>One-Line Definition</th></tr>
+        <tr><td>Firewall</td><td>Device that filters network traffic based on rules</td></tr>
+        <tr><td>IDS</td><td>Monitors network traffic and ALERTS on suspicious activity</td></tr>
+        <tr><td>IPS</td><td>Monitors and BLOCKS malicious traffic in real-time</td></tr>
+        <tr><td>VPN</td><td>Encrypted tunnel over public internet for private communication</td></tr>
+        <tr><td>Encryption</td><td>Converting plaintext into unreadable ciphertext using a key</td></tr>
+        <tr><td>Hashing</td><td>One-way transformation of data to fixed-length string (irreversible)</td></tr>
+        <tr><td>DMZ</td><td>Neutral zone between internet and internal network for public servers</td></tr>
+        <tr><td>Botnet</td><td>Network of compromised devices controlled by an attacker</td></tr>
+        <tr><td>Zero-Day</td><td>Unknown vulnerability exploited before a patch is available</td></tr>
+        <tr><td>Social Engineering</td><td>Manipulating people to reveal confidential information</td></tr>
+        <tr><td>Malware</td><td>Malicious software designed to damage or gain unauthorized access</td></tr>
+        <tr><td>Authentication</td><td>Verifying the identity of a user or system</td></tr>
+        <tr><td>Authorization</td><td>Granting access rights after authentication</td></tr>
+        <tr><td>Non-repudiation</td><td>Proof that a message was sent by a specific sender (digital signatures)</td></tr>
+        <tr><td>Least Privilege</td><td>Give users only the minimum access required for their job</td></tr>
+      </table>
+
+      <!-- LIKELY EXAM Q&A -->
+      <h3 style="color:var(--accent-yellow); font-family:'Orbitron',monospace; font-size:.95rem; margin:20px 0 12px;">🎯 Likely Exam Questions & Model Answers</h3>
+
+      <div class="kp">
+        <span class="icon">❓</span>
+        <div><strong>Q: What is the CIA triad?</strong><br>
+        <span style="color:#94a3b8;font-size:13px;">A: CIA = Confidentiality (only authorized access), Integrity (data unaltered), Availability (systems accessible when needed). These three principles form the foundation of all security practices.</span></div>
+      </div>
+      <div class="kp">
+        <span class="icon">❓</span>
+        <div><strong>Q: Difference between encryption and hashing?</strong><br>
+        <span style="color:#94a3b8;font-size:13px;">A: Encryption is reversible (with a key). Hashing is one-way and irreversible. Encryption is for data transmission; hashing is for password storage and integrity verification.</span></div>
+      </div>
+      <div class="kp">
+        <span class="icon">❓</span>
+        <div><strong>Q: How does HTTPS protect data?</strong><br>
+        <span style="color:#94a3b8;font-size:13px;">A: HTTPS uses TLS (Transport Layer Security) to encrypt data between browser and server. The server's identity is verified via SSL certificate. Uses asymmetric encryption for key exchange, symmetric (AES) for data.</span></div>
+      </div>
+      <div class="kp">
+        <span class="icon">❓</span>
+        <div><strong>Q: What is a Man-in-the-Middle attack?</strong><br>
+        <span style="color:#94a3b8;font-size:13px;">A: An attacker secretly intercepts communication between two parties. Both parties think they're communicating directly, but the attacker can read, modify, or inject data. ARP spoofing is a common enabler.</span></div>
+      </div>
+      <div class="kp">
+        <span class="icon">❓</span>
+        <div><strong>Q: What is the difference between symmetric and asymmetric encryption?</strong><br>
+        <span style="color:#94a3b8;font-size:13px;">A: Symmetric = same key for encrypt & decrypt (fast, e.g., AES). Asymmetric = public key encrypts, private key decrypts (slow, e.g., RSA). HTTPS uses asymmetric to exchange keys, then symmetric for speed.</span></div>
+      </div>
+
+      <div class="exam-box">
+        <h4>🧠 Practice Exam Questions</h4>
+        <ol>
+          <li>Define the CIA triad and give one real-world example for each.</li>
+          <li>What is the difference between a virus and a worm?</li>
+          <li>Explain how SSL/TLS works to secure HTTPS.</li>
+          <li>What is MFA? Why is it better than password alone?</li>
+          <li>Name three types of social engineering attacks.</li>
+          <li>What is the principle of least privilege?</li>
+          <li>How does a stateful firewall differ from a packet filter?</li>
+          <li>What is non-repudiation and how is it achieved?</li>
+          <li>Describe the 3-2-1 backup rule.</li>
+          <li>What is a DMZ? Why is it used?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PAGE 150 — FULL REVISION -->
+<section id="revision">
+  <div class="sec-title">📚 Page 150 — Full Computer Networks Final Revision</div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-emoji">📚</div>
+      <div>
+        <h2>Full Computer Networks Revision</h2>
+        <div class="sub">Complete recap of Units 1–8 — every concept, every topic, exam ready</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="exam-note" style="text-align:center;">
+        <strong>🎓 FINAL REVISION — Everything you need to know for the exam in one place</strong>
+      </div>
+
+      <!-- UNIT SUMMARIES -->
+      <div class="final-card">
+        <h3>📡 Unit 1–2: Network Fundamentals</h3>
+        <div class="g3">
+          <div class="ibox">
+            <h4>🌐 Network Types</h4>
+            <ul>
+              <li>PAN — Personal (Bluetooth)</li>
+              <li>LAN — Local (office/home)</li>
+              <li>MAN — Metropolitan (city)</li>
+              <li>WAN — Wide (internet)</li>
+              <li>WLAN — Wireless LAN</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>🔌 Topologies</h4>
+            <ul>
+              <li>Bus — Single cable</li>
+              <li>Star — Central hub/switch</li>
+              <li>Ring — Circular path</li>
+              <li>Mesh — Every device connected</li>
+              <li>Hybrid — Mix of types</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>📦 OSI Model (7 Layers)</h4>
+            <ul>
+              <li>7 — Application (HTTP)</li>
+              <li>6 — Presentation (SSL)</li>
+              <li>5 — Session (NetBIOS)</li>
+              <li>4 — Transport (TCP/UDP)</li>
+              <li>3 — Network (IP, ICMP)</li>
+              <li>2 — Data Link (ARP, MAC)</li>
+              <li>1 — Physical (cables)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="final-card">
+        <h3>📮 Unit 3–4: IP Addressing & Subnetting</h3>
+        <div class="g2">
+          <div class="ibox">
+            <h4>🏠 IP Addressing</h4>
+            <ul>
+              <li>IPv4 — 32-bit (4 octets)</li>
+              <li>IPv6 — 128-bit (8 groups)</li>
+              <li>Class A: 1.0.0.0 – 126.x.x.x</li>
+              <li>Class B: 128.0.0.0 – 191.x.x.x</li>
+              <li>Class C: 192.0.0.0 – 223.x.x.x</li>
+              <li>Private: 10.x, 172.16-31.x, 192.168.x</li>
+              <li>Loopback: 127.0.0.1</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>✂️ Subnetting</h4>
+            <ul>
+              <li>Subnet Mask divides Network/Host</li>
+              <li>/24 = 255.255.255.0 = 254 hosts</li>
+              <li>/25 = 255.255.255.128 = 126 hosts</li>
+              <li>/26 = 255.255.255.192 = 62 hosts</li>
+              <li>CIDR notation: 192.168.1.0/24</li>
+              <li>NAT: private IP → public IP</li>
+              <li>VLSM: variable length subnets</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="final-card">
+        <h3>🔄 Unit 5–6: TCP/IP & Network Devices</h3>
+        <div class="g2">
+          <div class="ibox">
+            <h4>🚦 TCP vs UDP</h4>
+            <ul>
+              <li>TCP = reliable, ordered, connection-based</li>
+              <li>UDP = fast, no guarantee, connectionless</li>
+              <li>TCP 3-way: SYN → SYN-ACK → ACK</li>
+              <li>TCP uses: HTTP, FTP, SMTP, SSH</li>
+              <li>UDP uses: DNS, DHCP, VoIP, streaming</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>🖥️ Network Devices</h4>
+            <ul>
+              <li>Hub — Layer 1, broadcasts all</li>
+              <li>Switch — Layer 2, uses MAC table</li>
+              <li>Router — Layer 3, routes by IP</li>
+              <li>Bridge — Layer 2, segments</li>
+              <li>Gateway — connects different networks</li>
+              <li>Access Point — wireless connectivity</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="final-card">
+        <h3>🌐 Unit 7: Protocols — Master Reference</h3>
+        <div class="big-summary" style="overflow-x:auto;">
+          <table class="tbl">
+            <tr><th>Protocol</th><th>Port</th><th>Purpose</th><th>Secure Alt</th></tr>
+            <tr><td>HTTP</td><td>80</td><td>Web browsing</td><td>HTTPS (443)</td></tr>
+            <tr><td>HTTPS</td><td>443</td><td>Secure web</td><td>Itself</td></tr>
+            <tr><td>FTP</td><td>20/21</td><td>File transfer</td><td>SFTP (22)</td></tr>
+            <tr><td>SMTP</td><td>25/587</td><td>Send email</td><td>SMTPS (465)</td></tr>
+            <tr><td>POP3</td><td>110</td><td>Download email</td><td>POP3S (995)</td></tr>
+            <tr><td>IMAP</td><td>143</td><td>Sync email</td><td>IMAPS (993)</td></tr>
+            <tr><td>DNS</td><td>53</td><td>Name resolution</td><td>DoH/DoT</td></tr>
+            <tr><td>DHCP</td><td>67/68</td><td>IP assignment</td><td>DHCPv6</td></tr>
+            <tr><td>SNMP</td><td>161/162</td><td>Network monitoring</td><td>SNMPv3</td></tr>
+            <tr><td>Telnet</td><td>23</td><td>Remote terminal</td><td>SSH (22)</td></tr>
+            <tr><td>SSH</td><td>22</td><td>Secure remote</td><td>Itself</td></tr>
+            <tr><td>ARP</td><td>—</td><td>IP→MAC</td><td>DAI</td></tr>
+            <tr><td>ICMP</td><td>—</td><td>Ping/diagnostics</td><td>ICMPv6</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="final-card" style="border-top-color:var(--accent-red);">
+        <h3 style="color:var(--accent-red);">🛡️ Unit 8: Security — Master Reference</h3>
+        <div class="g2">
+          <div class="ibox">
+            <h4>💀 Attack Types</h4>
+            <ul>
+              <li>DoS/DDoS — flood, deny service</li>
+              <li>MITM — intercept communication</li>
+              <li>Phishing — fake emails/sites</li>
+              <li>SQL Injection — database attack</li>
+              <li>XSS — script injection</li>
+              <li>Brute Force — password guessing</li>
+              <li>ARP Spoofing — redirect traffic</li>
+              <li>Replay — resend valid packets</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>🛡️ Defenses</h4>
+            <ul>
+              <li>Firewall — filter traffic</li>
+              <li>IDS/IPS — detect/block</li>
+              <li>VPN — encrypt tunnel</li>
+              <li>MFA — multi-factor auth</li>
+              <li>Encryption — protect data</li>
+              <li>Patching — fix vulnerabilities</li>
+              <li>Training — human defense</li>
+              <li>Backups — recover from attacks</li>
+            </ul>
+          </div>
+        </div>
+        <div class="g3 mt16">
+          <div class="ibox">
+            <h4>🦠 Malware</h4>
+            <ul>
+              <li>Virus — needs host file</li>
+              <li>Worm — self-replicates</li>
+              <li>Trojan — disguised</li>
+              <li>Ransomware — encrypts</li>
+              <li>Spyware — monitors</li>
+              <li>Rootkit — hides deep</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>🔑 Encryption</h4>
+            <ul>
+              <li>AES — symmetric, fast</li>
+              <li>RSA — asymmetric, secure</li>
+              <li>SHA-256 — hashing</li>
+              <li>TLS — HTTPS security</li>
+              <li>Public key — encrypt</li>
+              <li>Private key — decrypt</li>
+            </ul>
+          </div>
+          <div class="ibox">
+            <h4>🔧 Tools</h4>
+            <ul>
+              <li>Nmap — port scanning</li>
+              <li>Wireshark — packet capture</li>
+              <li>Snort/Suricata — IDS/IPS</li>
+              <li>Fail2ban — brute force</li>
+              <li>OpenSSL — encryption</li>
+              <li>Metasploit — pen testing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- LINUX COMMANDS MASTER LIST -->
+      <h3 style="color:var(--accent-cyan); font-family:'Orbitron',monospace; font-size:.95rem; margin:20px 0 12px;">🐧 Master Linux Network Commands</h3>
+      <div class="code-block">
+        <div class="code-label">ALL ESSENTIAL LINUX NETWORKING COMMANDS</div>
+        <pre><span class="comment">═══ CONNECTIVITY ═══</span>
+<span class="cmd">ping 8.8.8.8</span>                     <span class="comment"># Test connectivity</span>
+<span class="cmd">traceroute google.com</span>            <span class="comment"># Trace path</span>
+<span class="cmd">mtr google.com</span>                   <span class="comment"># Live traceroute</span>
+<span class="cmd">curl -I https://google.com</span>       <span class="comment"># HTTP headers</span>
+
+<span class="comment">═══ DNS ═══</span>
+<span class="cmd">nslookup google.com</span>              <span class="comment"># DNS lookup</span>
+<span class="cmd">dig google.com</span>                   <span class="comment"># Detailed DNS</span>
+<span class="cmd">dig +trace google.com</span>            <span class="comment"># Full DNS chain</span>
+<span class="cmd">host google.com</span>                  <span class="comment"># Quick lookup</span>
+
+<span class="comment">═══ IP & INTERFACES ═══</span>
+<span class="cmd">ip addr show</span>                     <span class="comment"># IP addresses</span>
+<span class="cmd">ip route show</span>                    <span class="comment"># Routing table</span>
+<span class="cmd">ip link show</span>                     <span class="comment"># Interface state</span>
+<span class="cmd">ifconfig</span>                         <span class="comment"># Legacy interface info</span>
+
+<span class="comment">═══ PORTS & CONNECTIONS ═══</span>
+<span class="cmd">ss -tlnp</span>                         <span class="comment"># Listening TCP ports</span>
+<span class="cmd">netstat -an</span>                      <span class="comment"># All connections</span>
+<span class="cmd">nc -zv host 80</span>                   <span class="comment"># Test TCP port</span>
+<span class="cmd">telnet host 443</span>                  <span class="comment"># Raw TCP test</span>
+
+<span class="comment">═══ SECURITY ═══</span>
+<span class="cmd">ufw status</span>                       <span class="comment"># Firewall status</span>
+<span class="cmd">ufw allow 443/tcp</span>                <span class="comment"># Open port</span>
+<span class="cmd">iptables -L -v -n</span>                <span class="comment"># All iptables rules</span>
+<span class="cmd">fail2ban-client status</span>           <span class="comment"># Banned IPs</span>
+<span class="cmd">grep "Failed" /var/log/auth.log</span>  <span class="comment"># Failed logins</span>
+
+<span class="comment">═══ PACKET CAPTURE ═══</span>
+<span class="cmd">tcpdump -i eth0</span>                  <span class="comment"># Capture packets</span>
+<span class="cmd">tcpdump -i eth0 port 80</span>         <span class="comment"># Filter by port</span>
+<span class="cmd">tcpdump -i eth0 arp</span>              <span class="comment"># ARP packets only</span>
+
+<span class="comment">═══ SCANNING ═══</span>
+<span class="cmd">nmap -sS 192.168.1.0/24</span>         <span class="comment"># SYN scan subnet</span>
+<span class="cmd">nmap -sV -p 1-1000 host</span>         <span class="comment"># Service detection</span>
+<span class="cmd">nmap -O host</span>                     <span class="comment"># OS detection</span>
+
+<span class="comment">═══ ENCRYPTION ═══</span>
+<span class="cmd">sha256sum file.txt</span>               <span class="comment"># Hash file</span>
+<span class="cmd">openssl enc -aes-256-cbc -in f -out f.enc -k pass</span>
+<span class="cmd">openssl s_client -connect site:443</span></pre>
+      </div>
+
+      <!-- FINAL 20 Q -->
+      <div class="exam-box">
+        <h4>🎓 Final Exam — 20 Must-Know Questions</h4>
+        <ol>
+          <li>What are the 7 layers of the OSI model? Name one protocol for each.</li>
+          <li>What is the CIA triad? Give an example of a threat to each.</li>
+          <li>What port does SSH use? HTTPS? SMTP? DNS?</li>
+          <li>Explain the TCP 3-way handshake.</li>
+          <li>What is the difference between TCP and UDP? Give examples.</li>
+          <li>What does DHCP stand for? Explain the DORA process.</li>
+          <li>How does DNS resolution work? What record type maps a name to an IPv4 address?</li>
+          <li>What is the difference between HTTP and HTTPS?</li>
+          <li>Explain what a Man-in-the-Middle attack is and how to prevent it.</li>
+          <li>What is the difference between symmetric and asymmetric encryption?</li>
+          <li>Differentiate between IDS and IPS.</li>
+          <li>What is a firewall and what are its types?</li>
+          <li>What is the difference between POP3 and IMAP?</li>
+          <li>What is a VPN and how does it protect your traffic?</li>
+          <li>Explain DoS vs DDoS. What does DDoS use as amplification?</li>
+          <li>What is ARP spoofing and at which OSI layer does it occur?</li>
+          <li>What is phishing? Name two variants.</li>
+          <li>What is SHA-256 and what is it used for?</li>
+          <li>What is the difference between a hub and a switch?</li>
+          <li>What is NAT and why is it used?</li>
+        </ol>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ MASTER SUMMARY TABLE -->
+<section id="summary">
+  <div class="sec-title">📊 Master Summary Table — Units 7 & 8</div>
+  <div class="summary-wrap">
+    <table class="tbl">
+      <tr>
+        <th>Topic</th><th>Key Term</th><th>Definition</th><th>Exam Tip</th>
+      </tr>
+      <tr><td>Security</td><td>CIA Triad</td><td>Confidentiality, Integrity, Availability</td><td>First concept in any security question</td></tr>
+      <tr><td>Attack</td><td>DoS/DDoS</td><td>Overwhelm server to deny service</td><td>DDoS uses botnet; attacks Availability</td></tr>
+      <tr><td>Attack</td><td>MITM</td><td>Intercept and alter communication</td><td>ARP spoofing enables MITM</td></tr>
+      <tr><td>Attack</td><td>Phishing</td><td>Fake emails/sites to steal credentials</td><td>Spear = targeted; Whaling = CEO</td></tr>
+      <tr><td>Attack</td><td>SQL Injection</td><td>Inject SQL via web forms to access DB</td><td>Defense: parameterized queries</td></tr>
+      <tr><td>Malware</td><td>Ransomware</td><td>Encrypts files, demands ransom</td><td>Attacks Availability + Confidentiality</td></tr>
+      <tr><td>Malware</td><td>Virus vs Worm</td><td>Virus needs host; worm is self-contained</td><td>Worms spread via network autonomously</td></tr>
+      <tr><td>Security Tool</td><td>Firewall</td><td>Filters traffic based on rules</td><td>Stateful tracks connections; packet filter doesn't</td></tr>
+      <tr><td>Security Tool</td><td>IDS vs IPS</td><td>IDS alerts; IPS blocks</td><td>IDS out-of-band; IPS inline</td></tr>
+      <tr><td>Security Tool</td><td>VPN</td><td>Encrypted tunnel over internet</td><td>IPSec/OpenVPN/WireGuard; replaces PPTP</td></tr>
+      <tr><td>Encryption</td><td>Symmetric</td><td>Same key to encrypt & decrypt (AES)</td><td>Fast but key distribution problem</td></tr>
+      <tr><td>Encryption</td><td>Asymmetric</td><td>Public key encrypts, private decrypts (RSA)</td><td>Slow but no key sharing needed</td></tr>
+      <tr><td>Encryption</td><td>Hashing</td><td>One-way irreversible transformation</td><td>SHA-256 for passwords & integrity</td></tr>
+      <tr><td>Auth</td><td>MFA</td><td>Two or more authentication factors</td><td>Know + Have + Are</td></tr>
+      <tr><td>Protocol</td><td>HTTPS</td><td>HTTP over TLS/SSL encryption</td><td>Port 443; uses hybrid encryption</td></tr>
+      <tr><td>Protocol</td><td>SSH</td><td>Secure encrypted remote access</td><td>Port 22; replaces Telnet (23)</td></tr>
+      <tr><td>Protocol</td><td>DNS</td><td>Resolves domain names to IP addresses</td><td>Port 53 UDP; A record = IPv4</td></tr>
+      <tr><td>Protocol</td><td>DHCP</td><td>Auto-assigns IP addresses</td><td>DORA: Discover-Offer-Request-Acknowledge</td></tr>
+      <tr><td>Concept</td><td>Defense in Depth</td><td>Multiple security layers</td><td>No single point of failure</td></tr>
+      <tr><td>Concept</td><td>Least Privilege</td><td>Minimum access rights for job function</td><td>Reduces insider threat impact</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ CONCLUSION -->
+<div class="conclusion" id="conclusion">
+  <h2>🏁 Unit 8 Complete — You're Exam Ready!</h2>
+  <p style="margin-bottom:14px;">Network security is the last line of defense between your data and the world of threats. You now understand the <strong>CIA Triad</strong>, all major attack types, how to defend with firewalls, encryption, VPNs, and IDS/IPS systems.</p>
+  <p style="margin-bottom:14px;">Remember the golden rule: <strong>Security is not a product — it's a process.</strong> Continuous monitoring, patching, training, and improvement are how organizations stay secure.</p>
+  <p style="margin-bottom:18px; color:#94a3b8;">
+    <span style="color:var(--accent-red)">Attacks</span> — Know them all &nbsp;|&nbsp;
+    <span style="color:var(--accent-blue)">Firewalls/IDS/IPS</span> — Defend actively &nbsp;|&nbsp;
+    <span style="color:var(--accent-green)">Encryption</span> — Protect data always &nbsp;|&nbsp;
+    <span style="color:var(--accent-yellow)">CIA Triad</span> — Your north star
+  </p>
+  <div style="background:rgba(255,45,85,.1); border:1px solid rgba(255,45,85,.3); border-radius:10px; padding:14px; max-width:600px; margin:0 auto; font-size:13px; color:#94a3b8;">
+    🎓 <strong style="color:#fff;">Units 1–8 Complete!</strong> You now have a full foundation in Computer Networks — from physical cables to advanced security. Good luck on your exam!
+  </div>
+</div>
+
+</div><!-- /wrapper -->
+
+<div style="text-align:center; padding:20px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; border-top:1px solid var(--border); margin-top:30px;">
+  UNIT 8 — NETWORK SECURITY & REVISION &nbsp;|&nbsp; Pages 146–150 &nbsp;|&nbsp; Complete Reference Guide
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSI Model – Unit 4 Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --bg2: #0f1729;
+    --bg3: #141e35;
+    --accent1: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #ef4444;
+    --accent6: #ec4899;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+    --glow1: rgba(0,212,255,0.15);
+    --glow2: rgba(124,58,237,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius:3px; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.35) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,212,255,0.2) 0%, transparent 60%),
+                var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 60px 20px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.03) 40px);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 3px;
+    padding: 6px 18px; border-radius: 100px;
+    margin-bottom: 24px; text-transform: uppercase;
+    animation: fadeDown 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent1) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeDown 0.7s ease 0.1s both;
+  }
+  .hero p {
+    font-size: 1.2rem; color: var(--text-muted);
+    max-width: 600px; margin: 20px auto 40px;
+    animation: fadeDown 0.7s ease 0.2s both;
+  }
+  .hero-stats {
+    display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+    animation: fadeDown 0.7s ease 0.3s both;
+  }
+  .hero-stat {
+    text-align: center;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 30px;
+    backdrop-filter: blur(10px);
+  }
+  .hero-stat .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--accent1);
+  }
+  .hero-stat .lbl { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,15,30,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0; overflow-x: auto;
+  }
+  .nav-inner {
+    display: flex; gap: 6px; justify-content: center;
+    flex-wrap: nowrap; white-space: nowrap;
+    padding: 0 20px; min-width: max-content; margin: 0 auto;
+  }
+  nav a {
+    color: var(--text-muted); text-decoration: none;
+    font-size: 0.78rem; font-weight: 600;
+    padding: 7px 14px; border-radius: 8px;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  nav a:hover { background: var(--glow2); color: var(--accent1); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+
+  /* ── SECTION TITLES ── */
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .sec-title .emoji { font-size: 2rem; }
+  .sec-subtitle {
+    color: var(--text-muted); font-size: 1.05rem;
+    margin-bottom: 40px;
+    border-left: 3px solid var(--accent2);
+    padding-left: 14px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1));
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 12px; color: var(--accent1);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: #060b17;
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 12px; padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem; line-height: 1.8;
+    overflow-x: auto; margin: 16px 0;
+    position: relative;
+  }
+  .code-block .lang-tag {
+    position: absolute; top: 10px; right: 14px;
+    font-size: 0.7rem; color: var(--accent1);
+    font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .code-block .kw { color: #c792ea; }
+  .code-block .fn { color: #82aaff; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .cm { color: #546e7a; font-style: italic; }
+  .code-block .num { color: #f78c6c; }
+  .code-block .var { color: var(--accent1); }
+
+  /* ── OSI DIAGRAM ── */
+  .osi-diagram {
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: 700px; margin: 0 auto;
+  }
+  .osi-layer {
+    display: grid;
+    grid-template-columns: 60px 1fr 1fr 1fr;
+    gap: 10px; align-items: center;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+    cursor: default;
+    animation: slideIn 0.5s ease both;
+  }
+  .osi-layer:hover { transform: scale(1.01); }
+  .osi-layer .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    text-align: center;
+  }
+  .osi-layer .name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1rem;
+  }
+  .osi-layer .pdu {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    padding: 3px 10px; border-radius: 6px;
+    background: rgba(255,255,255,0.07);
+    text-align: center;
+  }
+  .osi-layer .device {
+    font-size: 0.82rem; color: var(--text-muted);
+  }
+  .l7 { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05)); border-color: rgba(239,68,68,0.3); }
+  .l7 .num, .l7 .name { color: #ef4444; }
+  .l6 { background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(249,115,22,0.05)); border-color: rgba(249,115,22,0.3); }
+  .l6 .num, .l6 .name { color: #f97316; }
+  .l5 { background: linear-gradient(135deg, rgba(234,179,8,0.15), rgba(234,179,8,0.05)); border-color: rgba(234,179,8,0.3); }
+  .l5 .num, .l5 .name { color: #eab308; }
+  .l4 { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); border-color: rgba(16,185,129,0.3); }
+  .l4 .num, .l4 .name { color: #10b981; }
+  .l3 { background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05)); border-color: rgba(0,212,255,0.3); }
+  .l3 .num, .l3 .name { color: #00d4ff; }
+  .l2 { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05)); border-color: rgba(99,102,241,0.3); }
+  .l2 .num, .l2 .name { color: #6366f1; }
+  .l1 { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(124,58,237,0.05)); border-color: rgba(124,58,237,0.3); }
+  .l1 .num, .l1 .name { color: #a855f7; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead { background: linear-gradient(135deg, var(--accent2), rgba(0,212,255,0.4)); }
+  thead th {
+    padding: 14px 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 1px; text-align: left;
+    color: #fff;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody td { padding: 12px 18px; vertical-align: top; }
+  tbody tr:last-child { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    padding: 2px 10px; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+  /* ── FLOW CHART ── */
+  .flowchart {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0; max-width: 500px; margin: 0 auto;
+  }
+  .flow-box {
+    width: 100%;
+    background: var(--bg2);
+    border: 2px solid var(--accent2);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .flow-box:hover { background: rgba(124,58,237,0.2); transform: scale(1.02); }
+  .flow-arrow {
+    width: 2px; height: 30px;
+    background: linear-gradient(to bottom, var(--accent2), var(--accent1));
+    margin: 0 auto;
+    position: relative;
+  }
+  .flow-arrow::after {
+    content: '▼';
+    position: absolute; bottom: -12px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent1); font-size: 12px;
+  }
+  .flow-diamond {
+    width: 200px; height: 60px;
+    background: var(--bg3);
+    border: 2px solid var(--accent3);
+    transform: skew(-10deg);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    color: var(--accent3); font-size: 0.9rem;
+  }
+
+  /* ── COMPARISON ── */
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-box {
+    background: var(--bg2);
+    border-radius: 14px; padding: 24px;
+    border: 1px solid var(--border);
+  }
+  .compare-box h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .compare-box ul { list-style: none; }
+  .compare-box li {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .compare-box li:last-child { border-bottom: none; }
+  .compare-box li::before { content: '→'; opacity: 0.5; flex-shrink: 0; margin-top: 2px; }
+
+  /* ── BENEFIT CARDS ── */
+  .benefit-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .benefit-card:hover { border-color: var(--accent1); transform: translateY(-3px); }
+  .benefit-card .icon { font-size: 2rem; margin-bottom: 12px; }
+  .benefit-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  .benefit-card p { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight {
+    border-radius: 12px; padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .highlight.info {
+    background: rgba(0,212,255,0.08);
+    border-left: 4px solid var(--accent1);
+  }
+  .highlight.warn {
+    background: rgba(245,158,11,0.08);
+    border-left: 4px solid var(--accent3);
+  }
+  .highlight.success {
+    background: rgba(16,185,129,0.08);
+    border-left: 4px solid var(--accent4);
+  }
+  .highlight.danger {
+    background: rgba(239,68,68,0.08);
+    border-left: 4px solid var(--accent5);
+  }
+  .highlight strong {
+    display: block; margin-bottom: 6px;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+  }
+
+  /* ── ENCAP DIAGRAM ── */
+  .encap-row {
+    display: flex; align-items: center;
+    margin-bottom: 10px; gap: 6px;
+  }
+  .encap-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem; font-weight: 700;
+    min-width: 100px; color: var(--text-muted);
+  }
+  .encap-block {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; text-align: center;
+    font-weight: 600;
+  }
+  .eb-app { background: rgba(239,68,68,0.25); border: 1px solid #ef4444; color: #ef4444; }
+  .eb-pres { background: rgba(249,115,22,0.25); border: 1px solid #f97316; color: #f97316; }
+  .eb-sess { background: rgba(234,179,8,0.25); border: 1px solid #eab308; color: #eab308; }
+  .eb-data { background: rgba(16,185,129,0.25); border: 1px solid #10b981; color: #10b981; }
+  .eb-net { background: rgba(0,212,255,0.25); border: 1px solid #00d4ff; color: #00d4ff; }
+  .eb-link { background: rgba(99,102,241,0.25); border: 1px solid #6366f1; color: #6366f1; }
+  .eb-phys { background: rgba(168,85,247,0.25); border: 1px solid #a855f7; color: #a855f7; }
+
+  /* ── MEMORY TRICK ── */
+  .memory-trick {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(0,212,255,0.1));
+    border: 2px solid var(--accent2);
+    border-radius: 20px; padding: 30px;
+    text-align: center;
+  }
+  .memory-trick .big {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--accent1);
+    letter-spacing: 6px; margin-bottom: 16px;
+  }
+  .memory-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 10px; margin-top: 20px;
+  }
+  @media(max-width:640px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-cell {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 10px 6px;
+    text-align: center;
+  }
+  .mem-cell .letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--accent1);
+  }
+  .mem-cell .word {
+    font-size: 0.7rem; color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .mem-cell .layer-name {
+    font-size: 0.65rem; color: var(--accent3);
+    font-weight: 700; margin-top: 4px;
+  }
+
+  /* ── EXAM QUESTIONS ── */
+  .q-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .q-head {
+    background: rgba(124,58,237,0.15);
+    padding: 14px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .q-num {
+    background: var(--accent2);
+    color: #fff; width: 28px; height: 28px;
+    border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+  .q-body { padding: 16px 20px; font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; }
+  .q-ans {
+    background: rgba(16,185,129,0.06);
+    border-top: 1px solid rgba(16,185,129,0.2);
+    padding: 12px 20px;
+    font-size: 0.88rem;
+  }
+  .q-ans span { color: var(--accent4); font-weight: 700; font-family: 'Syne', sans-serif; }
+
+  /* ── REAL-WORLD ── */
+  .analogy-card {
+    background: linear-gradient(135deg, var(--bg2), var(--bg3));
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px;
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 20px; align-items: start;
+    margin-bottom: 16px;
+  }
+  .analogy-icon { font-size: 2.5rem; line-height: 1; }
+  .analogy-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; margin-bottom: 8px;
+    color: var(--accent3);
+  }
+
+  /* ── BOX CHART / TIMELINE ── */
+  .timeline { position: relative; padding-left: 50px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 20px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent2), var(--accent1));
+  }
+  .tl-item { position: relative; margin-bottom: 32px; }
+  .tl-dot {
+    position: absolute; left: -38px; top: 4px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent1);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 4px rgba(0,212,255,0.2);
+  }
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; color: var(--accent1);
+    margin-bottom: 6px;
+  }
+  .tl-body { font-size: 0.9rem; color: var(--text-muted); }
+
+  /* ── ADV / DISADV ── */
+  .adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .adv-grid { grid-template-columns: 1fr; } }
+  .adv-box, .disadv-box {
+    border-radius: 14px; padding: 22px;
+  }
+  .adv-box {
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.3);
+  }
+  .disadv-box {
+    background: rgba(239,68,68,0.07);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .adv-box h4 { color: var(--accent4); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; margin-bottom: 14px; }
+  .disadv-box h4 { color: var(--accent5); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; margin-bottom: 14px; }
+  .check-list { list-style: none; }
+  .check-list li {
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.88rem; display: flex; gap: 8px;
+  }
+  .check-list li:last-child { border-bottom: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 50px 20px; text-align: center;
+  }
+  footer p { color: var(--text-muted); font-size: 0.9rem; }
+  footer .brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .osi-layer:nth-child(1) { animation-delay: 0.1s; }
+  .osi-layer:nth-child(2) { animation-delay: 0.2s; }
+  .osi-layer:nth-child(3) { animation-delay: 0.3s; }
+  .osi-layer:nth-child(4) { animation-delay: 0.4s; }
+  .osi-layer:nth-child(5) { animation-delay: 0.5s; }
+  .osi-layer:nth-child(6) { animation-delay: 0.6s; }
+  .osi-layer:nth-child(7) { animation-delay: 0.7s; }
+
+  /* ── PILL TAG ── */
+  .pill {
+    display: inline-block;
+    padding: 3px 12px; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 3px;
+  }
+  .pill-cyan { background: rgba(0,212,255,0.15); color: var(--accent1); border: 1px solid rgba(0,212,255,0.3); }
+  .pill-purple { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .pill-green { background: rgba(16,185,129,0.15); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+  .pill-amber { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .pill-red { background: rgba(239,68,68,0.15); color: var(--accent5); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* ── STEP BOXES ── */
+  .steps { counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+  }
+  .step-num {
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    color: #fff; min-width: 36px; height: 36px;
+    border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .step-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; margin-bottom: 4px;
+    color: var(--accent1);
+  }
+  .step-content p { font-size: 0.88rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section class="hero">
+  <div class="badge">📚 Unit 4 · Pages 56–80</div>
+  <h1>OSI MODEL</h1>
+  <p>Open Systems Interconnection — The complete 7-layer framework that governs ALL network communication on Earth 🌐</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">7</div><div class="lbl">Layers</div></div>
+    <div class="hero-stat"><div class="num">1984</div><div class="lbl">ISO Published</div></div>
+    <div class="hero-stat"><div class="num">25</div><div class="lbl">Topics Covered</div></div>
+    <div class="hero-stat"><div class="num">∞</div><div class="lbl">Real-World Uses</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NAV ══════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#why">Why OSI</a>
+    <a href="#overview">Overview</a>
+    <a href="#diagram">Diagram</a>
+    <a href="#physical">Physical</a>
+    <a href="#datalink">Data Link</a>
+    <a href="#network">Network</a>
+    <a href="#transport">Transport</a>
+    <a href="#session">Session</a>
+    <a href="#presentation">Presentation</a>
+    <a href="#application">Application</a>
+    <a href="#flow">Data Flow</a>
+    <a href="#encap">Encapsulation</a>
+    <a href="#vs">OSI vs TCP/IP</a>
+    <a href="#memory">Memory Trick</a>
+    <a href="#exam">Exam Q&A</a>
+    <a href="#analogy">Analogy</a>
+    <a href="#adv">Adv & Disadv</a>
+    <a href="#summary">Summary</a>
+    <a href="#linux">Linux CMDs</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════ WHY OSI ══════════════════════ -->
+<section class="section" id="why">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🤔</span>Why OSI Model? (Page 56)</div>
+    <p class="sec-subtitle">Definition · Purpose · Problem it Solves</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The <strong>OSI (Open Systems Interconnection) Model</strong> is a conceptual framework developed by the <strong>International Organization for Standardization (ISO)</strong> in 1984. It standardises how different computer systems communicate over a network by dividing the communication process into <strong>7 distinct layers</strong>.</p>
+    </div>
+
+    <div class="highlight info">
+      <strong>🔑 Core Problem OSI Solves</strong>
+      Before OSI, different vendors built proprietary systems that could NOT talk to each other (IBM mainframes couldn't talk to DEC systems, etc.). OSI created a universal "language" for networking.
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>🎯 Key Purposes</h3>
+        <ul class="check-list">
+          <li>✅ Standardise communication between different vendor systems</li>
+          <li>✅ Enable interoperability between hardware and software</li>
+          <li>✅ Provide a troubleshooting framework</li>
+          <li>✅ Separate functions into manageable layers</li>
+          <li>✅ Allow development at one layer without affecting others</li>
+          <li>✅ Guide protocol designers and network engineers</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🌍 Real-World Analogy</h3>
+        <p style="margin-bottom:12px;">Think of sending a <strong>physical letter</strong> internationally:</p>
+        <ul class="check-list">
+          <li>📝 You write content (Application)</li>
+          <li>🌐 Translator converts it (Presentation)</li>
+          <li>📅 Post office opens/closes sessions (Session)</li>
+          <li>📦 Package it safely (Transport)</li>
+          <li>🗺️ Routing address (Network)</li>
+          <li>🚛 Delivery van route (Data Link)</li>
+          <li>🛣️ Physical road (Physical)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🗺️</span>OSI Model Overview (Page 57)</div>
+    <p class="sec-subtitle">Architecture · Key Concepts · Layer Groups</p>
+
+    <div class="grid3">
+      <div class="card" style="border-top:3px solid #ef4444">
+        <h3 style="color:#ef4444">🖥️ Upper Layers (5–7)</h3>
+        <p style="font-size:0.88rem">Handle <strong>application-to-application</strong> communication. Deal with data <em>representation, encryption, sessions, and user interaction</em>. Software-focused.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #10b981">
+        <h3 style="color:#10b981">🔄 Middle Layer (4)</h3>
+        <p style="font-size:0.88rem">The <strong>Transport Layer</strong> — the "heart" of OSI. Handles reliable/unreliable delivery, flow control, error correction, segmentation.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #6366f1">
+        <h3 style="color:#6366f1">🔌 Lower Layers (1–3)</h3>
+        <p style="font-size:0.88rem">Handle <strong>node-to-node</strong> and <strong>network-to-network</strong> communication. Deal with <em>routing, framing, physical transmission</em>. Hardware-focused.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>📐 Key Concepts</h3>
+      <div class="grid3">
+        <div>
+          <span class="pill pill-cyan">PDU</span>
+          <p style="font-size:0.85rem; margin-top:8px; color:var(--text-muted)">Protocol Data Unit — the name for data at each layer (Segment, Packet, Frame, Bit)</p>
+        </div>
+        <div>
+          <span class="pill pill-purple">Encapsulation</span>
+          <p style="font-size:0.85rem; margin-top:8px; color:var(--text-muted)">Wrapping data with header/trailer info as it travels DOWN the layers on the sender side</p>
+        </div>
+        <div>
+          <span class="pill pill-green">Decapsulation</span>
+          <p style="font-size:0.85rem; margin-top:8px; color:var(--text-muted)">Unwrapping headers/trailers as data travels UP the layers on the receiver side</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ DIAGRAM ══════════════════════ -->
+<section class="section" id="diagram">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">📊</span>OSI 7 Layers Diagram (Page 58)</div>
+    <p class="sec-subtitle">Visual Reference · PDUs · Devices · Protocols</p>
+
+    <div style="overflow-x:auto; padding-bottom:10px">
+      <div style="min-width:620px">
+        <div style="display:grid; grid-template-columns:60px 1fr 1fr 1fr; gap:10px; padding:0 20px 10px; font-family:'Syne',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:1px; color:var(--text-muted); text-transform:uppercase;">
+          <div>Layer #</div><div>Layer Name</div><div>PDU / Unit</div><div>Key Devices</div>
+        </div>
+        <div class="osi-diagram">
+          <div class="osi-layer l7">
+            <div class="num">7</div>
+            <div class="name">🖥️ Application</div>
+            <div class="pdu">Data</div>
+            <div class="device">Browser, Email Client, FTP</div>
+          </div>
+          <div class="osi-layer l6">
+            <div class="num">6</div>
+            <div class="name">🔄 Presentation</div>
+            <div class="pdu">Data</div>
+            <div class="device">SSL/TLS, JPEG, MPEG</div>
+          </div>
+          <div class="osi-layer l5">
+            <div class="num">5</div>
+            <div class="name">🤝 Session</div>
+            <div class="pdu">Data</div>
+            <div class="device">NetBIOS, RPC, SQL</div>
+          </div>
+          <div class="osi-layer l4">
+            <div class="num">4</div>
+            <div class="name">🚛 Transport</div>
+            <div class="pdu">Segment</div>
+            <div class="device">TCP, UDP, Port Numbers</div>
+          </div>
+          <div class="osi-layer l3">
+            <div class="num">3</div>
+            <div class="name">🗺️ Network</div>
+            <div class="pdu">Packet</div>
+            <div class="device">Router, IP Address</div>
+          </div>
+          <div class="osi-layer l2">
+            <div class="num">2</div>
+            <div class="name">🔗 Data Link</div>
+            <div class="pdu">Frame</div>
+            <div class="device">Switch, Bridge, MAC Addr</div>
+          </div>
+          <div class="osi-layer l1">
+            <div class="num">1</div>
+            <div class="name">⚡ Physical</div>
+            <div class="pdu">Bit (0/1)</div>
+            <div class="device">Hub, Cable, NIC, Repeater</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight info" style="margin-top:30px">
+      <strong>🧠 Mnemonic: All People Seem To Need Data Processing</strong>
+      A=Application | P=Presentation | S=Session | T=Transport | N=Network | D=Data Link | P=Physical
+      (Reading top to bottom, Layer 7 → 1)
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PHYSICAL LAYER ══════════════════════ -->
+<section class="section" id="physical">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">⚡</span>Physical Layer (Pages 59–60)</div>
+    <p class="sec-subtitle">Layer 1 · Functions · Examples · Hardware</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>📖 Definition</h3>
+        <p>The Physical Layer is the <strong>lowest layer</strong> of the OSI model. It is responsible for the actual <strong>physical transmission of raw bits (0s and 1s)</strong> over a communication channel — whether that be copper wire, fibre optic, radio waves, or anything else.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="check-list">
+          <li>🔌 Bit transmission (encoding 0s and 1s)</li>
+          <li>📐 Defines physical topology (bus, star, ring)</li>
+          <li>⚡ Transmission mode (simplex, half-duplex, full-duplex)</li>
+          <li>🔧 Physical characteristics (connectors, pins, voltage)</li>
+          <li>📡 Modulation — converts digital signals to analog</li>
+          <li>🔄 Synchronisation of bits</li>
+          <li>🌊 Bandwidth usage and multiplexing</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>💡 Physical Layer Examples (Page 60)</h3>
+      <div class="grid3">
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">🔌</div>
+          <strong style="font-size:0.9rem;">Ethernet Cable</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Cat5e/Cat6 twisted pair copper cables — carries electrical pulses</p>
+        </div>
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">💡</div>
+          <strong style="font-size:0.9rem;">Fibre Optic</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Transmits data as pulses of light at the speed of light</p>
+        </div>
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">📡</div>
+          <strong style="font-size:0.9rem;">Wi-Fi / Radio</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Electromagnetic radio waves (2.4 GHz / 5 GHz) for wireless</p>
+        </div>
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">🔁</div>
+          <strong style="font-size:0.9rem;">Repeater / Hub</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Amplifies and retransmits signals, no intelligence</p>
+        </div>
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">💳</div>
+          <strong style="font-size:0.9rem;">NIC Card</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Network Interface Card — converts data to electrical/optical signals</p>
+        </div>
+        <div style="text-align:center; padding:16px; background:rgba(168,85,247,0.1); border-radius:12px;">
+          <div style="font-size:2rem; margin-bottom:8px;">📻</div>
+          <strong style="font-size:0.9rem;">Bluetooth</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Short-range radio 2.4 GHz for personal area networks (PAN)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight warn" style="margin-top:16px">
+      <strong>🔑 Key Formula: Bandwidth</strong>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:0.9rem;">Bit Rate (bps) = Bandwidth (Hz) × log₂(Signal Levels)</span><br>
+      Example: 100 MHz bandwidth with 4 signal levels = 100M × log₂(4) = 200 Mbps
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ DATA LINK ══════════════════════ -->
+<section class="section" id="datalink">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🔗</span>Data Link Layer (Pages 61–63)</div>
+    <p class="sec-subtitle">Layer 2 · Framing · Error Detection · MAC Address</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Data Link Layer provides <strong>node-to-node data transfer</strong> — a link between two directly connected nodes. It packages raw bits from the Physical layer into <strong>Frames</strong> and handles <strong>error detection/correction</strong> and <strong>flow control</strong>.</p>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="card">
+        <h3>⚙️ Two Sub-Layers</h3>
+        <div style="margin-bottom:12px; padding:14px; background:rgba(99,102,241,0.1); border-radius:10px;">
+          <strong style="color:#6366f1">LLC – Logical Link Control</strong>
+          <p style="font-size:0.85rem; margin-top:6px; color:var(--text-muted)">Communicates with the Network layer above. Controls frame synchronisation, flow control, error checking.</p>
+        </div>
+        <div style="padding:14px; background:rgba(99,102,241,0.1); border-radius:10px;">
+          <strong style="color:#6366f1">MAC – Media Access Control</strong>
+          <p style="font-size:0.85rem; margin-top:6px; color:var(--text-muted)">Controls how devices on the network gain access to the medium. Handles MAC addressing.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔧 Key Functions</h3>
+        <ul class="check-list">
+          <li>🖼️ Framing — wraps packets into frames</li>
+          <li>🏠 Physical addressing (MAC address)</li>
+          <li>🚦 Flow control — prevents buffer overflow</li>
+          <li>❌ Error control — detects bit errors (CRC)</li>
+          <li>🔒 Access control — CSMA/CD, CSMA/CA</li>
+          <li>🔗 Establishes/terminates logical link</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Error Detection -->
+    <div class="card" style="margin-top:20px">
+      <h3>🛡️ Error Detection &amp; Correction (Page 62)</h3>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>Method</th><th>Type</th><th>How It Works</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill pill-red">Parity Bit</span></td><td>Detection</td><td>Adds a single bit so total 1s are even (even parity) or odd (odd parity)</td><td>1011001 → add 0 = 10110010</td></tr>
+            <tr><td><span class="pill pill-amber">Checksum</span></td><td>Detection</td><td>Sum of all data segments; receiver checks against sent checksum</td><td>Used in TCP/UDP/IP</td></tr>
+            <tr><td><span class="pill pill-cyan">CRC</span></td><td>Detection</td><td>Divides data by a polynomial; sends remainder as CRC code</td><td>Ethernet, Wi-Fi, USB</td></tr>
+            <tr><td><span class="pill pill-green">Hamming Code</span></td><td>Correction</td><td>Adds redundant bits at specific positions to identify &amp; correct 1-bit errors</td><td>RAM ECC memory</td></tr>
+            <tr><td><span class="pill pill-purple">ARQ</span></td><td>Correction</td><td>Automatic Repeat reQuest — retransmits lost/corrupted frames</td><td>Stop-and-Wait, Go-Back-N</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAC Address -->
+    <div class="card" style="margin-top:20px">
+      <h3>🏷️ MAC Address (Page 63)</h3>
+      <p style="margin-bottom:16px">A <strong>MAC (Media Access Control) address</strong> is a unique 48-bit hardware identifier assigned to every Network Interface Card (NIC) by the manufacturer.</p>
+      <div class="code-block">
+        <span class="lang-tag">MAC Format</span>
+        <span class="cm"># MAC Address Structure (48 bits = 6 bytes)</span><br>
+        <span class="str">AA:BB:CC:DD:EE:FF</span>  <span class="cm">← 6 groups of 2 hex digits</span><br>
+        <span class="str">AA-BB-CC-DD-EE-FF</span>  <span class="cm">← hyphen notation (Windows)</span><br>
+        <span class="str">AABB.CCDD.EEFF</span>    <span class="cm">← Cisco notation</span><br><br>
+        <span class="cm"># First 3 bytes = OUI (Organisationally Unique Identifier)</span><br>
+        <span class="cm"># = Manufacturer ID (assigned by IEEE)</span><br>
+        <span class="var">AA:BB:CC</span>  → Apple, Intel, Cisco, etc.<br><br>
+        <span class="cm"># Last 3 bytes = NIC-specific (unique per device)</span><br>
+        <span class="var">DD:EE:FF</span>  → Unique serial for that card<br><br>
+        <span class="cm"># Broadcast MAC (reaches ALL devices)</span><br>
+        <span class="kw">FF:FF:FF:FF:FF:FF</span>
+      </div>
+      <div class="highlight success" style="margin-top:8px">
+        <strong>📍 Key Difference: MAC vs IP</strong>
+        MAC address = <em>Physical</em> permanent hardware address (Layer 2) — does NOT change.<br>
+        IP address = <em>Logical</em> software address (Layer 3) — changes based on network.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NETWORK LAYER ══════════════════════ -->
+<section class="section" id="network">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🗺️</span>Network Layer (Pages 64–65)</div>
+    <p class="sec-subtitle">Layer 3 · Routing · IP Addressing · Logical Topology</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>📖 Definition</h3>
+        <p>The Network Layer is responsible for <strong>logical addressing and routing</strong> — deciding the best path for data to travel from source to destination across multiple networks. It works with <strong>Packets</strong> as its PDU.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="check-list">
+          <li>🗺️ Routing — finding optimal path through network</li>
+          <li>📍 Logical addressing (IP addresses)</li>
+          <li>📦 Fragmentation — breaking large packets for MTU</li>
+          <li>🔀 Packet forwarding and switching</li>
+          <li>🌐 Inter-networking (connecting different networks)</li>
+          <li>🚦 Congestion control</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Routing Algorithms -->
+    <div class="card" style="margin-top:20px">
+      <h3>🔀 Routing Algorithms</h3>
+      <div class="grid3">
+        <div style="background:rgba(0,212,255,0.07); border-radius:10px; padding:14px;">
+          <strong style="color:var(--accent1)">Distance Vector</strong>
+          <p style="font-size:0.82rem; margin-top:6px; color:var(--text-muted)">Each router knows distance to neighbours. Uses Bellman-Ford algorithm. Protocol: <strong>RIP</strong></p>
+        </div>
+        <div style="background:rgba(0,212,255,0.07); border-radius:10px; padding:14px;">
+          <strong style="color:var(--accent1)">Link State</strong>
+          <p style="font-size:0.82rem; margin-top:6px; color:var(--text-muted)">Each router has complete network map. Uses Dijkstra's algorithm. Protocol: <strong>OSPF</strong></p>
+        </div>
+        <div style="background:rgba(0,212,255,0.07); border-radius:10px; padding:14px;">
+          <strong style="color:var(--accent1)">Path Vector</strong>
+          <p style="font-size:0.82rem; margin-top:6px; color:var(--text-muted)">Exchanges path info between autonomous systems. Protocol: <strong>BGP</strong> (Internet backbone)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- IP Address Role -->
+    <div class="card" style="margin-top:20px">
+      <h3>📍 IP Address Role (Page 65)</h3>
+      <p style="margin-bottom:16px">An <strong>IP (Internet Protocol) address</strong> is a logical, software-assigned address that identifies a device on a network. Unlike MAC addresses, IP addresses can change.</p>
+      <div class="compare-grid">
+        <div class="compare-box">
+          <h4>🔵 IPv4</h4>
+          <ul class="check-list">
+            <li>32-bit address space</li>
+            <li>~4.3 billion unique addresses</li>
+            <li>Format: 192.168.1.100</li>
+            <li>4 octets (0–255 each)</li>
+            <li>Subnet mask: 255.255.255.0</li>
+          </ul>
+        </div>
+        <div class="compare-box">
+          <h4>🟢 IPv6</h4>
+          <ul class="check-list">
+            <li>128-bit address space</li>
+            <li>340 undecillion unique addresses</li>
+            <li>Format: 2001:db8::1</li>
+            <li>8 groups of 4 hex digits</li>
+            <li>Built-in IPSec security</li>
+          </ul>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:16px">
+        <span class="lang-tag">IP Classes</span>
+        <span class="cm"># IPv4 Address Classes</span><br>
+        Class A: <span class="str">1.0.0.0   – 126.255.255.255</span>  <span class="cm">→ Large orgs (16M hosts)</span><br>
+        Class B: <span class="str">128.0.0.0 – 191.255.255.255</span>  <span class="cm">→ Medium (65K hosts)</span><br>
+        Class C: <span class="str">192.0.0.0 – 223.255.255.255</span>  <span class="cm">→ Small (254 hosts)</span><br>
+        Class D: <span class="str">224.0.0.0 – 239.255.255.255</span>  <span class="cm">→ Multicast</span><br>
+        Class E: <span class="str">240.0.0.0 – 255.255.255.255</span>  <span class="cm">→ Experimental/Reserved</span><br><br>
+        <span class="cm"># Private IP Ranges (RFC 1918)</span><br>
+        <span class="kw">10.0.0.0/8</span>       <span class="cm">→ Class A private</span><br>
+        <span class="kw">172.16.0.0/12</span>    <span class="cm">→ Class B private</span><br>
+        <span class="kw">192.168.0.0/16</span>   <span class="cm">→ Class C private (home/office)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ TRANSPORT LAYER ══════════════════════ -->
+<section class="section" id="transport">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🚛</span>Transport Layer (Pages 66–67)</div>
+    <p class="sec-subtitle">Layer 4 · TCP · UDP · Ports · Segmentation</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Transport Layer provides <strong>end-to-end communication</strong> between source and destination hosts. It is responsible for <strong>segmentation, error recovery, flow control, and multiplexing</strong> using port numbers. This is the most critical layer for applications.</p>
+    </div>
+
+    <!-- TCP vs UDP -->
+    <div style="margin-top:24px">
+      <h3 style="font-family:'Syne',sans-serif; font-size:1.3rem; margin-bottom:20px; color:var(--accent1)">⚔️ TCP vs UDP (Page 67)</h3>
+      <div class="compare-grid">
+        <div style="background:rgba(16,185,129,0.08); border:2px solid rgba(16,185,129,0.4); border-radius:16px; padding:24px;">
+          <h4 style="font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:#10b981; margin-bottom:16px;">🔒 TCP — Transmission Control Protocol</h4>
+          <ul class="check-list" style="font-size:0.88rem">
+            <li>✅ Connection-oriented (3-way handshake)</li>
+            <li>✅ Guaranteed delivery (acknowledgements)</li>
+            <li>✅ Ordered data (sequence numbers)</li>
+            <li>✅ Error checking and retransmission</li>
+            <li>✅ Flow &amp; congestion control</li>
+            <li>❌ Slower due to overhead</li>
+            <li>📦 Uses: HTTP, HTTPS, FTP, SMTP, SSH</li>
+          </ul>
+        </div>
+        <div style="background:rgba(239,68,68,0.08); border:2px solid rgba(239,68,68,0.4); border-radius:16px; padding:24px;">
+          <h4 style="font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:#ef4444; margin-bottom:16px;">⚡ UDP — User Datagram Protocol</h4>
+          <ul class="check-list" style="font-size:0.88rem">
+            <li>✅ Connectionless (no handshake)</li>
+            <li>✅ Fast — minimal overhead</li>
+            <li>✅ Low latency</li>
+            <li>❌ No guaranteed delivery</li>
+            <li>❌ No ordering or retransmission</li>
+            <li>📦 Uses: DNS, DHCP, VoIP, Video Streaming, Gaming</li>
+            <li>🎯 Best for: Real-time applications</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block" style="margin-top:20px">
+        <span class="lang-tag">TCP 3-Way Handshake</span>
+        Client               Server<br>
+        <span class="cm">  ── SYN ──────────────→</span>   <span class="cm">"I want to connect" (SEQ=100)</span><br>
+        <span class="cm">  ←─ SYN-ACK ──────────</span>   <span class="cm">"OK, I hear you" (SEQ=300, ACK=101)</span><br>
+        <span class="cm">  ── ACK ──────────────→</span>   <span class="cm">"Connection established!" (ACK=301)</span><br>
+        <span class="kw">  [CONNECTION ESTABLISHED — Data Transfer Begins]</span>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>🔌 Well-Known Port Numbers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Port</th><th>Protocol</th><th>Layer</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pill-cyan">20/21</span></td><td>FTP</td><td>TCP</td><td>File Transfer</td></tr>
+              <tr><td><span class="pill pill-cyan">22</span></td><td>SSH</td><td>TCP</td><td>Secure Shell remote access</td></tr>
+              <tr><td><span class="pill pill-cyan">23</span></td><td>Telnet</td><td>TCP</td><td>Remote login (insecure)</td></tr>
+              <tr><td><span class="pill pill-cyan">25</span></td><td>SMTP</td><td>TCP</td><td>Sending email</td></tr>
+              <tr><td><span class="pill pill-green">53</span></td><td>DNS</td><td>UDP/TCP</td><td>Domain name resolution</td></tr>
+              <tr><td><span class="pill pill-green">67/68</span></td><td>DHCP</td><td>UDP</td><td>Automatic IP assignment</td></tr>
+              <tr><td><span class="pill pill-amber">80</span></td><td>HTTP</td><td>TCP</td><td>Web browsing (unencrypted)</td></tr>
+              <tr><td><span class="pill pill-amber">443</span></td><td>HTTPS</td><td>TCP</td><td>Secure web browsing</td></tr>
+              <tr><td><span class="pill pill-red">3306</span></td><td>MySQL</td><td>TCP</td><td>Database</td></tr>
+              <tr><td><span class="pill pill-purple">3389</span></td><td>RDP</td><td>TCP</td><td>Remote Desktop Protocol</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SESSION LAYER ══════════════════════ -->
+<section class="section" id="session">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🤝</span>Session Layer (Page 68)</div>
+    <p class="sec-subtitle">Layer 5 · Dialog Control · Synchronisation · Token Management</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>📖 Definition</h3>
+        <p>The Session Layer is responsible for <strong>establishing, maintaining, and terminating sessions</strong> (logical connections) between applications. It manages the <strong>dialogue control</strong> between two systems — determining who can send data and when.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="check-list">
+          <li>🤝 Session establishment, maintenance, termination</li>
+          <li>🔄 Dialogue control (half-duplex / full-duplex)</li>
+          <li>💾 Synchronisation (checkpoints for recovery)</li>
+          <li>🎫 Token management (prevents both sides talking)</li>
+          <li>🔌 Session restoration after network failure</li>
+          <li>🗂️ Activity management</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>🌍 Real-World Session Examples</h3>
+      <div class="grid3">
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">🌐</div>
+          <strong style="font-size:0.88rem">Web Browser</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">HTTP session between your browser and a web server</p>
+        </div>
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">🗄️</div>
+          <strong style="font-size:0.88rem">Database</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">SQL session — login, run queries, logout</p>
+        </div>
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">📹</div>
+          <strong style="font-size:0.88rem">Video Call</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">Zoom/Teams session — if dropped, session resumes</p>
+        </div>
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">🖥️</div>
+          <strong style="font-size:0.88rem">RPC</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">Remote Procedure Calls between distributed apps</p>
+        </div>
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">🔐</div>
+          <strong style="font-size:0.88rem">SSH Session</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">Maintains authenticated shell session to remote server</p>
+        </div>
+        <div style="background:rgba(234,179,8,0.07); border-radius:10px; padding:14px; text-align:center;">
+          <div style="font-size:1.8rem">💬</div>
+          <strong style="font-size:0.88rem">NetBIOS</strong>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px">Network Basic I/O System for Windows file sharing</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PRESENTATION LAYER ══════════════════════ -->
+<section class="section" id="presentation">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🎨</span>Presentation Layer (Page 69)</div>
+    <p class="sec-subtitle">Layer 6 · Translation · Encryption · Compression</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Presentation Layer acts as a <strong>translator</strong> — it converts data between the application format and the network format. It handles <strong>data translation, encryption/decryption, and compression/decompression</strong>. Sometimes called the "syntax layer."</p>
+    </div>
+
+    <div class="grid3" style="margin-top:20px">
+      <div class="card" style="border-top:3px solid #f97316">
+        <h3 style="color:#f97316">🔄 Translation</h3>
+        <p style="font-size:0.85rem">Converts data formats between different systems: ASCII ↔ EBCDIC, Unicode ↔ ASCII. Ensures sender and receiver use the same character encoding.</p>
+        <div style="margin-top:10px">
+          <span class="pill pill-amber">ASCII</span>
+          <span class="pill pill-amber">EBCDIC</span>
+          <span class="pill pill-amber">Unicode</span>
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid #f97316">
+        <h3 style="color:#f97316">🔐 Encryption</h3>
+        <p style="font-size:0.85rem">Encrypts data for secure transmission. TLS/SSL works at this layer, converting plaintext to ciphertext.</p>
+        <div style="margin-top:10px">
+          <span class="pill pill-amber">SSL/TLS</span>
+          <span class="pill pill-amber">AES</span>
+          <span class="pill pill-amber">RSA</span>
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid #f97316">
+        <h3 style="color:#f97316">📦 Compression</h3>
+        <p style="font-size:0.85rem">Reduces data size for efficient transmission. Lossless (ZIP, PNG) vs. Lossy (JPEG, MP3) compression.</p>
+        <div style="margin-top:10px">
+          <span class="pill pill-amber">JPEG</span>
+          <span class="pill pill-amber">MPEG</span>
+          <span class="pill pill-amber">ZIP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>📋 Common Presentation Layer Formats</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Format</th><th>Type</th><th>Use Case</th><th>Lossy?</th></tr></thead>
+          <tbody>
+            <tr><td>JPEG/JPG</td><td>Image</td><td>Photos, web images</td><td>✅ Lossy</td></tr>
+            <tr><td>PNG</td><td>Image</td><td>Graphics, transparency</td><td>❌ Lossless</td></tr>
+            <tr><td>MPEG/MP4</td><td>Video</td><td>Video streaming, storage</td><td>✅ Lossy</td></tr>
+            <tr><td>MP3</td><td>Audio</td><td>Music streaming</td><td>✅ Lossy</td></tr>
+            <tr><td>GIF</td><td>Image/Animation</td><td>Animations, simple images</td><td>❌ Lossless</td></tr>
+            <tr><td>ZIP/GZIP</td><td>Archive</td><td>File compression</td><td>❌ Lossless</td></tr>
+            <tr><td>SSL/TLS</td><td>Encryption</td><td>HTTPS web security</td><td>N/A</td></tr>
+            <tr><td>ASCII/UTF-8</td><td>Encoding</td><td>Text representation</td><td>N/A</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ APPLICATION LAYER ══════════════════════ -->
+<section class="section" id="application">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🖥️</span>Application Layer (Page 70)</div>
+    <p class="sec-subtitle">Layer 7 · Protocols · Services · User Interface</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Application Layer is the <strong>topmost layer</strong> and the one closest to the end user. It provides <strong>network services directly to applications</strong> (browsers, email clients, etc.) and acts as the interface between the network and the user. It does NOT include the applications themselves.</p>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="check-list">
+          <li>🌐 Provides network access to end-user apps</li>
+          <li>📧 Email services (SMTP, POP3, IMAP)</li>
+          <li>🌍 Web browsing (HTTP, HTTPS)</li>
+          <li>📁 File transfer (FTP, SFTP)</li>
+          <li>🔍 DNS — domain name to IP translation</li>
+          <li>💬 Chat/messaging protocols</li>
+          <li>🖨️ Network printing protocols</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📡 Key Application Layer Protocols</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Protocol</th><th>Full Name</th><th>Port</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pill-red">HTTP</span></td><td>HyperText Transfer Protocol</td><td>80</td></tr>
+              <tr><td><span class="pill pill-green">HTTPS</span></td><td>HTTP Secure</td><td>443</td></tr>
+              <tr><td><span class="pill pill-cyan">FTP</span></td><td>File Transfer Protocol</td><td>20/21</td></tr>
+              <tr><td><span class="pill pill-amber">SMTP</span></td><td>Simple Mail Transfer Protocol</td><td>25</td></tr>
+              <tr><td><span class="pill pill-purple">DNS</span></td><td>Domain Name System</td><td>53</td></tr>
+              <tr><td><span class="pill pill-cyan">DHCP</span></td><td>Dynamic Host Config Protocol</td><td>67/68</td></tr>
+              <tr><td><span class="pill pill-green">SSH</span></td><td>Secure Shell</td><td>22</td></tr>
+              <tr><td><span class="pill pill-amber">SNMP</span></td><td>Simple Network Mgmt Protocol</td><td>161</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ DATA FLOW ══════════════════════ -->
+<section class="section" id="flow">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🌊</span>OSI Data Flow Example (Page 71)</div>
+    <p class="sec-subtitle">How Data Travels from Sender to Receiver</p>
+
+    <div class="highlight info">
+      <strong>🎯 Scenario: You send an email from your PC to a friend's PC</strong>
+      Let's trace how data flows DOWN on your side (encapsulation) and UP on their side (decapsulation).
+    </div>
+
+    <div class="grid2" style="margin-top:24px; align-items:start">
+      <div>
+        <h4 style="font-family:'Syne',sans-serif; color:var(--accent1); margin-bottom:16px;">📤 SENDER (Your PC) — Going DOWN</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">7</div>
+            <div class="step-content">
+              <h4>Application Layer</h4>
+              <p>Email client creates email message (DATA). Protocol SMTP passes to Presentation.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-content">
+              <h4>Presentation Layer</h4>
+              <p>Email encrypted (TLS), compressed, formatted to standard format.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Session Layer</h4>
+              <p>Session established with mail server. Dialog control, synchronisation checkpoints added.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Transport Layer</h4>
+              <p>Data split into SEGMENTS. TCP port 25 assigned. Sequence numbers added.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Network Layer</h4>
+              <p>Segments wrapped in PACKETS with IP source/destination addresses.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Data Link Layer</h4>
+              <p>Packets wrapped in FRAMES with MAC addresses. CRC added for error detection.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Physical Layer</h4>
+              <p>Frames converted to BITS (0s &amp; 1s) and transmitted as electrical/optical signals.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:'Syne',sans-serif; color:var(--accent4); margin-bottom:16px;">📥 RECEIVER (Friend's PC) — Going UP</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">1</div>
+            <div class="step-content">
+              <h4>Physical Layer</h4>
+              <p>Receives electrical signals, converts bits back into frames.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">2</div>
+            <div class="step-content">
+              <h4>Data Link Layer</h4>
+              <p>Checks CRC for errors, strips frame header, extracts packet.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">3</div>
+            <div class="step-content">
+              <h4>Network Layer</h4>
+              <p>Checks destination IP, strips packet header, extracts segments.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">4</div>
+            <div class="step-content">
+              <h4>Transport Layer</h4>
+              <p>Reassembles segments in correct order, sends ACKs, extracts data.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">5</div>
+            <div class="step-content">
+              <h4>Session Layer</h4>
+              <p>Manages session, handles synchronisation points.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">6</div>
+            <div class="step-content">
+              <h4>Presentation Layer</h4>
+              <p>Decrypts, decompresses, translates to readable format.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--accent4)">7</div>
+            <div class="step-content">
+              <h4>Application Layer</h4>
+              <p>Email arrives in your friend's inbox! ✅</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ ENCAPSULATION ══════════════════════ -->
+<section class="section" id="encap">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">📦</span>Encapsulation &amp; Decapsulation (Page 72)</div>
+    <p class="sec-subtitle">How Headers Are Added and Removed at Each Layer</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p><strong>Encapsulation</strong> = Process of adding header (and sometimes trailer) information to data as it passes DOWN through the OSI layers on the sending side.<br><br>
+      <strong>Decapsulation</strong> = Reverse process — removing headers as data passes UP the layers on the receiving side.</p>
+    </div>
+
+    <div style="margin-top:30px; overflow-x:auto">
+      <h4 style="font-family:'Syne',sans-serif; color:var(--text-muted); font-size:0.8rem; letter-spacing:2px; text-transform:uppercase; margin-bottom:20px;">Encapsulation Process — Data Grows as It Goes Down ↓</h4>
+
+      <div style="min-width:600px">
+        <div class="encap-row">
+          <div class="encap-label">Layer 7 (App)</div>
+          <div class="encap-block eb-app" style="flex:1">DATA (Message)</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 6 (Pres)</div>
+          <div class="encap-block eb-pres" style="min-width:100px">Pres Header</div>
+          <div class="encap-block eb-app" style="flex:1">DATA</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 5 (Sess)</div>
+          <div class="encap-block eb-sess" style="min-width:90px">Sess Hdr</div>
+          <div class="encap-block eb-pres" style="min-width:90px">Pres Hdr</div>
+          <div class="encap-block eb-app" style="flex:1">DATA</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 4 (Transport) = SEGMENT</div>
+          <div class="encap-block eb-data" style="min-width:80px">TCP Hdr</div>
+          <div class="encap-block eb-sess" style="min-width:70px">Sess</div>
+          <div class="encap-block eb-pres" style="min-width:70px">Pres</div>
+          <div class="encap-block eb-app" style="flex:1">DATA</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 3 (Network) = PACKET</div>
+          <div class="encap-block eb-net" style="min-width:80px">IP Header</div>
+          <div class="encap-block eb-data" style="min-width:70px">TCP</div>
+          <div class="encap-block eb-sess" style="min-width:50px">Sess</div>
+          <div class="encap-block eb-pres" style="min-width:50px">Pres</div>
+          <div class="encap-block eb-app" style="flex:1">DATA</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 2 (DataLink) = FRAME</div>
+          <div class="encap-block eb-link" style="min-width:80px">Frame Hdr</div>
+          <div class="encap-block eb-net" style="min-width:60px">IP</div>
+          <div class="encap-block eb-data" style="min-width:50px">TCP</div>
+          <div class="encap-block eb-app" style="flex:1">DATA</div>
+          <div class="encap-block eb-link" style="min-width:70px">Frame Trailer (CRC)</div>
+        </div>
+        <div class="encap-row">
+          <div class="encap-label">Layer 1 (Physical) = BITS</div>
+          <div class="encap-block eb-phys" style="flex:1">01001001 01001100 01001111 01010110 01000101 ...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight success" style="margin-top:20px">
+      <strong>📌 PDU Names at Each Layer</strong>
+      Layer 7/6/5 = <strong>Data</strong> | Layer 4 = <strong>Segment</strong> | Layer 3 = <strong>Packet</strong> | Layer 2 = <strong>Frame</strong> | Layer 1 = <strong>Bits</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ OSI VS TCP/IP ══════════════════════ -->
+<section class="section" id="vs">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">⚔️</span>OSI vs Real Internet / TCP/IP (Page 73)</div>
+    <p class="sec-subtitle">Differences · Mapping · Why TCP/IP Won</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>OSI Model</th><th>TCP/IP Model</th></tr></thead>
+        <tbody>
+          <tr><td>Layers</td><td>7</td><td>4 (or 5)</td></tr>
+          <tr><td>Developed By</td><td>ISO (1984)</td><td>DARPA/DoD (1970s)</td></tr>
+          <tr><td>Status</td><td>Reference/Theoretical model</td><td>Practical/Implemented</td></tr>
+          <tr><td>Transport</td><td>TCP, UDP</td><td>TCP, UDP</td></tr>
+          <tr><td>Session, Presentation</td><td>Separate layers (5, 6)</td><td>Merged into Application</td></tr>
+          <tr><td>Used In</td><td>Education, troubleshooting</td><td>The actual Internet</td></tr>
+          <tr><td>Reliability</td><td>Defines theory precisely</td><td>Proven in real networks</td></tr>
+          <tr><td>Protocol Dependency</td><td>Protocol-independent</td><td>Protocol-specific</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:30px; overflow-x:auto">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; min-width:400px">
+        <div>
+          <h4 style="font-family:'Syne',sans-serif; text-align:center; color:var(--accent2); margin-bottom:16px;">OSI Model (7 Layers)</h4>
+          <div style="display:flex; flex-direction:column; gap:4px">
+            <div style="background:rgba(239,68,68,0.2); border:1px solid #ef4444; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">7. Application</div>
+            <div style="background:rgba(249,115,22,0.2); border:1px solid #f97316; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">6. Presentation</div>
+            <div style="background:rgba(234,179,8,0.2); border:1px solid #eab308; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">5. Session</div>
+            <div style="background:rgba(16,185,129,0.2); border:1px solid #10b981; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">4. Transport</div>
+            <div style="background:rgba(0,212,255,0.2); border:1px solid #00d4ff; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">3. Network</div>
+            <div style="background:rgba(99,102,241,0.2); border:1px solid #6366f1; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">2. Data Link</div>
+            <div style="background:rgba(168,85,247,0.2); border:1px solid #a855f7; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">1. Physical</div>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-family:'Syne',sans-serif; text-align:center; color:var(--accent1); margin-bottom:16px;">TCP/IP Model (4 Layers)</h4>
+          <div style="display:flex; flex-direction:column; gap:4px">
+            <div style="background:rgba(239,68,68,0.2); border:1px solid #ef4444; border-radius:8px; padding:34px 10px; text-align:center; font-size:0.85rem; font-weight:700">Application<br><span style="font-size:0.72rem; font-weight:400; color:var(--text-muted)">(App + Pres + Session)</span></div>
+            <div style="background:rgba(16,185,129,0.2); border:1px solid #10b981; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">Transport</div>
+            <div style="background:rgba(0,212,255,0.2); border:1px solid #00d4ff; border-radius:8px; padding:10px; text-align:center; font-size:0.85rem; font-weight:700">Internet (Network)</div>
+            <div style="background:rgba(168,85,247,0.2); border:1px solid #a855f7; border-radius:8px; padding:22px 10px; text-align:center; font-size:0.85rem; font-weight:700">Network Access<br><span style="font-size:0.72rem; font-weight:400; color:var(--text-muted)">(DataLink + Physical)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ MEMORY TRICK ══════════════════════ -->
+<section class="section" id="memory">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🧠</span>OSI Memory Trick (Page 74)</div>
+    <p class="sec-subtitle">Mnemonics to Remember All 7 Layers</p>
+
+    <div class="memory-trick">
+      <div class="big">All People Seem To Need Data Processing</div>
+      <p style="color:var(--text-muted); margin-bottom:20px;">Top → Bottom (7 to 1) — "Please Do Not Throw Sausage Pizza Away" (Bottom → Top)</p>
+      <div class="memory-grid">
+        <div class="mem-cell"><div class="letter">A</div><div class="word">All</div><div class="layer-name">Application</div></div>
+        <div class="mem-cell"><div class="letter">P</div><div class="word">People</div><div class="layer-name">Presentation</div></div>
+        <div class="mem-cell"><div class="letter">S</div><div class="word">Seem</div><div class="layer-name">Session</div></div>
+        <div class="mem-cell"><div class="letter">T</div><div class="word">To</div><div class="layer-name">Transport</div></div>
+        <div class="mem-cell"><div class="letter">N</div><div class="word">Need</div><div class="layer-name">Network</div></div>
+        <div class="mem-cell"><div class="letter">D</div><div class="word">Data</div><div class="layer-name">Data Link</div></div>
+        <div class="mem-cell"><div class="letter">P</div><div class="word">Processing</div><div class="layer-name">Physical</div></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="card">
+        <h3>⬇️ Top-Down Mnemonics (7→1)</h3>
+        <ul class="check-list">
+          <li>🍕 "All People Seem To Need Data Processing"</li>
+          <li>🚀 "Away Pizza Sausage Throw Not Do Please"</li>
+          <li>🐼 "All Penguins Should Take New Dips Periodically"</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⬆️ Bottom-Up Mnemonics (1→7)</h3>
+        <ul class="check-list">
+          <li>🍕 "Please Do Not Throw Sausage Pizza Away"</li>
+          <li>🎯 "Physical Data Network Transport Session Presentation Application"</li>
+          <li>🎪 "People Don't Need Those Stupid Protocols Anyway"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ EXAM Q&A ══════════════════════ -->
+<section class="section" id="exam">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">📝</span>OSI Exam Questions (Page 75)</div>
+    <p class="sec-subtitle">Most Common Questions · Model Answers · Key Points</p>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q1</div>What is the OSI model and why was it developed?</div>
+      <div class="q-body">This is a foundational "define and explain" question. Make sure to include: what OSI stands for, who developed it, when, and WHY it was needed.</div>
+      <div class="q-ans"><span>✅ Answer:</span> OSI (Open Systems Interconnection) is a conceptual 7-layer networking framework developed by ISO in 1984. It was created to standardise communication between different vendor systems (which were previously incompatible) by dividing the communication process into 7 manageable layers: Physical, Data Link, Network, Transport, Session, Presentation, and Application.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q2</div>What is the difference between TCP and UDP? Give examples.</div>
+      <div class="q-body">Compare the two Transport layer protocols, mentioning: connection type, reliability, speed, ordering, and use cases.</div>
+      <div class="q-ans"><span>✅ Answer:</span> TCP is connection-oriented (3-way handshake), guarantees delivery, maintains order, slower — used for HTTP, FTP, Email. UDP is connectionless, no guaranteed delivery, faster, lower latency — used for DNS, VoIP, video streaming, gaming.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q3</div>Explain Encapsulation and Decapsulation with PDU names.</div>
+      <div class="q-body">Describe how data is packaged as it travels DOWN (sender) and unpackaged going UP (receiver). Must include the PDU names for each layer.</div>
+      <div class="q-ans"><span>✅ Answer:</span> Encapsulation adds headers/trailers as data passes DOWN layers. PDUs: Layer 7-5 = Data, Layer 4 = Segment, Layer 3 = Packet, Layer 2 = Frame, Layer 1 = Bits. Decapsulation removes headers going UP. This enables each layer to process only its own header information.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q4</div>What is a MAC address? How does it differ from an IP address?</div>
+      <div class="q-body">Explain both addresses clearly with their layer, format, permanence, and purpose.</div>
+      <div class="q-ans"><span>✅ Answer:</span> MAC address = 48-bit physical address (Layer 2) hardcoded in NIC by manufacturer (e.g., AA:BB:CC:DD:EE:FF). Permanent and unique globally. IP address = logical 32-bit (IPv4) or 128-bit (IPv6) address (Layer 3), assigned by software, changes per network. MAC = physical identity; IP = logical location.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q5</div>Compare OSI model with TCP/IP model.</div>
+      <div class="q-body">Key differences: number of layers, purpose, history, and how OSI layers map to TCP/IP layers.</div>
+      <div class="q-ans"><span>✅ Answer:</span> OSI has 7 layers; TCP/IP has 4. OSI = theoretical reference model (ISO, 1984). TCP/IP = practical model used in real Internet (DARPA, 1970s). OSI layers 5+6+7 map to TCP/IP Application layer. OSI layers 1+2 map to TCP/IP Network Access layer. TCP/IP is what the actual Internet uses.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-head"><div class="q-num">Q6</div>What error detection methods does the Data Link layer use?</div>
+      <div class="q-body">List and briefly explain the main methods for detecting/correcting errors in frames.</div>
+      <div class="q-ans"><span>✅ Answer:</span> Parity bit (simple 1-bit error detection), Checksum (sum-based verification, used in TCP/IP), CRC/Cyclic Redundancy Check (polynomial division — used in Ethernet), Hamming Code (detects and corrects 1-bit errors). ARQ (retransmit if ACK not received).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ ANALOGY ══════════════════════ -->
+<section class="section" id="analogy">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🏙️</span>OSI Real-Life Analogy (Page 76)</div>
+    <p class="sec-subtitle">Understanding OSI Through Everyday Scenarios</p>
+
+    <div class="analogy-card">
+      <div class="analogy-icon">✉️</div>
+      <div>
+        <h4>Sending a Physical Letter (International Post)</h4>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>OSI Layer</th><th>Letter Analogy</th><th>What Happens</th></tr></thead>
+            <tbody>
+              <tr><td>7 Application</td><td>You write the letter content</td><td>The actual message/email you compose</td></tr>
+              <tr><td>6 Presentation</td><td>Translator converts language</td><td>Encrypts/formats for recipient's system</td></tr>
+              <tr><td>5 Session</td><td>Post office opens/closes counter</td><td>Establishes &amp; manages connection session</td></tr>
+              <tr><td>4 Transport</td><td>Split into multiple envelopes</td><td>Segments data, adds sequence numbers</td></tr>
+              <tr><td>3 Network</td><td>Country + City address on envelope</td><td>Adds IP addresses for routing</td></tr>
+              <tr><td>2 Data Link</td><td>Street address + postman route</td><td>Adds MAC addresses, local delivery</td></tr>
+              <tr><td>1 Physical</td><td>The actual roads and vehicles</td><td>Cables, radio waves, fibre optics</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy-card" style="margin-top:20px">
+      <div class="analogy-icon">🏗️</div>
+      <div>
+        <h4>Building a Skyscraper (Construction Analogy)</h4>
+        <p style="font-size:0.88rem; margin-bottom:12px; color:var(--text-muted)">Each floor (layer) has its own team, its own tools, its own job. Each team only talks to the floor above and below it — not to floors far away. This is exactly how OSI layers work!</p>
+        <ul class="check-list" style="font-size:0.88rem">
+          <li>🏗️ Foundation/Physical = Raw concrete and steel (physical signals)</li>
+          <li>🔧 Plumbing/DataLink = Pipes connecting floor to floor (MAC frames)</li>
+          <li>⚡ Electrical/Network = Wiring routing electricity everywhere (IP routing)</li>
+          <li>🛗 Elevator/Transport = Moving things reliably between floors (TCP/UDP)</li>
+          <li>🔑 Security desk/Session = Checking who can enter/exit (session mgmt)</li>
+          <li>🖼️ Interior design/Presentation = Making rooms look right (encryption/format)</li>
+          <li>👥 Offices/Application = Where actual work happens (apps, protocols)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ ADVANTAGES / DISADVANTAGES ══════════════════════ -->
+<section class="section" id="adv">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">⚖️</span>OSI Advantages &amp; Disadvantages (Pages 77–78)</div>
+    <p class="sec-subtitle">Benefits · Limitations · Conclusion</p>
+
+    <div class="adv-grid">
+      <div class="adv-box">
+        <h4>✅ Advantages of OSI Model</h4>
+        <ul class="check-list">
+          <li>✅ <strong>Standardisation</strong> — Universal framework for all vendors</li>
+          <li>✅ <strong>Interoperability</strong> — Any OSI-compliant device works with others</li>
+          <li>✅ <strong>Troubleshooting</strong> — Pin down problems to a specific layer</li>
+          <li>✅ <strong>Modular</strong> — Change one layer without affecting others</li>
+          <li>✅ <strong>Educational</strong> — Clear teaching model for networking</li>
+          <li>✅ <strong>Protocol-independent</strong> — Not tied to any specific protocol</li>
+          <li>✅ <strong>Security</strong> — Each layer can have its own security</li>
+          <li>✅ <strong>Vendor neutral</strong> — No single company owns it</li>
+        </ul>
+      </div>
+      <div class="disadv-box">
+        <h4>❌ Disadvantages of OSI Model</h4>
+        <ul class="check-list">
+          <li>❌ <strong>Theoretical only</strong> — Never fully implemented in practice</li>
+          <li>❌ <strong>Too complex</strong> — 7 layers harder than TCP/IP's 4</li>
+          <li>❌ <strong>Overhead</strong> — Each layer adds processing overhead</li>
+          <li>❌ <strong>Late arrival</strong> — TCP/IP was already deployed before OSI</li>
+          <li>❌ <strong>Layer duplication</strong> — Some functions repeated across layers</li>
+          <li>❌ <strong>No clear winner</strong> — TCP/IP became de facto standard</li>
+          <li>❌ <strong>Layers 5 and 6 underused</strong> — Session/Presentation poorly defined</li>
+          <li>❌ <strong>Rigid</strong> — Some protocols don't fit neatly into layers</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SUMMARY TABLE ══════════════════════ -->
+<section class="section" id="summary">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">📋</span>OSI Full Summary Table (Page 79–80)</div>
+    <p class="sec-subtitle">Complete Reference — All 7 Layers at a Glance</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Layer Name</th><th>PDU</th><th>Key Function</th>
+            <th>Protocols</th><th>Devices</th><th>Addressing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(239,68,68,0.07)">
+            <td><span class="pill pill-red">7</span></td>
+            <td><strong>Application</strong></td>
+            <td>Data</td>
+            <td>Network services to apps</td>
+            <td>HTTP, FTP, SMTP, DNS, SSH</td>
+            <td>PC, Phone, Browser</td>
+            <td>—</td>
+          </tr>
+          <tr style="background:rgba(249,115,22,0.07)">
+            <td><span class="pill pill-amber">6</span></td>
+            <td><strong>Presentation</strong></td>
+            <td>Data</td>
+            <td>Translation, Encryption, Compression</td>
+            <td>SSL/TLS, JPEG, MPEG, ASCII</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr style="background:rgba(234,179,8,0.07)">
+            <td><span class="pill pill-amber">5</span></td>
+            <td><strong>Session</strong></td>
+            <td>Data</td>
+            <td>Establish/maintain/terminate sessions</td>
+            <td>NetBIOS, RPC, NFS, SQL</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr style="background:rgba(16,185,129,0.07)">
+            <td><span class="pill pill-green">4</span></td>
+            <td><strong>Transport</strong></td>
+            <td>Segment</td>
+            <td>End-to-end delivery, flow control</td>
+            <td>TCP, UDP, SCTP</td>
+            <td>Load Balancer, Firewall</td>
+            <td>Port Number</td>
+          </tr>
+          <tr style="background:rgba(0,212,255,0.07)">
+            <td><span class="pill pill-cyan">3</span></td>
+            <td><strong>Network</strong></td>
+            <td>Packet</td>
+            <td>Logical addressing, routing</td>
+            <td>IP, ICMP, OSPF, BGP, RIP</td>
+            <td>Router, Layer 3 Switch</td>
+            <td>IP Address</td>
+          </tr>
+          <tr style="background:rgba(99,102,241,0.07)">
+            <td><span class="pill pill-purple">2</span></td>
+            <td><strong>Data Link</strong></td>
+            <td>Frame</td>
+            <td>Node-to-node transfer, error detection</td>
+            <td>Ethernet, Wi-Fi, PPP, ARP</td>
+            <td>Switch, Bridge, NIC</td>
+            <td>MAC Address</td>
+          </tr>
+          <tr style="background:rgba(168,85,247,0.07)">
+            <td><span class="pill pill-purple">1</span></td>
+            <td><strong>Physical</strong></td>
+            <td>Bit (0/1)</td>
+            <td>Raw bit transmission over medium</td>
+            <td>Ethernet PHY, USB, Bluetooth</td>
+            <td>Hub, Repeater, Cable, NIC</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Flowchart -->
+    <div style="margin-top:50px">
+      <h3 style="font-family:'Syne',sans-serif; font-size:1.4rem; margin-bottom:24px; color:var(--accent1)">📊 OSI Troubleshooting Flowchart</h3>
+      <div class="flowchart">
+        <div class="flow-box" style="border-color:var(--accent5)">🔴 Network Problem Detected</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:#a855f7">1️⃣ Check Physical Layer<br><small style="font-weight:400; color:var(--text-muted)">Cables connected? LED lights on? Ping loopback (127.0.0.1)?</small></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:#6366f1">2️⃣ Check Data Link Layer<br><small style="font-weight:400; color:var(--text-muted)">ARP working? Switch showing MAC table? NIC driver OK?</small></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:#00d4ff">3️⃣ Check Network Layer<br><small style="font-weight:400; color:var(--text-muted)">IP configured? Can ping gateway? Routing table correct?</small></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:#10b981">4️⃣ Check Transport Layer<br><small style="font-weight:400; color:var(--text-muted)">Port open? Firewall blocking? TCP handshake completing?</small></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:#eab308">5️⃣ Check Session–Application<br><small style="font-weight:400; color:var(--text-muted)">DNS resolving? Service running? Auth credentials correct?</small></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box" style="border-color:var(--accent4)">✅ Problem Identified &amp; Resolved!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ LINUX COMMANDS ══════════════════════ -->
+<section class="section" id="linux">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🐧</span>Linux Network Commands</div>
+    <p class="sec-subtitle">Practical Commands Mapped to OSI Layers</p>
+
+    <div class="grid2">
+      <div class="card" style="border-top:3px solid #a855f7">
+        <h3 style="color:#a855f7">⚡ Layer 1 — Physical</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># Check NIC / physical link</span><br>
+          <span class="fn">ip</span> link show<br>
+          <span class="fn">ethtool</span> eth0<br><br>
+          <span class="cm"># Check network interfaces</span><br>
+          <span class="fn">ifconfig</span><br>
+          <span class="fn">ip</span> addr show<br><br>
+          <span class="cm"># Test hardware loopback</span><br>
+          <span class="fn">ping</span> <span class="num">127.0.0.1</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #6366f1">
+        <h3 style="color:#6366f1">🔗 Layer 2 — Data Link</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># Show MAC address</span><br>
+          <span class="fn">ip</span> link show eth0<br>
+          <span class="fn">ifconfig</span> eth0 | grep ether<br><br>
+          <span class="cm"># Show ARP table (IP↔MAC mapping)</span><br>
+          <span class="fn">arp</span> -n<br>
+          <span class="fn">ip</span> neigh show<br><br>
+          <span class="cm"># Show bridge/switch MAC table</span><br>
+          <span class="fn">bridge</span> fdb show
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #00d4ff">
+        <h3 style="color:#00d4ff">🗺️ Layer 3 — Network</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># Show IP addresses</span><br>
+          <span class="fn">ip</span> addr show<br>
+          <span class="fn">hostname</span> -I<br><br>
+          <span class="cm"># Show routing table</span><br>
+          <span class="fn">ip</span> route show<br>
+          <span class="fn">route</span> -n<br><br>
+          <span class="cm"># Test connectivity + routing</span><br>
+          <span class="fn">ping</span> <span class="str">8.8.8.8</span><br>
+          <span class="fn">traceroute</span> <span class="str">google.com</span><br>
+          <span class="fn">tracepath</span> <span class="str">google.com</span><br><br>
+          <span class="cm"># IP forwarding status</span><br>
+          <span class="fn">cat</span> /proc/sys/net/ipv4/ip_forward
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #10b981">
+        <h3 style="color:#10b981">🚛 Layer 4 — Transport</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># Show open TCP/UDP ports</span><br>
+          <span class="fn">ss</span> -tuln<br>
+          <span class="fn">netstat</span> -tulnp<br><br>
+          <span class="cm"># Test specific port connectivity</span><br>
+          <span class="fn">telnet</span> <span class="str">google.com</span> <span class="num">80</span><br>
+          <span class="fn">nc</span> -zv <span class="str">google.com</span> <span class="num">443</span><br><br>
+          <span class="cm"># View TCP connections</span><br>
+          <span class="fn">ss</span> -tnp state established<br><br>
+          <span class="cm"># Capture TCP packets</span><br>
+          <span class="fn">tcpdump</span> -i eth0 tcp port <span class="num">80</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #ef4444">
+        <h3 style="color:#ef4444">🖥️ Layer 7 — Application</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># DNS lookup (resolve domain)</span><br>
+          <span class="fn">nslookup</span> <span class="str">google.com</span><br>
+          <span class="fn">dig</span> <span class="str">google.com</span><br>
+          <span class="fn">host</span> <span class="str">google.com</span><br><br>
+          <span class="cm"># HTTP request</span><br>
+          <span class="fn">curl</span> -v <span class="str">https://google.com</span><br>
+          <span class="fn">wget</span> <span class="str">https://example.com</span><br><br>
+          <span class="cm"># SMTP test</span><br>
+          <span class="fn">telnet</span> smtp.gmail.com <span class="num">587</span><br><br>
+          <span class="cm"># SSH connection</span><br>
+          <span class="fn">ssh</span> user@<span class="str">192.168.1.100</span><br><br>
+          <span class="cm"># FTP</span><br>
+          <span class="fn">ftp</span> <span class="str">ftp.example.com</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #f59e0b">
+        <h3 style="color:#f59e0b">🔍 Network Diagnosis Tools</h3>
+        <div class="code-block">
+          <span class="lang-tag">bash</span>
+          <span class="cm"># Full packet analyser (Wireshark CLI)</span><br>
+          <span class="fn">tcpdump</span> -i any -w capture.pcap<br><br>
+          <span class="cm"># Network statistics</span><br>
+          <span class="fn">nmap</span> -sV <span class="str">192.168.1.0/24</span><br><br>
+          <span class="cm"># Interface statistics</span><br>
+          <span class="fn">ip</span> -s link show eth0<br>
+          <span class="fn">cat</span> /proc/net/dev<br><br>
+          <span class="cm"># Check firewall rules (iptables)</span><br>
+          <span class="fn">iptables</span> -L -n -v<br>
+          <span class="fn">nft</span> list ruleset<br><br>
+          <span class="cm"># Network namespaces</span><br>
+          <span class="fn">ip</span> netns list<br>
+          <span class="fn">ip</span> netns exec <span class="var">mynamespace</span> bash
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3>📊 Linux Network Commands — Quick Reference Table</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>OSI Layer</th><th>Purpose</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>ping</code></td><td>Layer 3</td><td>Test ICMP reachability</td><td>ping 8.8.8.8</td></tr>
+            <tr><td><code>traceroute</code></td><td>Layer 3</td><td>Show routing path</td><td>traceroute google.com</td></tr>
+            <tr><td><code>ip addr</code></td><td>Layer 3</td><td>Show IP addresses</td><td>ip addr show eth0</td></tr>
+            <tr><td><code>ip route</code></td><td>Layer 3</td><td>Show/modify routing table</td><td>ip route show</td></tr>
+            <tr><td><code>arp</code></td><td>Layer 2</td><td>Show ARP cache</td><td>arp -n</td></tr>
+            <tr><td><code>ss</code></td><td>Layer 4</td><td>Show socket statistics</td><td>ss -tulnp</td></tr>
+            <tr><td><code>netstat</code></td><td>Layer 4</td><td>Network connections</td><td>netstat -an</td></tr>
+            <tr><td><code>tcpdump</code></td><td>All layers</td><td>Capture packets</td><td>tcpdump -i eth0</td></tr>
+            <tr><td><code>nmap</code></td><td>Layers 3-7</td><td>Port scanning</td><td>nmap -sV 192.168.1.1</td></tr>
+            <tr><td><code>dig/nslookup</code></td><td>Layer 7</td><td>DNS resolution</td><td>dig google.com</td></tr>
+            <tr><td><code>curl</code></td><td>Layer 7</td><td>HTTP requests</td><td>curl -v https://api.example.com</td></tr>
+            <tr><td><code>ethtool</code></td><td>Layer 1</td><td>NIC/link info</td><td>ethtool eth0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CONCLUSION ══════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="sec-title"><span class="emoji">🎓</span>Unit 4 Conclusion &amp; Key Takeaways</div>
+    <p class="sec-subtitle">Summary of Everything You've Learned</p>
+
+    <div class="grid3">
+      <div class="benefit-card">
+        <div class="icon">🏗️</div>
+        <h4>OSI is a Blueprint</h4>
+        <p>7-layer model providing universal framework for network communication design and troubleshooting</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon">🎯</div>
+        <h4>Layer Independence</h4>
+        <p>Each layer has one job and only communicates with layers directly above and below it</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon">📦</div>
+        <h4>Encapsulation is Key</h4>
+        <p>Data grows as it goes DOWN (headers added) and shrinks going UP (headers removed)</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon">⚡</div>
+        <h4>TCP vs UDP Choice</h4>
+        <p>TCP for reliability (web, email), UDP for speed (streaming, gaming, DNS)</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon">🔍</div>
+        <h4>Bottom-Up Troubleshooting</h4>
+        <p>Always start from Layer 1 (Physical) and work UP — most problems are in lower layers</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon">🌐</div>
+        <h4>TCP/IP Runs The Internet</h4>
+        <p>OSI is theoretical; TCP/IP is what the actual internet uses. Know the mapping!</p>
+      </div>
+    </div>
+
+    <div class="memory-trick" style="margin-top:40px">
+      <div style="font-size:1.4rem; font-weight:800; font-family:'Syne',sans-serif; color:var(--accent3); margin-bottom:12px;">🧠 FINAL MEMORY SUMMARY</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-top:16px">
+        <div style="background:rgba(239,68,68,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(239,68,68,0.4)"><strong style="color:#ef4444">Layer 7</strong><br><span style="font-size:0.8rem">Application<br>HTTP/DNS/FTP</span></div>
+        <div style="background:rgba(249,115,22,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(249,115,22,0.4)"><strong style="color:#f97316">Layer 6</strong><br><span style="font-size:0.8rem">Presentation<br>SSL/JPEG/ZIP</span></div>
+        <div style="background:rgba(234,179,8,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(234,179,8,0.4)"><strong style="color:#eab308">Layer 5</strong><br><span style="font-size:0.8rem">Session<br>NetBIOS/RPC</span></div>
+        <div style="background:rgba(16,185,129,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(16,185,129,0.4)"><strong style="color:#10b981">Layer 4</strong><br><span style="font-size:0.8rem">Transport<br>TCP/UDP</span></div>
+        <div style="background:rgba(0,212,255,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(0,212,255,0.4)"><strong style="color:#00d4ff">Layer 3</strong><br><span style="font-size:0.8rem">Network<br>IP/ICMP</span></div>
+        <div style="background:rgba(99,102,241,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(99,102,241,0.4)"><strong style="color:#6366f1">Layer 2</strong><br><span style="font-size:0.8rem">Data Link<br>Ethernet/MAC</span></div>
+        <div style="background:rgba(168,85,247,0.15); border-radius:10px; padding:12px; text-align:center; border:1px solid rgba(168,85,247,0.4)"><strong style="color:#a855f7">Layer 1</strong><br><span style="font-size:0.8rem">Physical<br>Cable/Wi-Fi</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer>
+  <div class="brand">OSI MODEL — Unit 4</div>
+  <p>📚 Pages 56–80 · Complete Reference Guide · 7 Layers · All Protocols · Linux Commands</p>
+  <p style="margin-top:8px; font-size:0.8rem; opacity:0.5">ISO 7498 · International Organization for Standardization · 1984</p>
+</footer>
+
+</body>
+</html>

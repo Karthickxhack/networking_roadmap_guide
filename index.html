@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Networking Guide | Cyber Dashboard</title>
+<h1><CENTER>KARTHICK M</CENTER></h1>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --bg: #020617;
+    --panel: rgba(146, 10, 148, 0.9);
+    --accent: #0aa9ed;
+    --text: #07f81b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #ab040f, #000);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 290px;
+    background: linear-gradient(180deg, #020617, #000);
+    padding: 18px;
+    border-right: 1px solid #1e293b;
+    animation: slideIn 0.8s ease;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+/* SEARCH */
+.search {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    background: #020617;
+    color: var(--text);
+    box-shadow: inset 0 0 10px rgba(238, 250, 14, 0.15);
+    margin-bottom: 15px;
+}
+
+/* LINKS */
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: rgba(2,6,23,0.7);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.35s ease;
+}
+
+/* Glow animation */
+.sidebar a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent, rgba(56,189,248,0.35), transparent);
+    transform: translateX(-100%);
+}
+
+.sidebar a:hover::before {
+    animation: glow 0.8s ease;
+}
+
+.sidebar a:hover {
+    background: rgba(30,41,59,0.9);
+    transform: translateX(6px) scale(1.02);
+    box-shadow: 0 0 18px rgba(56,189,248,0.35);
+}
+
+/* CONTENT */
+iframe {
+    flex: 1;
+    border: none;
+    background: white;
+    animation: fadeIn 1s ease;
+}
+
+/* ANIMATIONS */
+@keyframes slideIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes glow {
+    to { transform: translateX(100%); }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+    }
+    iframe {
+        height: 70vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>🌐 Networking Guide</h2>
+    <br>
+
+    <input class="search" type="text" placeholder="🔍 Search topics..."
+           onkeyup="searchTopics(this.value)">
+
+    <a onclick="loadPage('computer_networks_unit1.html')">Unit 1 – Computer Networks</a>
+    <a onclick="loadPage('network_topologies_unit2.html')">Unit 2 – Network Topologies</a>
+    <a onclick="loadPage('network_devices_unit3.html')">Unit 3 – Network Devices</a>
+    <a onclick="loadPage('osi_model_unit4.html')">Unit 4 – OSI Model</a>
+    <a onclick="loadPage('tcpip_model_unit5.html')">Unit 5 – TCP/IP Model</a>
+    <a onclick="loadPage('ip_addressing_subnetting_unit6.html')">Unit 6 – IP & Subnetting</a>
+    <a onclick="loadPage('unit7_network_protocols.html')">Unit 7 – Network Protocols</a>
+    <a onclick="loadPage('unit8_network_security.html')">Unit 8 – Network Security</a>
+</div>
+
+<iframe id="content"></iframe>
+
+<script>
+function loadPage(page) {
+    const frame = document.getElementById("content");
+    frame.style.opacity = 0;
+    setTimeout(() => {
+        frame.src = page;
+        frame.style.opacity = 1;
+    }, 200);
+}
+
+function searchTopics(value) {
+    value = value.toLowerCase();
+    document.querySelectorAll(".sidebar a").forEach(link => {
+        link.style.display = link.innerText.toLowerCase().includes(value)
+            ? "block"
+            : "none";
+    });
+}
+</script>
+
+</body>
+</html>

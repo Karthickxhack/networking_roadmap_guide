@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 1 – Introduction to Computer Networks</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --card2: #f7f8ff;
+    --a1: #e63946;
+    --a2: #2563eb;
+    --a3: #16a34a;
+    --a4: #d97706;
+    --a5: #7c3aed;
+    --a6: #0891b2;
+    --ink: #1e1b4b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(37,99,235,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+  /* Notebook lines bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 31px,
+      rgba(37,99,235,0.07) 31px, rgba(37,99,235,0.07) 32px
+    );
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 100px; position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #2563eb 60%, #7c3aed 100%);
+    border-radius: 0 0 40px 40px;
+    padding: 60px 40px 50px;
+    color: #fff;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .hero::before {
+    content: '🌐';
+    position: absolute; right: 40px; top: 20px;
+    font-size: 8rem; opacity: 0.1;
+    pointer-events: none;
+  }
+  .hero .unit-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    padding: 6px 20px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1.1;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .hero p { font-size: 1.05rem; opacity: 0.85; max-width: 520px; margin: 0 auto 24px; line-height: 1.8; }
+  .hero .pages {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    padding: 8px 22px;
+    letter-spacing: 2px;
+  }
+
+  /* TOC */
+  .toc {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px,1fr));
+    gap: 10px; margin: 10px 0 50px;
+  }
+  .toc-item {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .toc-item:hover { border-color: var(--a2); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(37,99,235,0.15); }
+  .toc-pg {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    font-weight: 700; padding: 3px 9px; border-radius: 8px;
+    white-space: nowrap; min-width: 40px; text-align: center;
+  }
+  .toc-label { font-size: 0.82rem; font-weight: 700; }
+
+  /* SECTION */
+  .section { margin: 60px 0; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px; padding-bottom: 12px;
+    border-bottom: 3px dashed var(--border);
+  }
+  .pg-badge {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 1rem; color: #fff;
+    width: 50px; height: 50px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .section-title { font-family: 'Fredoka One', sans-serif; font-size: 1.8rem; line-height: 1.1; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 26px; margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  .card p { color: var(--muted); line-height: 1.9; font-size: 0.97rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media(max-width: 700px){ .two-col, .three-col { grid-template-columns: 1fr; } }
+
+  /* NETWORK TYPE BOXES */
+  .net-box {
+    border-radius: 18px; padding: 22px 18px; text-align: center;
+    border: 2px solid; position: relative; overflow: hidden;
+  }
+  .net-box .nb-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .net-box h3 { font-family: 'Fredoka One', sans-serif; font-size: 1.3rem; margin-bottom: 6px; }
+  .net-box p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+  .net-box .nb-range {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    padding: 3px 10px; border-radius: 50px; margin-top: 10px; display: inline-block;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 14px; border: 2px solid var(--border); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  thead tr { background: linear-gradient(135deg, var(--a2), var(--a5)); }
+  th {
+    padding: 13px 16px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+    color: #fff; text-align: left; white-space: nowrap;
+  }
+  td { padding: 12px 16px; font-size: 0.88rem; border-top: 1px solid var(--border); color: var(--muted); line-height: 1.6; }
+  tr:hover td { background: rgba(37,99,235,0.04); color: var(--ink); }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { font-size: 0.73rem; padding: 5px 13px; border-radius: 50px; font-weight: 700; border: 2px solid; }
+  .t-red { color: var(--a1); border-color: rgba(230,57,70,0.3); background: rgba(230,57,70,0.08); }
+  .t-blue { color: var(--a2); border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.08); }
+  .t-green { color: var(--a3); border-color: rgba(22,163,74,0.3); background: rgba(22,163,74,0.08); }
+  .t-orange { color: var(--a4); border-color: rgba(217,119,6,0.3); background: rgba(217,119,6,0.08); }
+  .t-purple { color: var(--a5); border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.08); }
+  .t-cyan { color: var(--a6); border-color: rgba(8,145,178,0.3); background: rgba(8,145,178,0.08); }
+
+  /* FLOWCHART */
+  .flowchart { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 18px 0; }
+  .flow-node {
+    background: var(--card); border: 2px solid var(--a2);
+    border-radius: 14px; padding: 12px 28px;
+    font-size: 0.88rem; font-weight: 700; text-align: center;
+    min-width: 230px; color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .flow-node.start { border-color: var(--a3); background: rgba(22,163,74,0.07); }
+  .flow-node.process { border-color: var(--a2); background: rgba(37,99,235,0.06); }
+  .flow-node.end { border-color: var(--a1); background: rgba(230,57,70,0.07); }
+  .flow-arrow { width: 2px; height: 26px; background: linear-gradient(to bottom, var(--a2), var(--a5)); position: relative; }
+  .flow-arrow::after { content: '▼'; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--a5); font-size: 0.65rem; }
+
+  /* CODE BOX */
+  .code-box {
+    background: #1e1b4b; border-radius: 14px; padding: 20px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: #a5f3fc; overflow-x: auto; white-space: pre; line-height: 1.9;
+    margin: 14px 0; box-shadow: var(--shadow);
+  }
+  .code-box .c { color: #475569; }
+  .code-box .kw { color: #f472b6; }
+  .code-box .str { color: #86efac; }
+  .code-box .num { color: #fbbf24; }
+  .code-box .out { color: #fde68a; }
+
+  /* ADV/DIS */
+  .adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media(max-width: 500px){ .adv-grid { grid-template-columns: 1fr; } }
+  .adv-box { border-radius: 18px; padding: 20px; border: 2px solid; }
+  .adv-box.pro { border-color: rgba(22,163,74,0.3); background: rgba(22,163,74,0.07); }
+  .adv-box.con { border-color: rgba(230,57,70,0.3); background: rgba(230,57,70,0.07); }
+  .adv-box h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; }
+  .adv-box.pro h4 { color: var(--a3); }
+  .adv-box.con h4 { color: var(--a1); }
+  .adv-box ul { padding-left: 18px; color: var(--muted); font-size: 0.85rem; line-height: 2.2; }
+
+  /* EXERCISE */
+  .exercise {
+    background: linear-gradient(135deg, rgba(37,99,235,0.07), rgba(124,58,237,0.07));
+    border: 2px solid rgba(37,99,235,0.25);
+    border-radius: 18px; padding: 22px; margin-top: 16px;
+  }
+  .exercise h4 { color: var(--a2); font-size: 0.88rem; margin-bottom: 12px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .exercise ol { padding-left: 20px; color: var(--muted); font-size: 0.9rem; line-height: 2.4; }
+
+  /* RT EXAMPLE */
+  .rt-example {
+    background: linear-gradient(135deg, #1e1b4b, #2563eb);
+    border-radius: 14px; padding: 18px 22px; margin: 14px 0;
+    color: #fff; font-size: 0.9rem; line-height: 1.9;
+    box-shadow: var(--shadow);
+  }
+  .rt-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 3px; color: #93c5fd; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+
+  /* BOX CHART */
+  .box-chart { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .box-item {
+    flex: 1; min-width: 110px; background: var(--card);
+    border: 2px solid var(--border); border-radius: 14px;
+    padding: 16px 10px; text-align: center; box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .box-item:hover { transform: translateY(-3px); }
+  .box-item .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .box-item .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; line-height: 1.5; }
+
+  /* DIVIDER */
+  .divider { height: 3px; background: linear-gradient(90deg, var(--a2), var(--a5), var(--a1)); border-radius: 50px; margin: 55px 0; opacity: 0.3; }
+
+  /* COMPARISON MODEL */
+  .model-compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0;
+  }
+  @media(max-width:600px){ .model-compare { grid-template-columns: 1fr; } }
+  .model-box {
+    border-radius: 18px; padding: 22px; border: 2px solid;
+    box-shadow: var(--shadow);
+  }
+  .model-box h3 { font-family: 'Fredoka One', sans-serif; font-size: 1.3rem; margin-bottom: 10px; }
+
+  /* HARDWARE GRID */
+  .hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; margin: 16px 0; }
+  .hw-item {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 14px; padding: 18px 12px; text-align: center;
+    box-shadow: var(--shadow); transition: all 0.2s;
+  }
+  .hw-item:hover { border-color: var(--a2); transform: translateY(-3px); }
+  .hw-item .icon { font-size: 2rem; margin-bottom: 8px; }
+  .hw-item h4 { font-size: 0.85rem; font-weight: 800; margin-bottom: 4px; color: var(--ink); }
+  .hw-item p { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+  /* CONCLUSION */
+  .conclusion {
+    background: linear-gradient(135deg, #1e1b4b, #2563eb, #7c3aed);
+    border-radius: 28px; padding: 50px 40px; text-align: center;
+    color: #fff; margin-top: 70px; position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(37,99,235,0.3);
+  }
+  .conclusion::before { content: '🌐'; position: absolute; right: 30px; bottom: 20px; font-size: 8rem; opacity: 0.08; pointer-events: none; }
+  .conclusion h2 { font-family: 'Fredoka One', sans-serif; font-size: 2.5rem; margin-bottom: 16px; }
+  .conclusion p { opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 2; font-size: 1rem; }
+
+  .top-btn {
+    display: inline-block; margin-top: 36px;
+    background: rgba(255,255,255,0.2); color: #fff; border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50px; padding: 12px 34px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    cursor: pointer; letter-spacing: 3px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .top-btn:hover { background: rgba(255,255,255,0.35); }
+
+  h3.sub { font-family: 'Fredoka One', sans-serif; font-size: 1.25rem; margin: 20px 0 10px; }
+  strong { color: var(--ink); }
+
+  /* colored accents on card titles */
+  .ct-red { color: var(--a1); }
+  .ct-blue { color: var(--a2); }
+  .ct-green { color: var(--a3); }
+  .ct-orange { color: var(--a4); }
+  .ct-purple { color: var(--a5); }
+  .ct-cyan { color: var(--a6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero" id="top">
+    <div class="unit-badge">📚 Unit 1 · Computer Networks</div>
+    <h1>🌐 Introduction to<br>Computer Networks</h1>
+    <p>Complete guide — definitions, types, models, architecture, hardware, advantages, exercises & exam points.</p>
+    <div class="pages">📄 Pages 1 – 15</div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <a class="toc-item" href="#p1"><span class="toc-pg" style="background:#fee2e2;color:#e63946;">Pg 1</span><span class="toc-label">💻 What is a Network?</span></a>
+    <a class="toc-item" href="#p2"><span class="toc-pg" style="background:#fef3c7;color:#d97706;">Pg 2</span><span class="toc-label">🎯 Need of Networks</span></a>
+    <a class="toc-item" href="#p3"><span class="toc-pg" style="background:#dcfce7;color:#16a34a;">Pg 3</span><span class="toc-label">🏆 Goals</span></a>
+    <a class="toc-item" href="#p4"><span class="toc-pg" style="background:#ede9fe;color:#7c3aed;">Pg 4</span><span class="toc-label">📶 PAN/LAN/MAN/WAN</span></a>
+    <a class="toc-item" href="#p5"><span class="toc-pg" style="background:#dbeafe;color:#2563eb;">Pg 5</span><span class="toc-label">🏫 LAN in Detail</span></a>
+    <a class="toc-item" href="#p6"><span class="toc-pg" style="background:#fce7f3;color:#db2777;">Pg 6</span><span class="toc-label">🏙️ MAN & WAN</span></a>
+    <a class="toc-item" href="#p7"><span class="toc-pg" style="background:#cffafe;color:#0891b2;">Pg 7</span><span class="toc-label">🌍 Internet/Intranet/Extranet</span></a>
+    <a class="toc-item" href="#p8"><span class="toc-pg" style="background:#fef9c3;color:#ca8a04;">Pg 8</span><span class="toc-label">🏗️ Architecture</span></a>
+    <a class="toc-item" href="#p9"><span class="toc-pg" style="background:#dbeafe;color:#2563eb;">Pg 9</span><span class="toc-label">🖥️ Client-Server</span></a>
+    <a class="toc-item" href="#p10"><span class="toc-pg" style="background:#ede9fe;color:#7c3aed;">Pg 10</span><span class="toc-label">🔗 Peer-to-Peer</span></a>
+    <a class="toc-item" href="#p11"><span class="toc-pg" style="background:#dcfce7;color:#16a34a;">Pg 11</span><span class="toc-label">✅ Advantages</span></a>
+    <a class="toc-item" href="#p12"><span class="toc-pg" style="background:#fee2e2;color:#e63946;">Pg 12</span><span class="toc-label">❌ Disadvantages</span></a>
+    <a class="toc-item" href="#p13"><span class="toc-pg" style="background:#fef3c7;color:#d97706;">Pg 13</span><span class="toc-label">📧 Applications</span></a>
+    <a class="toc-item" href="#p14"><span class="toc-pg" style="background:#cffafe;color:#0891b2;">Pg 14</span><span class="toc-label">🔧 Hardware</span></a>
+    <a class="toc-item" href="#p15"><span class="toc-pg" style="background:#fce7f3;color:#db2777;">Pg 15</span><span class="toc-label">📝 Summary & Exam</span></a>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 1 ===== -->
+  <div class="section" id="p1">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#e63946,#f97316);">1</div>
+      <div><span class="section-title" style="color:var(--a1);">💻 What is a Computer Network?</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-red">📖 Definition</div>
+      <p>A <strong>Computer Network</strong> is a collection of two or more computers (or devices) that are interconnected by communication links (wired or wireless) to <strong>share resources, exchange data, and communicate</strong> with each other. It is the backbone of all modern digital communication.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title ct-blue">🔑 Key Components</div>
+        <div class="tags">
+          <span class="tag t-blue">🖥️ Nodes / Devices</span>
+          <span class="tag t-purple">🔗 Communication Links</span>
+          <span class="tag t-green">📡 Network Interface Card (NIC)</span>
+          <span class="tag t-orange">🔀 Switches & Routers</span>
+          <span class="tag t-red">📋 Protocols (Rules)</span>
+          <span class="tag t-cyan">☁️ Shared Resources</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title ct-green">📐 Simple Formula</div>
+        <p style="font-family:'JetBrains Mono',monospace; font-size:1rem; color:var(--a2); text-align:center; padding:10px 0;">
+          Network = Devices + Links + Protocols
+        </p>
+        <p>Every network needs: <strong>at least 2 devices</strong> (nodes), a <strong>medium</strong> (cable/WiFi), and <strong>agreed-upon rules</strong> (protocols) to communicate.</p>
+      </div>
+    </div>
+
+    <div class="flowchart">
+      <div class="flow-node start">💻 Computer A (Sender)</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node process">📦 Data → Packets → Transmitted via Link</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node process">🔀 Router/Switch (directs traffic)</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node end">🖥️ Computer B (Receiver)</div>
+    </div>
+
+    <div class="rt-example">
+      <div class="rt-label">🔴 Real-World Example</div>
+      When you send a WhatsApp message 📱, your phone encodes the message into packets → sends via WiFi → through your router → across the internet → to your friend's phone. <strong>That's a computer network in action!</strong>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 1</h4>
+      <ol>
+        <li>Define a computer network in your own words.</li>
+        <li>What are the 3 essential elements of any network?</li>
+        <li>Is a single computer a network? Why or why not?</li>
+        <li>Give 3 real-life examples of computer networks you use daily.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 2 ===== -->
+  <div class="section" id="p2">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#d97706,#f59e0b);">2</div>
+      <div><span class="section-title" style="color:var(--a4);">🎯 Need of Computer Networks</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-orange">📖 Why Do We Need Computer Networks?</div>
+      <p>Before networks, every computer was isolated — no sharing, no communication. Computer networks were created to solve critical problems of <strong>isolation, resource wastage, and slow communication</strong> in organizations and society.</p>
+    </div>
+
+    <div class="box-chart">
+      <div class="box-item"><div class="icon">📂</div><div class="label">Resource<br>Sharing</div></div>
+      <div class="box-item"><div class="icon">💬</div><div class="label">Fast<br>Communication</div></div>
+      <div class="box-item"><div class="icon">🖨️</div><div class="label">Printer<br>Sharing</div></div>
+      <div class="box-item"><div class="icon">💰</div><div class="label">Cost<br>Reduction</div></div>
+      <div class="box-item"><div class="icon">🔒</div><div class="label">Centralized<br>Security</div></div>
+      <div class="box-item"><div class="icon">📊</div><div class="label">Data<br>Backup</div></div>
+      <div class="box-item"><div class="icon">🌍</div><div class="label">Remote<br>Access</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>Problem Without Network</th><th>Solution With Network</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>📂 File Sharing</td><td>Use USB pen drive every time</td><td>Share files instantly over network</td><td>Google Drive, NFS</td></tr>
+          <tr><td>🖨️ Printer Sharing</td><td>One printer per computer (expensive)</td><td>One printer shared by 50 computers</td><td>Office network printer</td></tr>
+          <tr><td>💬 Communication</td><td>Physical mail, slow phone</td><td>Email, video call, chat in seconds</td><td>Gmail, Zoom, Teams</td></tr>
+          <tr><td>💾 Centralized Data</td><td>Data scattered on every PC</td><td>All data on one server, accessible everywhere</td><td>Company database server</td></tr>
+          <tr><td>🔒 Security</td><td>Each PC secured separately</td><td>Centralized firewall + monitoring</td><td>Enterprise firewall</td></tr>
+          <tr><td>🌍 Remote Work</td><td>Must be physically present</td><td>Work from home via VPN</td><td>COVID-era remote work</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rt-example">
+      <div class="rt-label">🔴 Real-World Example</div>
+      In a hospital 🏥, doctors can access patient records from ANY computer in the building. Lab reports from the basement lab appear instantly on the doctor's screen on the 5th floor. Without a network, staff would carry papers between floors. <strong>Networks save lives!</strong>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 2</h4>
+      <ol>
+        <li>Before computer networks, how did offices share files?</li>
+        <li>How does a network reduce hardware costs? Give an example.</li>
+        <li>Why is centralized backup better than individual backups?</li>
+        <li>Name 3 scenarios where computer networks are absolutely essential.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 3 ===== -->
+  <div class="section" id="p3">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#16a34a,#22c55e);">3</div>
+      <div><span class="section-title" style="color:var(--a3);">🏆 Goals of Computer Networks</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-green">📖 Definition</div>
+      <p>The <strong>goals of computer networks</strong> define the primary objectives that a network is designed to achieve — what it must do effectively to justify its existence and cost.</p>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-title ct-blue">🔗 1. Resource Sharing</div>
+        <p>Share hardware (printers, scanners), software (applications), and data across all users without physical proximity constraints.</p>
+      </div>
+      <div class="card">
+        <div class="card-title ct-green">📡 2. Reliability</div>
+        <p>Provide alternate data paths so if one link fails, data travels another route. <strong>Redundancy</strong> ensures continuous operation.</p>
+      </div>
+      <div class="card">
+        <div class="card-title ct-orange">💰 3. Cost Reduction</div>
+        <p>Share expensive resources among many users. One high-speed printer shared by 100 users is cheaper than 100 printers.</p>
+      </div>
+    </div>
+    <div class="three-col">
+      <div class="card">
+        <div class="card-title ct-red">💬 4. Communication</div>
+        <p>Enable fast exchange of information — email, video conferencing, messaging — between people regardless of location.</p>
+      </div>
+      <div class="card">
+        <div class="card-title ct-purple">📈 5. Scalability</div>
+        <p>Easily add more devices, users, or locations to the network without rebuilding from scratch. Networks grow with the organization.</p>
+      </div>
+      <div class="card">
+        <div class="card-title ct-cyan">🔒 6. Security</div>
+        <p>Centralized security management — firewalls, access controls, and monitoring applied to the entire network from one point.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 3</h4>
+      <ol>
+        <li>What is the most important goal of a computer network? Justify.</li>
+        <li>How does redundancy in a network improve reliability?</li>
+        <li>Explain scalability with a real-world company growth example.</li>
+        <li>List all 6 goals and give one real example for each.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 4 ===== -->
+  <div class="section" id="p4">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">4</div>
+      <div><span class="section-title" style="color:var(--a5);">📶 Types: PAN, LAN, MAN, WAN</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-purple">📖 Definition</div>
+      <p>Computer networks are classified by their <strong>geographic coverage, size, and ownership</strong>. The four main types are PAN, LAN, MAN, and WAN — ranging from a few centimeters to the entire globe.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+      <div class="net-box" style="border-color:rgba(230,57,70,0.4); background:rgba(230,57,70,0.05);">
+        <div class="nb-icon">📱</div>
+        <h3 style="color:var(--a1);">PAN</h3>
+        <p style="font-weight:700; color:var(--ink);">Personal Area Network</p>
+        <p>Network for a single person — connects personal devices like phone, laptop, earbuds, smartwatch together.</p>
+        <div class="nb-range" style="background:rgba(230,57,70,0.15); color:var(--a1);">Range: ~10 metres</div>
+        <div class="tags" style="margin-top:10px; justify-content:center;">
+          <span class="tag t-red">Bluetooth</span>
+          <span class="tag t-red">USB</span>
+          <span class="tag t-red">Infrared</span>
+        </div>
+      </div>
+      <div class="net-box" style="border-color:rgba(37,99,235,0.4); background:rgba(37,99,235,0.05);">
+        <div class="nb-icon">🏫</div>
+        <h3 style="color:var(--a2);">LAN</h3>
+        <p style="font-weight:700; color:var(--ink);">Local Area Network</p>
+        <p>Connects devices within a single building or campus — school, office, home. Most common network type.</p>
+        <div class="nb-range" style="background:rgba(37,99,235,0.15); color:var(--a2);">Range: ~1 km</div>
+        <div class="tags" style="margin-top:10px; justify-content:center;">
+          <span class="tag t-blue">Ethernet</span>
+          <span class="tag t-blue">WiFi</span>
+          <span class="tag t-blue">Switch</span>
+        </div>
+      </div>
+      <div class="net-box" style="border-color:rgba(217,119,6,0.4); background:rgba(217,119,6,0.05);">
+        <div class="nb-icon">🏙️</div>
+        <h3 style="color:var(--a4);">MAN</h3>
+        <p style="font-weight:700; color:var(--ink);">Metropolitan Area Network</p>
+        <p>Covers a city or large campus. Connects multiple LANs within a metropolitan area. Owned by ISPs or governments.</p>
+        <div class="nb-range" style="background:rgba(217,119,6,0.15); color:var(--a4);">Range: ~50 km</div>
+        <div class="tags" style="margin-top:10px; justify-content:center;">
+          <span class="tag t-orange">Fiber Optic</span>
+          <span class="tag t-orange">WiMAX</span>
+        </div>
+      </div>
+      <div class="net-box" style="border-color:rgba(22,163,74,0.4); background:rgba(22,163,74,0.05);">
+        <div class="nb-icon">🌍</div>
+        <h3 style="color:var(--a3);">WAN</h3>
+        <p style="font-weight:700; color:var(--ink);">Wide Area Network</p>
+        <p>Spans countries or continents. Connects multiple MANs and LANs globally. The Internet is the world's largest WAN!</p>
+        <div class="nb-range" style="background:rgba(22,163,74,0.15); color:var(--a3);">Range: Unlimited (global)</div>
+        <div class="tags" style="margin-top:10px; justify-content:center;">
+          <span class="tag t-green">Satellite</span>
+          <span class="tag t-green">Submarine Cable</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px;">
+      <table>
+        <thead><tr><th>Feature</th><th>PAN</th><th>LAN</th><th>MAN</th><th>WAN</th></tr></thead>
+        <tbody>
+          <tr><td>📏 Range</td><td>~10m</td><td>~1 km</td><td>~50 km</td><td>Global</td></tr>
+          <tr><td>🏃 Speed</td><td>Low-Med</td><td>High (1–10 Gbps)</td><td>Medium</td><td>Variable</td></tr>
+          <tr><td>💰 Cost</td><td>Very Low</td><td>Low</td><td>High</td><td>Very High</td></tr>
+          <tr><td>👤 Ownership</td><td>Individual</td><td>Private (org)</td><td>ISP/Govt</td><td>ISP/Global</td></tr>
+          <tr><td>🔒 Security</td><td>High</td><td>High</td><td>Medium</td><td>Low</td></tr>
+          <tr><td>📡 Technology</td><td>Bluetooth, USB</td><td>Ethernet, WiFi</td><td>WiMAX, Fiber</td><td>Satellite, MPLS</td></tr>
+          <tr><td>🌍 Real Example</td><td>AirPods + iPhone</td><td>College computer lab</td><td>Cable TV network</td><td>Internet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 4</h4>
+      <ol>
+        <li>What does LAN stand for? What is its typical range?</li>
+        <li>Which network type is the Internet classified as?</li>
+        <li>Your Bluetooth earphones connecting to your phone — which type of network is this?</li>
+        <li>Compare LAN and WAN in terms of speed, cost, and security.</li>
+        <li>Draw a diagram showing PAN → LAN → MAN → WAN hierarchy.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 5 ===== -->
+  <div class="section" id="p5">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#2563eb,#0891b2);">5</div>
+      <div><span class="section-title" style="color:var(--a2);">🏫 LAN in Detail (College/Office Example)</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-blue">📖 Definition</div>
+      <p>A <strong>Local Area Network (LAN)</strong> connects computers and devices within a <strong>limited geographic area</strong> (a room, floor, building, or campus). It provides high-speed, low-latency communication and is <strong>privately owned and managed</strong> by the organization.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title ct-blue">🏫 College LAN Setup</div>
+        <div class="flowchart">
+          <div class="flow-node start">🖥️ 30 Student Computers (Lab)</div>
+          <div class="flow-arrow"></div>
+          <div class="flow-node process">🔀 Network Switch (connects all PCs)</div>
+          <div class="flow-arrow"></div>
+          <div class="flow-node process">📡 WiFi Access Points (wireless devices)</div>
+          <div class="flow-arrow"></div>
+          <div class="flow-node process">🗄️ File Server (shared storage)</div>
+          <div class="flow-arrow"></div>
+          <div class="flow-node end">🖨️ Shared Printer (all computers print here)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title ct-green">✨ LAN Features</div>
+        <div class="tags">
+          <span class="tag t-green">⚡ High Speed (100Mbps–10Gbps)</span>
+          <span class="tag t-blue">🔒 High Security (private)</span>
+          <span class="tag t-purple">💰 Low Cost to set up</span>
+          <span class="tag t-orange">📶 Wired (Ethernet) or Wireless (WiFi)</span>
+          <span class="tag t-red">📏 Limited area (1 km)</span>
+          <span class="tag t-cyan">🛠️ Easy to maintain</span>
+        </div>
+        <br>
+        <div class="card-title ct-orange">🏢 Office LAN Benefits</div>
+        <p>All employees share one internet connection, one printer, one file server. IT department manages security centrally. New employees plug in — instantly connected.</p>
+      </div>
+    </div>
+
+    <div class="code-box"><span class="c"># LAN topology types:</span>
+<span class="out">Bus Topology:</span>    All devices connected to ONE central cable
+<span class="out">Star Topology:</span>   All devices connected to a central SWITCH (most common)
+<span class="out">Ring Topology:</span>   Devices connected in a CIRCULAR chain
+<span class="out">Mesh Topology:</span>   Every device connected to EVERY other device
+<span class="out">Tree Topology:</span>   Hierarchical — root switch → branch switches → PCs
+
+<span class="c"># Most office/college LANs use STAR topology today</span>
+<span class="c"># Star = easy to add/remove devices, single point of failure = switch</span></div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 5</h4>
+      <ol>
+        <li>Draw a star topology for a 10-computer office LAN with a switch and printer.</li>
+        <li>What is the maximum speed of a modern Gigabit Ethernet LAN?</li>
+        <li>Why is star topology more popular than bus topology today?</li>
+        <li>What hardware device is at the center of a star topology LAN?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 6 ===== -->
+  <div class="section" id="p6">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#db2777,#e63946);">6</div>
+      <div><span class="section-title" style="color:#db2777;">🏙️ MAN & WAN with Real-World Examples</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title ct-orange">🏙️ MAN — Metropolitan Area Network</div>
+        <p><strong>MAN</strong> covers a <strong>city or large metropolitan area</strong> (up to ~50 km). It connects multiple LANs across a city. Typically owned by ISPs, telecom companies, or government agencies.</p>
+        <br>
+        <div class="tags">
+          <span class="tag t-orange">📡 WiMAX (IEEE 802.16)</span>
+          <span class="tag t-orange">🔵 Fiber Optic Cables</span>
+          <span class="tag t-orange">📺 Cable TV Networks</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title ct-green">🌍 WAN — Wide Area Network</div>
+        <p><strong>WAN</strong> spans <strong>countries or continents</strong>. It connects cities, countries, and continents through leased lines, satellites, or submarine cables. The <strong>Internet is the largest WAN</strong> ever built.</p>
+        <br>
+        <div class="tags">
+          <span class="tag t-green">🛰️ Satellite Links</span>
+          <span class="tag t-green">🌊 Submarine Fiber Cables</span>
+          <span class="tag t-green">📡 MPLS, Frame Relay</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>MAN</th><th>WAN</th></tr></thead>
+        <tbody>
+          <tr><td>📏 Coverage</td><td>City / large campus (up to 50km)</td><td>Countries / continents (global)</td></tr>
+          <tr><td>👤 Owner</td><td>ISP / Telecom / Government</td><td>Multiple organizations jointly</td></tr>
+          <tr><td>⚡ Speed</td><td>10 Mbps – 1 Gbps</td><td>Variable (low to very high)</td></tr>
+          <tr><td>💰 Setup Cost</td><td>High</td><td>Very high</td></tr>
+          <tr><td>🌍 Real Example</td><td>City cable network, BSNL city network</td><td>The Internet, banking SWIFT network</td></tr>
+          <tr><td>📡 Technology</td><td>WiMAX, Fiber</td><td>Satellite, MPLS, submarine cables</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rt-example">
+      <div class="rt-label">🔴 Real-World Examples</div>
+      <strong>MAN:</strong> The cable TV network in your city connects thousands of homes — that's a MAN! 📺<br>
+      <strong>WAN:</strong> When you video call someone in Japan from India on WhatsApp, your data travels through undersea fiber-optic cables crossing the entire Indian Ocean. That's WAN! 🌊🌏
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 6</h4>
+      <ol>
+        <li>What real-world network is the best example of a WAN?</li>
+        <li>Who typically owns and operates a MAN?</li>
+        <li>How do submarine cables contribute to WAN connectivity?</li>
+        <li>Your bank's ATM in Mumbai connects to the server in Delhi — LAN, MAN, or WAN?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 7 ===== -->
+  <div class="section" id="p7">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#0891b2,#2563eb);">7</div>
+      <div><span class="section-title" style="color:var(--a6);">🌍 Internet, Intranet & Extranet</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-cyan">📖 Overview</div>
+      <p>These three terms describe <strong>who can access what</strong> network. They differ in scope, accessibility, and purpose — from the fully public Internet to a restricted corporate Extranet.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+      <div class="card" style="border-color:rgba(37,99,235,0.3); border-width:2px;">
+        <div class="card-title ct-blue">🌍 INTERNET</div>
+        <p><strong>Global public network</strong> of networks. Accessible by anyone worldwide. No single owner — governed collectively. Uses TCP/IP protocols.</p>
+        <br>
+        <div class="tags"><span class="tag t-blue">Public</span><span class="tag t-blue">Global</span><span class="tag t-blue">Open</span></div>
+        <br>
+        <p style="font-size:0.82rem; color:var(--muted);">🌐 Example: Browsing Google, watching YouTube, sending email</p>
+      </div>
+      <div class="card" style="border-color:rgba(22,163,74,0.3); border-width:2px;">
+        <div class="card-title ct-green">🏢 INTRANET</div>
+        <p><strong>Private internal network</strong> for an organization only. Uses internet technologies but restricted to employees. Like a private internet inside a company.</p>
+        <br>
+        <div class="tags"><span class="tag t-green">Private</span><span class="tag t-green">Internal</span><span class="tag t-green">Employees Only</span></div>
+        <br>
+        <p style="font-size:0.82rem; color:var(--muted);">🏢 Example: Company HR portal, internal announcements, payslip system</p>
+      </div>
+      <div class="card" style="border-color:rgba(217,119,6,0.3); border-width:2px;">
+        <div class="card-title ct-orange">🔗 EXTRANET</div>
+        <p><strong>Extended intranet</strong> accessible to specific outsiders (suppliers, partners, clients) with controlled access. A controlled bridge between intranet and internet.</p>
+        <br>
+        <div class="tags"><span class="tag t-orange">Semi-Private</span><span class="tag t-orange">Partners</span><span class="tag t-orange">Controlled</span></div>
+        <br>
+        <p style="font-size:0.82rem; color:var(--muted);">🔗 Example: Supplier portal, bank partners accessing transaction data</p>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>Feature</th><th>🌍 Internet</th><th>🏢 Intranet</th><th>🔗 Extranet</th></tr></thead>
+        <tbody>
+          <tr><td>👥 Access</td><td>Everyone (public)</td><td>Employees only</td><td>Selected outsiders</td></tr>
+          <tr><td>👤 Owner</td><td>No single owner</td><td>Organization</td><td>Organization</td></tr>
+          <tr><td>🔒 Security</td><td>Low (open)</td><td>High (private)</td><td>Medium (controlled)</td></tr>
+          <tr><td>🌐 Protocol</td><td>TCP/IP, HTTP</td><td>TCP/IP, HTTP</td><td>TCP/IP, VPN</td></tr>
+          <tr><td>📏 Scope</td><td>Global</td><td>Within org</td><td>Org + trusted partners</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 7</h4>
+      <ol>
+        <li>What is the key difference between Internet and Intranet?</li>
+        <li>Give a real-world example of an Extranet used by a business.</li>
+        <li>Can an Intranet be accessed from home? Under what conditions?</li>
+        <li>Why does a company need an Intranet when the Internet exists?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 8 ===== -->
+  <div class="section" id="p8">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#ca8a04,#d97706);">8</div>
+      <div><span class="section-title" style="color:#ca8a04;">🏗️ Network Architecture Overview</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-orange">📖 Definition</div>
+      <p><strong>Network Architecture</strong> is the design and structure of a computer network — defining how components are organized, how they communicate, what protocols are used, and how data flows between nodes. It is the blueprint of a network.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title ct-blue">🧱 Key Architecture Elements</div>
+        <div class="tags">
+          <span class="tag t-blue">📋 Protocols (TCP/IP, HTTP)</span>
+          <span class="tag t-purple">🔀 Topology (Star, Mesh, Bus)</span>
+          <span class="tag t-green">🏗️ Physical Infrastructure</span>
+          <span class="tag t-orange">🔒 Security Architecture</span>
+          <span class="tag t-red">📊 Network Layers (OSI Model)</span>
+          <span class="tag t-cyan">⚙️ Hardware Devices</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title ct-green">📐 OSI 7-Layer Model (Overview)</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; line-height:2.2; color:var(--muted);">
+          7️⃣ Application — User interface (HTTP, FTP)<br>
+          6️⃣ Presentation — Data format/encrypt<br>
+          5️⃣ Session — Start/end connections<br>
+          4️⃣ Transport — TCP/UDP reliability<br>
+          3️⃣ Network — Routing (IP addresses)<br>
+          2️⃣ Data Link — MAC addresses, frames<br>
+          1️⃣ Physical — Cables, bits, signals
+        </div>
+      </div>
+    </div>
+
+    <div class="rt-example">
+      <div class="rt-label">🔴 Real-World Analogy</div>
+      Network architecture is like the <strong>blueprint of a city</strong> 🏙️. Roads = cables, traffic rules = protocols, intersections = routers, buildings = computers. Without a plan, traffic chaos. With architecture, everything flows smoothly!
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 8</h4>
+      <ol>
+        <li>What does OSI stand for? How many layers does it have?</li>
+        <li>Which layer of OSI handles IP addressing?</li>
+        <li>What is a network topology? Name 5 types.</li>
+        <li>What is the difference between physical and logical architecture?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 9 ===== -->
+  <div class="section" id="p9">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#2563eb,#7c3aed);">9</div>
+      <div><span class="section-title" style="color:var(--a2);">🖥️ Client-Server Model</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-blue">📖 Definition</div>
+      <p>In the <strong>Client-Server Model</strong>, a powerful central computer (server) provides services/resources, and multiple client computers request and use those services. The server is always ON, waiting for requests. Clients connect when needed.</p>
+    </div>
+
+    <div class="flowchart">
+      <div class="flow-node start">👤 Client (Browser, App) — Makes a REQUEST</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node process">🌐 Network (Internet / LAN) — Transmits request</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node process">🗄️ Server — Receives request, processes it</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node process">📦 Server sends RESPONSE back over network</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node end">👤 Client — Receives and displays RESPONSE</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title ct-blue">🖥️ Server Types</div>
+        <div class="tags">
+          <span class="tag t-blue">🌐 Web Server (Apache, Nginx)</span>
+          <span class="tag t-purple">📧 Mail Server (Gmail SMTP)</span>
+          <span class="tag t-green">📂 File Server (NFS, SMB)</span>
+          <span class="tag t-orange">🗄️ Database Server (MySQL)</span>
+          <span class="tag t-red">🎮 Game Server (Minecraft)</span>
+          <span class="tag t-cyan">🖨️ Print Server</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title ct-orange">⚖️ Advantages & Disadvantages</div>
+        <p><strong style="color:var(--a3);">✅ Advantages:</strong> Centralized management, easy backup, high security, easy to scale.</p>
+        <br>
+        <p><strong style="color:var(--a1);">❌ Disadvantages:</strong> <strong>Single point of failure</strong> — if server goes down, ALL clients lose service. Expensive server hardware needed.</p>
+      </div>
+    </div>
+
+    <div class="rt-example">
+      <div class="rt-label">🔴 Real-World Example</div>
+      When you type <strong>www.google.com</strong> in your browser — your browser is the <strong>CLIENT</strong>. Google's massive data center machines are the <strong>SERVERS</strong>. Your browser sends a request → Google's servers return the webpage → displayed in your browser. <strong>1 billion clients, thousands of servers!</strong> 🔍
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 9</h4>
+      <ol>
+        <li>Define client and server. What are their roles?</li>
+        <li>When you use Gmail, which device is the client and which is the server?</li>
+        <li>What happens to all clients if the server fails?</li>
+        <li>Name 4 types of servers with real-world examples.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 10 ===== -->
+  <div class="section" id="p10">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#7c3aed,#db2777);">10</div>
+      <div><span class="section-title" style="color:var(--a5);">🔗 Peer-to-Peer (P2P) Model</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-purple">📖 Definition</div>
+      <p>In a <strong>Peer-to-Peer (P2P) Model</strong>, every computer (peer) is <strong>equal</strong> — each can act as both client AND server simultaneously. There is no central server. Peers share resources directly with each other.</p>
+    </div>
+
+    <div class="model-compare">
+      <div class="model-box" style="border-color:rgba(37,99,235,0.3); background:rgba(37,99,235,0.04);">
+        <h3 style="color:var(--a2);">🖥️ Client-Server</h3>
+        <div class="tags"><span class="tag t-blue">Centralized</span><span class="tag t-blue">Dedicated server</span><span class="tag t-blue">Scalable</span></div>
+        <br>
+        <p style="font-size:0.88rem; color:var(--muted);">✅ High security, easy management, handles millions of users<br>❌ Expensive, server is single point of failure<br>📍 Used in: Banks, hospitals, enterprises, web apps</p>
+      </div>
+      <div class="model-box" style="border-color:rgba(124,58,237,0.3); background:rgba(124,58,237,0.04);">
+        <h3 style="color:var(--a5);">🔗 Peer-to-Peer (P2P)</h3>
+        <div class="tags"><span class="tag t-purple">Decentralized</span><span class="tag t-purple">All equal</span><span class="tag t-purple">No server</span></div>
+        <br>
+        <p style="font-size:0.88rem; color:var(--muted);">✅ No single point of failure, cheap to set up, easy for small groups<br>❌ Hard to manage security, no central backup, slows as network grows<br>📍 Used in: Home networks, BitTorrent, blockchain</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>Client-Server</th><th>Peer-to-Peer</th></tr></thead>
+        <tbody>
+          <tr><td>🏗️ Structure</td><td>Centralized</td><td>Decentralized</td></tr>
+          <tr><td>💰 Cost</td><td>High (dedicated server)</td><td>Low</td></tr>
+          <tr><td>🔒 Security</td><td>High (centralized control)</td><td>Low (no central admin)</td></tr>
+          <tr><td>⚡ Performance</td><td>High (powerful server)</td><td>Depends on peers</td></tr>
+          <tr><td>📈 Scalability</td><td>Excellent</td><td>Poor at large scale</td></tr>
+          <tr><td>💥 Failure</td><td>Server down = all down</td><td>One peer down = others fine</td></tr>
+          <tr><td>🌍 Example</td><td>Google, Facebook, Banks</td><td>BitTorrent, Bitcoin, Home WiFi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 10</h4>
+      <ol>
+        <li>In a P2P network, can a computer be both client and server? Explain.</li>
+        <li>Why is Bitcoin/blockchain a real-world example of P2P networking?</li>
+        <li>Which model is better for a 200-employee company — P2P or Client-Server? Justify.</li>
+        <li>What is the main security risk of a P2P network?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 11 ===== -->
+  <div class="section" id="p11">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#16a34a,#0891b2);">11</div>
+      <div><span class="section-title" style="color:var(--a3);">✅ Advantages of Computer Networks</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-green">📖 Overview</div>
+      <p>Computer networks transformed the world by enabling <strong>unprecedented levels of collaboration, efficiency, and communication</strong>. Here are the major advantages:</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Advantage</th><th>Description</th><th>Real Example</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>📂 Resource Sharing</td><td>Share files, printers, internet connections</td><td>30 PCs share one laser printer in office</td></tr>
+          <tr><td>2</td><td>💬 Fast Communication</td><td>Email, IM, video calls in milliseconds</td><td>Zoom call between India and USA</td></tr>
+          <tr><td>3</td><td>💰 Cost Saving</td><td>Share expensive hardware among many users</td><td>One server for 500 employees</td></tr>
+          <tr><td>4</td><td>💾 Centralized Backup</td><td>Back up all data from one server</td><td>IT dept backs up 500 PCs nightly</td></tr>
+          <tr><td>5</td><td>🌍 Remote Access</td><td>Work from anywhere via VPN or cloud</td><td>Work from home during COVID</td></tr>
+          <tr><td>6</td><td>🔒 Centralized Security</td><td>One firewall protects the whole network</td><td>Enterprise firewall at network edge</td></tr>
+          <tr><td>7</td><td>📈 Scalability</td><td>Easily add more devices without major changes</td><td>Add 50 new PCs to existing network</td></tr>
+          <tr><td>8</td><td>🤝 Collaboration</td><td>Multiple users work on same document</td><td>Google Docs real-time collaboration</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 11</h4>
+      <ol>
+        <li>List any 5 advantages of computer networks with examples.</li>
+        <li>How does centralized backup save organizations money?</li>
+        <li>How did computer networks enable the work-from-home revolution?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 12 ===== -->
+  <div class="section" id="p12">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#e63946,#db2777);">12</div>
+      <div><span class="section-title" style="color:var(--a1);">❌ Disadvantages of Computer Networks</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-red">📖 Overview</div>
+      <p>While networks are powerful, they also introduce significant <strong>risks and challenges</strong> that must be carefully managed. Understanding disadvantages helps in designing better, more secure networks.</p>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-box pro">
+        <h4>✅ Advantages (Quick Recap)</h4>
+        <ul>
+          <li>Resource sharing</li>
+          <li>Fast communication</li>
+          <li>Cost reduction</li>
+          <li>Centralized management</li>
+          <li>Remote access capability</li>
+        </ul>
+      </div>
+      <div class="adv-box con">
+        <h4>❌ Disadvantages (Detailed)</h4>
+        <ul>
+          <li>🔓 Security vulnerabilities</li>
+          <li>💥 Single point of failure (server)</li>
+          <li>💰 High setup & maintenance cost</li>
+          <li>🦠 Virus/malware spreads fast</li>
+          <li>👤 Privacy concerns</li>
+          <li>🔧 Needs skilled IT admin</li>
+          <li>📉 Network congestion</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Disadvantage</th><th>Description</th><th>Real Example / Solution</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>🔓 Security Risks</td><td>Data can be intercepted or hacked</td><td>2020 SolarWinds hack; Solution: encryption, firewalls</td></tr>
+          <tr><td>2</td><td>🦠 Malware Spread</td><td>One infected PC spreads virus to all</td><td>WannaCry ransomware (2017) hit 200K computers</td></tr>
+          <tr><td>3</td><td>💥 Dependency</td><td>If network/server fails, work stops</td><td>AWS outage 2021 — millions of websites down</td></tr>
+          <tr><td>4</td><td>💰 Cost</td><td>Infrastructure, licenses, IT staff expensive</td><td>Enterprise network can cost millions</td></tr>
+          <tr><td>5</td><td>👤 Privacy Issues</td><td>Admin can monitor all user activity</td><td>Employee email monitoring controversy</td></tr>
+          <tr><td>6</td><td>📉 Congestion</td><td>Too many users slow down network</td><td>Office WiFi slows during peak hours</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 12</h4>
+      <ol>
+        <li>How does a virus spread faster in a network than on a standalone PC?</li>
+        <li>What is a "single point of failure"? How can it be prevented?</li>
+        <li>List 3 ways to improve security in a computer network.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 13 ===== -->
+  <div class="section" id="p13">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#d97706,#16a34a);">13</div>
+      <div><span class="section-title" style="color:var(--a4);">📧 Network Applications</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-orange">📖 Definition</div>
+      <p><strong>Network Applications</strong> are software programs that use computer networks to deliver services to users. They run over the internet or private networks using standard protocols (HTTP, SMTP, FTP, etc.).</p>
+    </div>
+
+    <div class="box-chart">
+      <div class="box-item"><div class="icon">📧</div><div class="label">Email<br><small>SMTP/IMAP</small></div></div>
+      <div class="box-item"><div class="icon">📹</div><div class="label">Video Call<br><small>WebRTC/RTP</small></div></div>
+      <div class="box-item"><div class="icon">☁️</div><div class="label">Cloud Storage<br><small>HTTPS/API</small></div></div>
+      <div class="box-item"><div class="icon">🌐</div><div class="label">Web Browsing<br><small>HTTP/HTTPS</small></div></div>
+      <div class="box-item"><div class="icon">💬</div><div class="label">Instant Msg<br><small>XMPP/WebSocket</small></div></div>
+      <div class="box-item"><div class="icon">📁</div><div class="label">File Transfer<br><small>FTP/SFTP</small></div></div>
+      <div class="box-item"><div class="icon">🎮</div><div class="label">Online Gaming<br><small>UDP/TCP</small></div></div>
+      <div class="box-item"><div class="icon">🛒</div><div class="label">E-Commerce<br><small>HTTPS/TLS</small></div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Application</th><th>Protocol Used</th><th>Port</th><th>Example Service</th></tr></thead>
+        <tbody>
+          <tr><td>📧 Email Send</td><td>SMTP</td><td>25 / 587</td><td>Gmail, Outlook</td></tr>
+          <tr><td>📧 Email Receive</td><td>IMAP / POP3</td><td>993 / 110</td><td>Thunderbird, iPhone Mail</td></tr>
+          <tr><td>🌐 Web Browsing</td><td>HTTP / HTTPS</td><td>80 / 443</td><td>Chrome, Firefox</td></tr>
+          <tr><td>📁 File Transfer</td><td>FTP / SFTP</td><td>21 / 22</td><td>FileZilla, WinSCP</td></tr>
+          <tr><td>📹 Video Call</td><td>WebRTC / RTP</td><td>Dynamic</td><td>Zoom, Google Meet</td></tr>
+          <tr><td>☁️ Cloud Storage</td><td>HTTPS / API</td><td>443</td><td>Google Drive, Dropbox</td></tr>
+          <tr><td>🔑 Remote Login</td><td>SSH / RDP</td><td>22 / 3389</td><td>PuTTY, Windows RDP</td></tr>
+          <tr><td>🌐 DNS Lookup</td><td>DNS</td><td>53</td><td>Google DNS, Cloudflare</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 13</h4>
+      <ol>
+        <li>What protocol does email use to send messages? To receive?</li>
+        <li>Why does web browsing use port 443 for HTTPS instead of port 80?</li>
+        <li>What is DNS and why is it called the "phone book of the internet"?</li>
+        <li>Name 5 network applications you use daily and their protocols.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 14 ===== -->
+  <div class="section" id="p14">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#0891b2,#16a34a);">14</div>
+      <div><span class="section-title" style="color:var(--a6);">🔧 Network Hardware Overview</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-cyan">📖 Definition</div>
+      <p><strong>Network Hardware</strong> consists of the physical devices that build and connect a network — from cables that carry data to routers that direct traffic across the internet.</p>
+    </div>
+
+    <div class="hw-grid">
+      <div class="hw-item">
+        <div class="icon">🔀</div>
+        <h4>Switch</h4>
+        <p>Connects multiple devices in a LAN. Sends data only to the intended recipient using MAC addresses.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">🌐</div>
+        <h4>Router</h4>
+        <p>Connects different networks. Routes data packets between LANs and WAN (Internet) using IP addresses.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">📡</div>
+        <h4>Access Point (AP)</h4>
+        <p>Provides wireless (WiFi) connectivity. Converts wired network signals to radio waves for wireless devices.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">🔌</div>
+        <h4>Hub</h4>
+        <p>Old device — sends data to ALL connected devices (broadcast). Replaced by switches. Inefficient.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">🃏</div>
+        <h4>NIC</h4>
+        <p>Network Interface Card — installed in every device. Gives the device a unique MAC address to communicate.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">🔁</div>
+        <h4>Repeater</h4>
+        <p>Boosts weak network signal over long distances. Regenerates the signal to prevent data loss.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">🔥</div>
+        <h4>Firewall</h4>
+        <p>Security device — monitors and filters incoming/outgoing traffic based on security rules.</p>
+      </div>
+      <div class="hw-item">
+        <div class="icon">📞</div>
+        <h4>Modem</h4>
+        <p>Modulates/demodulates analog signals. Converts digital data to analog for transmission over phone/cable lines.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>OSI Layer</th><th>Function</th><th>Addressing Used</th></tr></thead>
+        <tbody>
+          <tr><td>🔌 Hub</td><td>Layer 1 (Physical)</td><td>Broadcast to all ports</td><td>None</td></tr>
+          <tr><td>🔀 Switch</td><td>Layer 2 (Data Link)</td><td>Forward to specific device</td><td>MAC Address</td></tr>
+          <tr><td>🌐 Router</td><td>Layer 3 (Network)</td><td>Route between networks</td><td>IP Address</td></tr>
+          <tr><td>📡 Access Point</td><td>Layer 2</td><td>Wireless connectivity</td><td>MAC Address</td></tr>
+          <tr><td>🔁 Repeater</td><td>Layer 1 (Physical)</td><td>Amplify signal</td><td>None</td></tr>
+          <tr><td>🔥 Firewall</td><td>Layer 3–7</td><td>Filter traffic by rules</td><td>IP/Port</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Exercise — Page 14</h4>
+      <ol>
+        <li>What is the difference between a hub and a switch?</li>
+        <li>At which OSI layer does a router operate? What address does it use?</li>
+        <li>What does NIC stand for and what does it do?</li>
+        <li>Why are hubs rarely used in modern networks?</li>
+        <li>What is the difference between a router and a modem?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== PAGE 15 — SUMMARY ===== -->
+  <div class="section" id="p15">
+    <div class="section-header">
+      <div class="pg-badge" style="background:linear-gradient(135deg,#db2777,#7c3aed);">15</div>
+      <div><span class="section-title" style="color:#db2777;">📝 Summary + Exam Important Points</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title ct-purple">🚀 Key Formulas & Definitions</div>
+      <p>
+        <strong>Network =</strong> 2+ devices + communication links + protocols<br>
+        <strong>LAN range:</strong> ~1 km | <strong>MAN range:</strong> ~50 km | <strong>WAN range:</strong> Global<br>
+        <strong>Internet =</strong> Public global WAN | <strong>Intranet =</strong> Private org network | <strong>Extranet =</strong> Controlled external access<br>
+        <strong>Client-Server:</strong> Centralized, one server, many clients<br>
+        <strong>P2P:</strong> Decentralized, all peers equal, no central server<br>
+        <strong>OSI Layers:</strong> 7-Application → 4-Transport → 3-Network → 2-Data Link → 1-Physical
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Page</th><th>Topic</th><th>Key Point (Exam)</th><th>Remember</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>💻 Network Definition</td><td>Collection of 2+ devices sharing resources via links+protocols</td><td>Network = Devices + Links + Protocols</td></tr>
+          <tr><td>2</td><td>🎯 Need</td><td>Resource sharing, communication, cost reduction</td><td>Printers, files, internet shared</td></tr>
+          <tr><td>3</td><td>🏆 Goals</td><td>Sharing, reliability, cost, communication, scalability, security</td><td>6 main goals</td></tr>
+          <tr><td>4</td><td>📶 Types</td><td>PAN(10m) → LAN(1km) → MAN(50km) → WAN(global)</td><td>Smallest to largest</td></tr>
+          <tr><td>5</td><td>🏫 LAN</td><td>Star topology most common, switch at center</td><td>Switch = Layer 2 device</td></tr>
+          <tr><td>6</td><td>🏙️ MAN/WAN</td><td>MAN = city, WAN = global, Internet = WAN</td><td>Internet is largest WAN</td></tr>
+          <tr><td>7</td><td>🌍 Int/Intra/Extra</td><td>Internet=public, Intranet=private, Extranet=partners</td><td>Who can access</td></tr>
+          <tr><td>8</td><td>🏗️ Architecture</td><td>OSI 7 layers, protocols, topology defines architecture</td><td>OSI mnemonic: "All People Seem To Need Data Processing"</td></tr>
+          <tr><td>9</td><td>🖥️ Client-Server</td><td>Server always on, clients request services</td><td>Google = server, your browser = client</td></tr>
+          <tr><td>10</td><td>🔗 P2P</td><td>Decentralized, all equal, no dedicated server</td><td>BitTorrent, Bitcoin = P2P</td></tr>
+          <tr><td>11</td><td>✅ Advantages</td><td>Sharing, communication, cost, backup, remote access</td><td>8 main advantages</td></tr>
+          <tr><td>12</td><td>❌ Disadvantages</td><td>Security risk, virus spread, dependency, cost, privacy</td><td>Single point of failure key concept</td></tr>
+          <tr><td>13</td><td>📧 Applications</td><td>Email(SMTP/IMAP), Web(HTTP/S), FTP, DNS(port 53)</td><td>Protocol + port numbers</td></tr>
+          <tr><td>14</td><td>🔧 Hardware</td><td>Hub(L1), Switch(L2,MAC), Router(L3,IP), NIC, Modem</td><td>Hub=broadcast, Switch=unicast</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="border-color:rgba(220,38,38,0.3); background:rgba(220,38,38,0.04);">
+      <div class="card-title" style="color:#dc2626;">🎯 TOP EXAM QUESTIONS</div>
+      <ol style="padding-left:20px; color:var(--muted); line-height:2.6; font-size:0.92rem;">
+        <li>Define computer network. What are its basic components?</li>
+        <li>Compare LAN, MAN, and WAN with examples.</li>
+        <li>Differentiate Internet, Intranet, and Extranet.</li>
+        <li>Explain the Client-Server model with a diagram.</li>
+        <li>Compare Client-Server and Peer-to-Peer networks.</li>
+        <li>What is star topology? Draw and explain.</li>
+        <li>List 5 advantages and 5 disadvantages of computer networks.</li>
+        <li>What is a router? How is it different from a switch?</li>
+        <li>What are network protocols? Give examples.</li>
+        <li>What is the OSI model? Name all 7 layers.</li>
+      </ol>
+    </div>
+
+    <div class="exercise">
+      <h4>🧠 Final Review Exercise — Unit 1</h4>
+      <ol>
+        <li>A university has 5 buildings with 200 computers each, all on one campus. Which network type is this?</li>
+        <li>You connect your phone to your laptop via Bluetooth — which network type?</li>
+        <li>You access your company's payroll system from home using VPN — Intranet or Extranet?</li>
+        <li>The ATM network of a national bank — which type of network?</li>
+        <li>Draw a network diagram showing LAN → Router → WAN (Internet).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="conclusion">
+    <h2>🎓 Unit 1 Complete!</h2>
+    <p>
+      You've covered the <strong>complete foundation of computer networks</strong> — from understanding what a network is, to the different types (PAN/LAN/MAN/WAN), to how data flows in Client-Server and P2P models, to the hardware that makes it all work.
+      <br><br>
+      Remember: <strong>every time you click, stream, message, or browse — a computer network makes it possible.</strong> The concepts in this unit are the building blocks for everything that follows — networking protocols, security, cloud computing, and beyond. 🌐🚀
+    </p>
+    <a class="top-btn" href="#top">↑ BACK TO TOP</a>
+  </div>
+
+</div>
+</body>
+</html>

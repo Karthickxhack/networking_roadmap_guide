@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCP/IP Model – Unit 5 Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #050d1a;
+    --bg2:      #0a1628;
+    --bg3:      #0f1e36;
+    --bg4:      #142540;
+    --teal:     #00f5d4;
+    --blue:     #0096ff;
+    --violet:   #9b5de5;
+    --orange:   #ff6b35;
+    --yellow:   #f7c948;
+    --green:    #06d6a0;
+    --red:      #ef233c;
+    --pink:     #ff4d6d;
+    --text:     #dde9f8;
+    --muted:    #7a9cc0;
+    --border:   rgba(0,150,255,0.12);
+    --glow-t:   rgba(0,245,212,0.18);
+    --glow-b:   rgba(0,150,255,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;line-height:1.75;overflow-x:hidden;}
+
+  /* scrollbar */
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--teal);border-radius:4px;}
+
+  /* ── HERO ── */
+  .hero{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 70% 50% at 30% 10%, rgba(0,245,212,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 75% 80%, rgba(155,93,229,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 90% 20%, rgba(0,150,255,0.15) 0%, transparent 50%),
+      var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:70px 20px;position:relative;overflow:hidden;
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(0,245,212,0.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,245,212,0.04) 1px,transparent 1px);
+    background-size:50px 50px;
+    pointer-events:none;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:linear-gradient(135deg,rgba(0,245,212,0.15),rgba(0,150,255,0.15));
+    border:1px solid rgba(0,245,212,0.4);
+    color:var(--teal);font-family:'Orbitron',monospace;
+    font-size:0.7rem;font-weight:700;letter-spacing:3px;
+    padding:8px 20px;border-radius:100px;margin-bottom:28px;
+    text-transform:uppercase;animation:fadeUp 0.6s ease both;
+  }
+  .hero h1{
+    font-family:'Orbitron',monospace;
+    font-size:clamp(2.8rem,9vw,8rem);
+    font-weight:900;line-height:0.95;letter-spacing:-2px;
+    background:linear-gradient(135deg,var(--teal) 0%,var(--blue) 40%,var(--violet) 80%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:fadeUp 0.7s ease 0.1s both;
+    margin-bottom:8px;
+  }
+  .hero h2{
+    font-family:'Orbitron',monospace;
+    font-size:clamp(1rem,3vw,2rem);
+    font-weight:400;color:var(--muted);letter-spacing:8px;
+    animation:fadeUp 0.7s ease 0.2s both;
+    margin-bottom:30px;
+  }
+  .hero-desc{
+    font-size:1.1rem;color:var(--muted);
+    max-width:580px;margin:0 auto 44px;
+    animation:fadeUp 0.7s ease 0.3s both;
+  }
+  .hero-cards{
+    display:flex;gap:20px;flex-wrap:wrap;justify-content:center;
+    animation:fadeUp 0.7s ease 0.4s both;
+  }
+  .hero-card{
+    background:rgba(0,245,212,0.06);
+    border:1px solid rgba(0,245,212,0.25);
+    border-radius:16px;padding:20px 28px;
+    backdrop-filter:blur(10px);
+    text-align:center;min-width:110px;
+  }
+  .hero-card .big{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--teal);}
+  .hero-card .sm{font-size:0.78rem;color:var(--muted);margin-top:4px;}
+
+  /* ── NAV ── */
+  nav{
+    position:sticky;top:0;z-index:999;
+    background:rgba(5,13,26,0.92);
+    backdrop-filter:blur(24px);
+    border-bottom:1px solid rgba(0,245,212,0.15);
+    padding:12px 0;overflow-x:auto;
+  }
+  .nav-in{
+    display:flex;gap:4px;justify-content:center;
+    flex-wrap:nowrap;white-space:nowrap;
+    padding:0 20px;margin:0 auto;
+  }
+  nav a{
+    color:var(--muted);text-decoration:none;
+    font-family:'Orbitron',monospace;font-size:0.65rem;font-weight:700;
+    letter-spacing:0.5px;padding:7px 13px;border-radius:8px;
+    transition:all 0.2s;text-transform:uppercase;
+  }
+  nav a:hover{background:var(--glow-t);color:var(--teal);}
+
+  /* ── LAYOUT ── */
+  .container{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .section{padding:80px 0;border-bottom:1px solid var(--border);}
+  .section:last-child{border-bottom:none;}
+
+  /* ── TITLES ── */
+  .sec-head{
+    display:flex;align-items:center;gap:14px;
+    font-family:'Orbitron',monospace;
+    font-size:clamp(1.6rem,4vw,2.6rem);
+    font-weight:900;margin-bottom:10px;
+    color:var(--text);
+  }
+  .sec-head .ico{font-size:2rem;font-family:'Nunito',sans-serif;}
+  .sec-sub{
+    font-size:0.95rem;color:var(--muted);
+    padding-left:14px;border-left:3px solid var(--teal);
+    margin-bottom:36px;
+  }
+
+  /* ── CARDS ── */
+  .card{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:16px;padding:26px;margin-bottom:18px;
+    position:relative;overflow:hidden;
+    transition:border-color 0.2s,transform 0.2s;
+  }
+  .card::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--teal),var(--blue),var(--violet));
+    opacity:0;transition:opacity 0.2s;
+  }
+  .card:hover{border-color:rgba(0,245,212,0.35);transform:translateY(-2px);}
+  .card:hover::after{opacity:1;}
+  .card h3{
+    font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;
+    color:var(--teal);margin-bottom:14px;
+    display:flex;align-items:center;gap:8px;
+  }
+
+  /* ── CODE ── */
+  .code{
+    background:#020810;
+    border:1px solid rgba(0,245,212,0.2);
+    border-radius:12px;padding:20px 24px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.86rem;line-height:1.9;
+    overflow-x:auto;margin:14px 0;position:relative;
+  }
+  .code .tag{
+    position:absolute;top:10px;right:14px;
+    font-size:0.68rem;color:var(--teal);
+    font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  }
+  .kw{color:#c792ea;} .fn{color:#82aaff;} .str{color:#c3e88d;}
+  .cm{color:#3d5a78;font-style:italic;} .num{color:#f78c6c;} .vr{color:var(--teal);}
+  .hl{color:var(--yellow);}
+
+  /* ── TABLES ── */
+  .tw{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+  thead{background:linear-gradient(90deg,rgba(0,245,212,0.25),rgba(0,150,255,0.25));}
+  thead th{padding:14px 18px;font-family:'Orbitron',monospace;font-size:0.75rem;
+           font-weight:700;letter-spacing:1px;color:#fff;text-align:left;}
+  tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;}
+  tbody tr:hover{background:rgba(0,245,212,0.04);}
+  tbody td{padding:12px 18px;vertical-align:top;}
+  tbody tr:last-child{border-bottom:none;}
+
+  /* ── GRID ── */
+  .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;}
+  .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;}
+  .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+
+  /* ── PILLS ── */
+  .pill{display:inline-block;padding:2px 11px;border-radius:100px;font-size:0.73rem;font-weight:700;font-family:'JetBrains Mono',monospace;margin:2px;}
+  .pt{background:rgba(0,245,212,0.12);color:var(--teal);border:1px solid rgba(0,245,212,0.3);}
+  .pb{background:rgba(0,150,255,0.12);color:var(--blue);border:1px solid rgba(0,150,255,0.3);}
+  .pv{background:rgba(155,93,229,0.12);color:var(--violet);border:1px solid rgba(155,93,229,0.3);}
+  .po{background:rgba(255,107,53,0.12);color:var(--orange);border:1px solid rgba(255,107,53,0.3);}
+  .py{background:rgba(247,201,72,0.12);color:var(--yellow);border:1px solid rgba(247,201,72,0.3);}
+  .pg{background:rgba(6,214,160,0.12);color:var(--green);border:1px solid rgba(6,214,160,0.3);}
+  .pr{background:rgba(239,35,60,0.12);color:var(--red);border:1px solid rgba(239,35,60,0.3);}
+
+  /* ── HIGHLIGHT BOXES ── */
+  .hl-box{border-radius:12px;padding:18px 22px;margin:16px 0;}
+  .hl-info{background:rgba(0,245,212,0.07);border-left:4px solid var(--teal);}
+  .hl-warn{background:rgba(247,201,72,0.07);border-left:4px solid var(--yellow);}
+  .hl-suc{background:rgba(6,214,160,0.07);border-left:4px solid var(--green);}
+  .hl-err{background:rgba(239,35,60,0.07);border-left:4px solid var(--red);}
+  .hl-box strong{display:block;margin-bottom:6px;font-family:'Orbitron',monospace;font-size:0.85rem;}
+
+  /* ── TCP/IP LAYER DIAGRAM ── */
+  .tcpip-stack{display:flex;flex-direction:column;gap:6px;max-width:680px;margin:0 auto;}
+  .tcpip-layer{
+    display:grid;grid-template-columns:160px 1fr 1fr;
+    gap:12px;align-items:center;
+    padding:16px 22px;border-radius:14px;border:1px solid var(--border);
+    transition:transform 0.2s;cursor:default;
+    animation:slideR 0.5s ease both;
+  }
+  .tcpip-layer:hover{transform:scale(1.015);}
+  .tcpip-layer .ln{font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;}
+  .tcpip-layer .ld{font-size:0.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+  .ll4{background:linear-gradient(135deg,rgba(239,35,60,0.18),rgba(239,35,60,0.05));border-color:rgba(239,35,60,0.4);}
+  .ll4 .ln{color:#ef233c;}
+  .ll3{background:linear-gradient(135deg,rgba(0,150,255,0.18),rgba(0,150,255,0.05));border-color:rgba(0,150,255,0.4);}
+  .ll3 .ln{color:#0096ff;}
+  .ll2{background:linear-gradient(135deg,rgba(155,93,229,0.18),rgba(155,93,229,0.05));border-color:rgba(155,93,229,0.4);}
+  .ll2 .ln{color:#9b5de5;}
+  .ll1{background:linear-gradient(135deg,rgba(0,245,212,0.18),rgba(0,245,212,0.05));border-color:rgba(0,245,212,0.4);}
+  .ll1 .ln{color:#00f5d4;}
+
+  /* ── COMPARE BOX ── */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:580px){.cmp{grid-template-columns:1fr;}}
+  .cmp-box{border-radius:14px;padding:22px;}
+  .cmp-tcp{background:rgba(0,245,212,0.07);border:1px solid rgba(0,245,212,0.3);}
+  .cmp-udp{background:rgba(239,35,60,0.07);border:1px solid rgba(239,35,60,0.3);}
+  .cmp-box h4{font-family:'Orbitron',monospace;font-weight:700;font-size:1rem;margin-bottom:14px;}
+  .cmp-tcp h4{color:var(--teal);}
+  .cmp-udp h4{color:var(--red);}
+  .chl{list-style:none;}
+  .chl li{padding:7px 0;border-bottom:1px solid var(--border);font-size:0.88rem;display:flex;gap:8px;align-items:flex-start;}
+  .chl li:last-child{border-bottom:none;}
+
+  /* ── TCP HANDSHAKE ── */
+  .handshake{
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:16px;padding:30px;overflow-x:auto;
+  }
+  .hs-row{
+    display:grid;grid-template-columns:1fr 180px 1fr;
+    gap:10px;align-items:center;margin-bottom:18px;
+    min-width:500px;
+  }
+  .hs-box{
+    background:var(--bg3);border-radius:10px;
+    padding:12px 16px;text-align:center;
+    font-family:'JetBrains Mono',monospace;font-size:0.82rem;
+  }
+  .hs-arrow{
+    text-align:center;position:relative;
+    font-family:'JetBrains Mono',monospace;font-size:0.78rem;
+    color:var(--teal);font-weight:700;
+  }
+  .hs-line{
+    height:2px;background:linear-gradient(90deg,var(--teal),var(--blue));
+    margin:6px 0;border-radius:2px;position:relative;
+  }
+  .hs-line.rev{background:linear-gradient(90deg,var(--blue),var(--teal));}
+
+  /* ── PROTOCOL SUITE ── */
+  .proto-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:12px;
+  }
+  .proto-card{
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:12px;padding:16px;text-align:center;
+    transition:all 0.2s;
+  }
+  .proto-card:hover{border-color:var(--teal);transform:translateY(-3px);}
+  .proto-card .pname{
+    font-family:'JetBrains Mono',monospace;font-weight:700;
+    font-size:0.95rem;margin-bottom:6px;color:var(--teal);
+  }
+  .proto-card .pdesc{font-size:0.75rem;color:var(--muted);}
+  .proto-card .pport{
+    display:inline-block;margin-top:8px;
+    font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+    background:rgba(0,245,212,0.12);color:var(--teal);
+    border:1px solid rgba(0,245,212,0.3);
+    padding:2px 10px;border-radius:100px;
+  }
+
+  /* ── FLOWCHART ── */
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;max-width:540px;margin:0 auto;}
+  .fb{
+    width:100%;background:var(--bg2);
+    border:2px solid var(--teal);border-radius:12px;
+    padding:14px 20px;text-align:center;
+    font-family:'Orbitron',monospace;font-weight:700;font-size:0.85rem;
+    transition:all 0.2s;cursor:default;
+  }
+  .fb:hover{background:rgba(0,245,212,0.12);}
+  .fa{width:2px;height:32px;background:linear-gradient(to bottom,var(--teal),var(--blue));margin:0 auto;position:relative;}
+  .fa::after{content:'▼';position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);color:var(--blue);font-size:11px;}
+  .fb.alt{border-color:var(--violet);}
+  .fb.alt:hover{background:rgba(155,93,229,0.12);}
+  .fb.suc{border-color:var(--green);}
+  .fb.suc:hover{background:rgba(6,214,160,0.12);}
+
+  /* ── STEPS ── */
+  .steps{display:flex;flex-direction:column;gap:12px;}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .snum{
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    color:var(--bg);min-width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',monospace;font-weight:900;font-size:0.8rem;flex-shrink:0;
+  }
+  .step h4{font-family:'Orbitron',monospace;font-weight:700;font-size:0.88rem;color:var(--teal);margin-bottom:4px;}
+  .step p{font-size:0.86rem;color:var(--muted);}
+
+  /* ── REAL EXAMPLE ── */
+  .real-box{
+    background:linear-gradient(135deg,var(--bg2),var(--bg3));
+    border:1px solid var(--border);border-radius:16px;
+    padding:28px;margin-bottom:16px;
+    display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;
+  }
+  .real-icon{font-size:2.5rem;line-height:1;}
+  .real-box h4{font-family:'Orbitron',monospace;font-weight:700;color:var(--yellow);margin-bottom:10px;}
+
+  /* ── TIMELINE ── */
+  .tl{position:relative;padding-left:48px;}
+  .tl::before{content:'';position:absolute;left:18px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--teal),var(--violet));}
+  .tli{position:relative;margin-bottom:28px;}
+  .tl-dot{position:absolute;left:-36px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--teal);border:2px solid var(--bg);box-shadow:0 0 0 4px rgba(0,245,212,0.2);}
+  .tl-title{font-family:'Orbitron',monospace;font-weight:700;color:var(--teal);font-size:0.9rem;margin-bottom:6px;}
+  .tl-body{font-size:0.88rem;color:var(--muted);}
+
+  /* ── ADV/DISADV ── */
+  .adg{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:580px){.adg{grid-template-columns:1fr;}}
+  .adv-b{background:rgba(6,214,160,0.07);border:1px solid rgba(6,214,160,0.3);border-radius:14px;padding:22px;}
+  .dis-b{background:rgba(239,35,60,0.07);border:1px solid rgba(239,35,60,0.3);border-radius:14px;padding:22px;}
+  .adv-b h4{color:var(--green);font-family:'Orbitron',monospace;font-weight:800;margin-bottom:14px;}
+  .dis-b h4{color:var(--red);font-family:'Orbitron',monospace;font-weight:800;margin-bottom:14px;}
+
+  /* ── MEMORY TRICK ── */
+  .mtrick{
+    background:linear-gradient(135deg,rgba(0,245,212,0.1),rgba(155,93,229,0.1));
+    border:2px solid var(--teal);border-radius:20px;padding:34px;text-align:center;
+  }
+  .mtrick .big{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--teal);letter-spacing:4px;margin-bottom:12px;}
+
+  /* ── PACKET STRUCTURE ── */
+  .pkt{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0;}
+  .pkt-f{
+    padding:12px 10px;border-radius:8px;text-align:center;
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:700;
+    white-space:nowrap;flex-shrink:0;
+  }
+
+  /* ── BENEFITS ── */
+  .ben-card{
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:14px;padding:22px;text-align:center;transition:all 0.2s;
+  }
+  .ben-card:hover{border-color:var(--teal);transform:translateY(-3px);}
+  .ben-card .ico{font-size:2rem;margin-bottom:12px;}
+  .ben-card h4{font-family:'Orbitron',monospace;font-weight:700;font-size:0.85rem;margin-bottom:8px;color:var(--teal);}
+  .ben-card p{font-size:0.82rem;color:var(--muted);}
+
+  /* ── OSI MAPPING ── */
+  .map-row{
+    display:grid;grid-template-columns:1fr 60px 1fr;
+    gap:8px;align-items:center;margin-bottom:8px;
+  }
+  .map-l,.map-r{border-radius:8px;padding:10px 14px;font-size:0.85rem;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:center;}
+  .map-arrow{text-align:center;color:var(--muted);font-size:1.2rem;}
+
+  /* ── EXAM QA ── */
+  .qa{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;}
+  .qa-q{background:rgba(0,245,212,0.08);padding:14px 20px;font-family:'Orbitron',monospace;font-weight:700;font-size:0.88rem;display:flex;gap:12px;align-items:flex-start;}
+  .qa-n{background:var(--teal);color:var(--bg);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;font-weight:900;}
+  .qa-a{padding:14px 20px;font-size:0.88rem;color:var(--muted);}
+  .qa-ans{background:rgba(6,214,160,0.05);border-top:1px solid rgba(6,214,160,0.2);padding:12px 20px;font-size:0.86rem;}
+  .qa-ans span{color:var(--green);font-weight:700;font-family:'Orbitron',monospace;}
+
+  /* ── FOOTER ── */
+  footer{background:var(--bg2);border-top:1px solid var(--border);padding:50px 20px;text-align:center;}
+  .f-brand{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--teal),var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px;}
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes slideR{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0);}}
+  .tcpip-layer:nth-child(1){animation-delay:0.1s;}
+  .tcpip-layer:nth-child(2){animation-delay:0.2s;}
+  .tcpip-layer:nth-child(3){animation-delay:0.3s;}
+  .tcpip-layer:nth-child(4){animation-delay:0.4s;}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">📡 Unit 5 · Pages 81–95</div>
+  <h1>TCP/IP</h1>
+  <h2>MODEL</h2>
+  <p class="hero-desc">The <strong>Transmission Control Protocol / Internet Protocol</strong> — the real backbone that powers the entire Internet, every website, every message, every packet. 🌐</p>
+  <div class="hero-cards">
+    <div class="hero-card"><div class="big">4</div><div class="sm">Layers</div></div>
+    <div class="hero-card"><div class="big">1974</div><div class="sm">Invented</div></div>
+    <div class="hero-card"><div class="big">15</div><div class="sm">Topics</div></div>
+    <div class="hero-card"><div class="big">∞</div><div class="sm">Packets/day</div></div>
+    <div class="hero-card"><div class="big">🌍</div><div class="sm">The Internet</div></div>
+  </div>
+</section>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-in">
+    <a href="#what">What is TCP/IP</a>
+    <a href="#layers">Layers</a>
+    <a href="#vs">vs OSI</a>
+    <a href="#app">Application</a>
+    <a href="#transport">Transport</a>
+    <a href="#internet">Internet</a>
+    <a href="#netaccess">Network Access</a>
+    <a href="#tcp-work">TCP Working</a>
+    <a href="#udp-work">UDP Working</a>
+    <a href="#realex">Real Example</a>
+    <a href="#suite">Protocol Suite</a>
+    <a href="#protocols">Protocols</a>
+    <a href="#adv">Advantages</a>
+    <a href="#lim">Limitations</a>
+    <a href="#summary">Summary</a>
+  </div>
+</nav>
+
+<!-- ══════════════════ WHAT IS TCP/IP ══════════════════ -->
+<section class="section" id="what">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🌐</span>What is TCP/IP? (Page 81)</div>
+    <p class="sec-sub">Definition · History · Why It Matters · Architecture</p>
+
+    <div class="g2">
+      <div class="card">
+        <h3>📖 Definition</h3>
+        <p><strong>TCP/IP (Transmission Control Protocol / Internet Protocol)</strong> is a suite of communication protocols used to interconnect network devices on the internet. It defines how data is <strong>packaged, addressed, transmitted, routed, and received</strong> across networks. It is the foundational communication language of the modern Internet.</p>
+      </div>
+      <div class="card">
+        <h3>📅 History &amp; Origin</h3>
+        <ul class="chl">
+          <li>🏛️ Developed by <strong>Vint Cerf &amp; Bob Kahn</strong> (1974) — "Fathers of the Internet"</li>
+          <li>🔬 Funded by <strong>DARPA</strong> (Defense Advanced Research Projects Agency)</li>
+          <li>🚀 Replaced NCP on ARPANET on <strong>January 1, 1983</strong> ("Flag Day")</li>
+          <li>🌍 Became the global standard for Internet communication</li>
+          <li>📋 Defined in <strong>RFC 793 (TCP)</strong> and <strong>RFC 791 (IP)</strong></li>
+          <li>🔄 Currently: TCP/IPv4 + IPv6 coexist</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hl-box hl-info" style="margin-top:16px">
+      <strong>🔑 KEY INSIGHT</strong>
+      TCP/IP is NOT just two protocols — it's a <strong>suite of 500+ protocols</strong> that all work together. "TCP/IP" is the name for the entire collection. TCP handles reliable delivery; IP handles addressing and routing. Together = the Internet.
+    </div>
+
+    <div class="g3" style="margin-top:20px">
+      <div class="card" style="border-top:3px solid var(--teal)">
+        <h3>📦 What TCP Does</h3>
+        <p style="font-size:0.88rem">Breaks data into <strong>segments</strong>, numbers them, sends reliably with acknowledgements, reassembles at destination. Guarantees <em>delivery, order, error-checking</em>.</p>
+        <div style="margin-top:10px"><span class="pill pt">Reliable</span><span class="pill pt">Ordered</span><span class="pill pt">Error-Checked</span></div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--blue)">
+        <h3>📍 What IP Does</h3>
+        <p style="font-size:0.88rem">Assigns <strong>logical addresses</strong> (IP addresses) to every device and <strong>routes packets</strong> across multiple networks from source to destination.</p>
+        <div style="margin-top:10px"><span class="pill pb">Addressing</span><span class="pill pb">Routing</span><span class="pill pb">Fragmentation</span></div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--violet)">
+        <h3>🌐 What the Suite Does</h3>
+        <p style="font-size:0.88rem">DNS resolves names, HTTP transfers web pages, SMTP sends email, DHCP assigns IPs — the <strong>whole Internet stack</strong> working in harmony.</p>
+        <div style="margin-top:10px"><span class="pill pv">HTTP</span><span class="pill pv">DNS</span><span class="pill pv">SMTP</span><span class="pill pv">FTP</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TCP/IP LAYERS ══════════════════ -->
+<section class="section" id="layers">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🏗️</span>TCP/IP Layers (Page 82)</div>
+    <p class="sec-sub">4-Layer Architecture · Functions · PDUs · Protocols</p>
+
+    <div style="overflow-x:auto;padding-bottom:10px">
+      <div style="min-width:620px">
+        <div style="display:grid;grid-template-columns:160px 1fr 1fr;gap:12px;padding:0 22px 12px;font-family:'Orbitron',monospace;font-size:0.7rem;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;">
+          <div>Layer Name</div><div>Protocols / Services</div><div>OSI Equivalent</div>
+        </div>
+        <div class="tcpip-stack">
+          <div class="tcpip-layer ll4">
+            <div>
+              <div class="ln">4 · Application</div>
+              <div class="ld">User-facing services</div>
+            </div>
+            <div style="font-size:0.82rem"><span class="pill pr">HTTP</span><span class="pill pr">FTP</span><span class="pill pr">SMTP</span><span class="pill pr">DNS</span><span class="pill pr">SSH</span><span class="pill pr">DHCP</span></div>
+            <div style="font-size:0.82rem;color:var(--muted)">OSI Layers <strong>5 + 6 + 7</strong><br>(Session, Presentation, Application)</div>
+          </div>
+          <div class="tcpip-layer ll3">
+            <div>
+              <div class="ln">3 · Transport</div>
+              <div class="ld">End-to-end delivery</div>
+            </div>
+            <div style="font-size:0.82rem"><span class="pill pb">TCP</span><span class="pill pb">UDP</span><span class="pill pb">SCTP</span><span class="pill pb">Ports</span></div>
+            <div style="font-size:0.82rem;color:var(--muted)">OSI Layer <strong>4</strong><br>(Transport Layer)</div>
+          </div>
+          <div class="tcpip-layer ll2">
+            <div>
+              <div class="ln">2 · Internet</div>
+              <div class="ld">Addressing &amp; Routing</div>
+            </div>
+            <div style="font-size:0.82rem"><span class="pill pv">IP</span><span class="pill pv">ICMP</span><span class="pill pv">ARP</span><span class="pill pv">OSPF</span><span class="pill pv">BGP</span></div>
+            <div style="font-size:0.82rem;color:var(--muted)">OSI Layer <strong>3</strong><br>(Network Layer)</div>
+          </div>
+          <div class="tcpip-layer ll1">
+            <div>
+              <div class="ln">1 · Network Access</div>
+              <div class="ld">Physical transmission</div>
+            </div>
+            <div style="font-size:0.82rem"><span class="pill pt">Ethernet</span><span class="pill pt">Wi-Fi</span><span class="pill pt">PPP</span><span class="pill pt">MAC</span></div>
+            <div style="font-size:0.82rem;color:var(--muted)">OSI Layers <strong>1 + 2</strong><br>(Physical + Data Link)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hl-box hl-warn" style="margin-top:26px">
+      <strong>📌 PDU Names at Each TCP/IP Layer</strong>
+      Layer 4 (Application) = <strong>Message/Data</strong> &nbsp;|&nbsp; Layer 3 (Transport) = <strong>Segment (TCP) / Datagram (UDP)</strong> &nbsp;|&nbsp; Layer 2 (Internet) = <strong>Packet</strong> &nbsp;|&nbsp; Layer 1 (Network Access) = <strong>Frame → Bits</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TCP/IP vs OSI ══════════════════ -->
+<section class="section" id="vs">
+  <div class="container">
+    <div class="sec-head"><span class="ico">⚔️</span>TCP/IP vs OSI Model (Page 83)</div>
+    <p class="sec-sub">Differences · Layer Mapping · Comparison Table</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Feature</th><th>TCP/IP Model</th><th>OSI Model</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Full Name</strong></td><td>Transmission Control Protocol / Internet Protocol</td><td>Open Systems Interconnection</td></tr>
+          <tr><td><strong>No. of Layers</strong></td><td><span class="pill pt">4 layers</span></td><td><span class="pill pv">7 layers</span></td></tr>
+          <tr><td><strong>Developed By</strong></td><td>DARPA, US Department of Defense (1970s)</td><td>ISO – International Organization for Standardization (1984)</td></tr>
+          <tr><td><strong>Nature</strong></td><td>Practical, implemented model</td><td>Theoretical / Reference model</td></tr>
+          <tr><td><strong>Protocol-specific</strong></td><td>✅ Tied to TCP, IP, etc.</td><td>❌ Protocol-independent</td></tr>
+          <tr><td><strong>Used in</strong></td><td>The actual Internet today</td><td>Education, troubleshooting, design</td></tr>
+          <tr><td><strong>Session Layer</strong></td><td>Merged into Application layer</td><td>Separate Layer 5</td></tr>
+          <tr><td><strong>Presentation Layer</strong></td><td>Merged into Application layer</td><td>Separate Layer 6</td></tr>
+          <tr><td><strong>Physical Layer</strong></td><td>Merged into Network Access layer</td><td>Separate Layer 1</td></tr>
+          <tr><td><strong>Reliability</strong></td><td>Proven in billions of devices</td><td>Mostly theoretical; rarely fully implemented</td></tr>
+          <tr><td><strong>Development Timeline</strong></td><td>Protocols defined BEFORE model</td><td>Model defined BEFORE protocols</td></tr>
+          <tr><td><strong>Flexibility</strong></td><td>Less flexible (specific protocols)</td><td>More flexible (generic)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Visual Layer Mapping -->
+    <div style="margin-top:36px">
+      <h3 style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--teal);margin-bottom:22px;">🗺️ Layer Mapping: TCP/IP ↔ OSI</h3>
+      <div style="overflow-x:auto"><div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;min-width:500px">
+        <div>
+          <h4 style="font-family:'Orbitron',monospace;font-size:0.8rem;text-align:center;color:var(--red);margin-bottom:12px;letter-spacing:1px">TCP/IP (4)</h4>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="background:rgba(239,35,60,0.2);border:1px solid var(--red);border-radius:9px;padding:30px 12px;text-align:center;font-weight:700;font-size:0.85rem;color:var(--red)">Application<br><small style="font-weight:400;color:var(--muted);font-size:0.72rem">(App+Pres+Session)</small></div>
+            <div style="background:rgba(0,150,255,0.2);border:1px solid var(--blue);border-radius:9px;padding:12px;text-align:center;font-weight:700;font-size:0.85rem;color:var(--blue)">Transport</div>
+            <div style="background:rgba(155,93,229,0.2);border:1px solid var(--violet);border-radius:9px;padding:12px;text-align:center;font-weight:700;font-size:0.85rem;color:var(--violet)">Internet</div>
+            <div style="background:rgba(0,245,212,0.2);border:1px solid var(--teal);border-radius:9px;padding:22px 12px;text-align:center;font-weight:700;font-size:0.85rem;color:var(--teal)">Network Access<br><small style="font-weight:400;color:var(--muted);font-size:0.72rem">(DataLink+Physical)</small></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--muted)">↔</div>
+        <div>
+          <h4 style="font-family:'Orbitron',monospace;font-size:0.8rem;text-align:center;color:var(--violet);margin-bottom:12px;letter-spacing:1px">OSI (7)</h4>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="background:rgba(239,35,60,0.12);border:1px solid rgba(239,35,60,0.4);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:#ef233c">7 · Application</div>
+            <div style="background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.4);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:#f97316">6 · Presentation</div>
+            <div style="background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.4);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:#eab308">5 · Session</div>
+            <div style="background:rgba(0,150,255,0.2);border:1px solid var(--blue);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:var(--blue)">4 · Transport</div>
+            <div style="background:rgba(155,93,229,0.2);border:1px solid var(--violet);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:var(--violet)">3 · Network</div>
+            <div style="background:rgba(0,245,212,0.12);border:1px solid rgba(0,245,212,0.4);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:var(--teal)">2 · Data Link</div>
+            <div style="background:rgba(6,214,160,0.12);border:1px solid rgba(6,214,160,0.4);border-radius:9px;padding:8px 12px;text-align:center;font-size:0.82rem;font-weight:700;color:var(--green)">1 · Physical</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ APPLICATION LAYER ══════════════════ -->
+<section class="section" id="app">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🖥️</span>Application Layer (Page 84)</div>
+    <p class="sec-sub">Layer 4 in TCP/IP · User-Facing · Protocols · Services</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Application Layer in TCP/IP is the <strong>topmost layer</strong> that provides network services directly to end-user applications. It combines the functions of OSI's <strong>Application (7), Presentation (6), and Session (5)</strong> layers into one. It defines the <strong>protocols</strong> for specific communication services like web browsing, email, and file transfer.</p>
+    </div>
+
+    <div class="g2" style="margin-top:18px">
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="chl">
+          <li>🌐 Provides high-level APIs to user applications</li>
+          <li>📧 Email sending and receiving (SMTP, IMAP, POP3)</li>
+          <li>🔍 DNS — domain name ↔ IP address resolution</li>
+          <li>🌍 Web page transfer (HTTP/HTTPS)</li>
+          <li>📁 File transfer (FTP, SFTP)</li>
+          <li>🔐 Secure remote access (SSH, Telnet)</li>
+          <li>🔄 Data formatting and session management</li>
+          <li>⚙️ Auto IP assignment (DHCP)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📡 Application Layer Protocols</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Protocol</th><th>Port</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pr">HTTP</span></td><td>80</td><td>Web browsing</td></tr>
+              <tr><td><span class="pill pg">HTTPS</span></td><td>443</td><td>Secure web</td></tr>
+              <tr><td><span class="pill pt">FTP</span></td><td>20/21</td><td>File transfer</td></tr>
+              <tr><td><span class="pill py">SMTP</span></td><td>25</td><td>Send email</td></tr>
+              <tr><td><span class="pill py">POP3</span></td><td>110</td><td>Receive email</td></tr>
+              <tr><td><span class="pill py">IMAP</span></td><td>143</td><td>Email management</td></tr>
+              <tr><td><span class="pill pb">DNS</span></td><td>53</td><td>Name resolution</td></tr>
+              <tr><td><span class="pill pb">DHCP</span></td><td>67/68</td><td>IP assignment</td></tr>
+              <tr><td><span class="pill pv">SSH</span></td><td>22</td><td>Secure shell</td></tr>
+              <tr><td><span class="pill po">SNMP</span></td><td>161</td><td>Network mgmt</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DNS Example -->
+    <div class="card" style="margin-top:18px">
+      <h3>🔍 DNS Resolution — Step-by-Step Example</h3>
+      <div class="steps" style="margin-top:14px">
+        <div class="step"><div class="snum">1</div><div><h4>Browser Cache Check</h4><p>Browser checks its local DNS cache for google.com → Not found (first visit)</p></div></div>
+        <div class="step"><div class="snum">2</div><div><h4>OS DNS Cache</h4><p>Checks OS hosts file and local DNS resolver cache → Not found</p></div></div>
+        <div class="step"><div class="snum">3</div><div><h4>Recursive DNS Resolver</h4><p>Query sent to ISP's recursive resolver (e.g., 8.8.8.8) → "I'll find out for you"</p></div></div>
+        <div class="step"><div class="snum">4</div><div><h4>Root DNS Server</h4><p>Resolver queries root server → "I don't know, but ask .com TLD server"</p></div></div>
+        <div class="step"><div class="snum">5</div><div><h4>TLD DNS Server</h4><p>Query sent to .com TLD server → "Ask Google's authoritative nameserver"</p></div></div>
+        <div class="step"><div class="snum">6</div><div><h4>Authoritative DNS</h4><p>Google's DNS returns IP: <strong>142.250.80.14</strong> → Cached and returned to browser</p></div></div>
+        <div class="step"><div class="snum">7</div><div><h4>Connection Established</h4><p>Browser connects to 142.250.80.14:443 (HTTPS) → Page loads! ✅</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TRANSPORT LAYER ══════════════════ -->
+<section class="section" id="transport">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🚛</span>Transport Layer (Page 85)</div>
+    <p class="sec-sub">Layer 3 in TCP/IP · TCP · UDP · Ports · Segmentation · Flow Control</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Transport Layer provides <strong>end-to-end communication</strong> between processes on different hosts. It uses <strong>port numbers</strong> to identify specific applications/services. It handles <strong>segmentation, reassembly, error correction, flow control, and multiplexing</strong>. It corresponds to OSI Layer 4.</p>
+    </div>
+
+    <div style="margin-top:24px">
+      <h3 style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--teal);margin-bottom:18px">⚡ TCP vs UDP — Detailed Comparison</h3>
+      <div class="cmp">
+        <div class="cmp-box cmp-tcp">
+          <h4>🔒 TCP — Transmission Control Protocol</h4>
+          <ul class="chl">
+            <li>✅ Connection-oriented (3-way handshake)</li>
+            <li>✅ <strong>Guaranteed delivery</strong> (ACKs)</li>
+            <li>✅ <strong>Ordered delivery</strong> (sequence numbers)</li>
+            <li>✅ Error detection + retransmission</li>
+            <li>✅ Flow control (sliding window)</li>
+            <li>✅ Congestion control</li>
+            <li>❌ Higher overhead (slower)</li>
+            <li>❌ Not suitable for real-time apps</li>
+            <li>📦 HTTP/S, FTP, SSH, SMTP, Telnet</li>
+          </ul>
+        </div>
+        <div class="cmp-box cmp-udp">
+          <h4>⚡ UDP — User Datagram Protocol</h4>
+          <ul class="chl">
+            <li>✅ Connectionless (no handshake)</li>
+            <li>✅ <strong>Extremely fast</strong> (low latency)</li>
+            <li>✅ Low overhead (8-byte header)</li>
+            <li>✅ Broadcasting supported</li>
+            <li>✅ Good for streaming/gaming</li>
+            <li>❌ No guaranteed delivery</li>
+            <li>❌ No ordering</li>
+            <li>❌ No retransmission</li>
+            <li>📦 DNS, DHCP, VoIP, Streaming, Gaming</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Port Ranges -->
+    <div class="card" style="margin-top:20px">
+      <h3>🔌 Port Number Ranges</h3>
+      <div class="g3">
+        <div style="background:rgba(239,35,60,0.08);border:1px solid rgba(239,35,60,0.3);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;color:var(--red);margin-bottom:8px">0 – 1023</div>
+          <strong style="font-size:0.88rem">Well-Known Ports</strong>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:6px">Reserved for standard protocols. HTTP=80, HTTPS=443, FTP=21, SSH=22</p>
+        </div>
+        <div style="background:rgba(247,201,72,0.08);border:1px solid rgba(247,201,72,0.3);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;color:var(--yellow);margin-bottom:8px">1024 – 49151</div>
+          <strong style="font-size:0.88rem">Registered Ports</strong>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:6px">Assigned by IANA to specific applications. MySQL=3306, RDP=3389</p>
+        </div>
+        <div style="background:rgba(0,245,212,0.08);border:1px solid rgba(0,245,212,0.3);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;color:var(--teal);margin-bottom:8px">49152 – 65535</div>
+          <strong style="font-size:0.88rem">Dynamic/Ephemeral</strong>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:6px">Temporary ports assigned by OS for client-side connections</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ INTERNET LAYER ══════════════════ -->
+<section class="section" id="internet">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🗺️</span>Internet Layer (Page 86)</div>
+    <p class="sec-sub">Layer 2 in TCP/IP · IP · ICMP · ARP · Routing</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Internet Layer (also called Network Layer) is responsible for <strong>logical addressing and routing packets</strong> across multiple networks. It determines the best path for packets to travel from source to destination, even across different network types. Corresponds to OSI Layer 3.</p>
+    </div>
+
+    <div class="g2" style="margin-top:18px">
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="chl">
+          <li>📍 Logical addressing (IPv4 / IPv6)</li>
+          <li>🗺️ Packet routing across networks</li>
+          <li>📦 Fragmentation &amp; reassembly</li>
+          <li>🔄 ARP — maps IP → MAC address</li>
+          <li>📡 ICMP — error messages (ping)</li>
+          <li>🌐 IGMP — multicast group management</li>
+          <li>🔀 Inter-networking (connecting different LANs)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📡 Internet Layer Protocols</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Protocol</th><th>Full Name</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pv">IPv4</span></td><td>Internet Protocol v4</td><td>32-bit logical addressing</td></tr>
+              <tr><td><span class="pill pv">IPv6</span></td><td>Internet Protocol v6</td><td>128-bit addressing</td></tr>
+              <tr><td><span class="pill pt">ICMP</span></td><td>Internet Control Message Protocol</td><td>Error reporting (ping, traceroute)</td></tr>
+              <tr><td><span class="pill pb">ARP</span></td><td>Address Resolution Protocol</td><td>IP → MAC address mapping</td></tr>
+              <tr><td><span class="pill pb">RARP</span></td><td>Reverse ARP</td><td>MAC → IP mapping</td></tr>
+              <tr><td><span class="pill py">OSPF</span></td><td>Open Shortest Path First</td><td>Link-state routing (internal)</td></tr>
+              <tr><td><span class="pill py">BGP</span></td><td>Border Gateway Protocol</td><td>Internet backbone routing</td></tr>
+              <tr><td><span class="pill py">RIP</span></td><td>Routing Information Protocol</td><td>Distance-vector routing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- IP Packet Structure -->
+    <div class="card" style="margin-top:18px">
+      <h3>📦 IPv4 Packet Header Structure</h3>
+      <div class="pkt" style="margin-top:14px">
+        <div class="pkt-f" style="background:rgba(239,35,60,0.2);border:1px solid var(--red);color:var(--red);min-width:90px">Version<br>4 bits</div>
+        <div class="pkt-f" style="background:rgba(255,107,53,0.2);border:1px solid var(--orange);color:var(--orange)">IHL<br>4b</div>
+        <div class="pkt-f" style="background:rgba(247,201,72,0.2);border:1px solid var(--yellow);color:var(--yellow)">ToS<br>8b</div>
+        <div class="pkt-f" style="background:rgba(6,214,160,0.2);border:1px solid var(--green);color:var(--green)">Total Length<br>16 bits</div>
+        <div class="pkt-f" style="background:rgba(0,150,255,0.2);border:1px solid var(--blue);color:var(--blue)">Identification<br>16 bits</div>
+        <div class="pkt-f" style="background:rgba(155,93,229,0.2);border:1px solid var(--violet);color:var(--violet)">Flags<br>3b</div>
+        <div class="pkt-f" style="background:rgba(0,245,212,0.2);border:1px solid var(--teal);color:var(--teal)">TTL<br>8b</div>
+        <div class="pkt-f" style="background:rgba(239,35,60,0.2);border:1px solid var(--red);color:var(--red)">Protocol<br>8b</div>
+        <div class="pkt-f" style="background:rgba(0,150,255,0.2);border:1px solid var(--blue);color:var(--blue)">Header Checksum<br>16 bits</div>
+        <div class="pkt-f" style="background:rgba(6,214,160,0.2);border:1px solid var(--green);color:var(--green)">Source IP Address<br>32 bits</div>
+        <div class="pkt-f" style="background:rgba(155,93,229,0.2);border:1px solid var(--violet);color:var(--violet)">Destination IP<br>32 bits</div>
+        <div class="pkt-f" style="background:rgba(247,201,72,0.2);border:1px solid var(--yellow);color:var(--yellow);flex:1">DATA / PAYLOAD</div>
+      </div>
+      <div class="hl-box hl-info" style="margin-top:14px">
+        <strong>🔑 Important Fields</strong>
+        <strong>TTL (Time-To-Live)</strong>: Decremented by 1 at each router. When TTL=0, packet is dropped (prevents loops). Default: 64 (Linux/Mac), 128 (Windows).<br>
+        <strong>Protocol field</strong>: Indicates upper layer: 6=TCP, 17=UDP, 1=ICMP.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ NETWORK ACCESS LAYER ══════════════════ -->
+<section class="section" id="netaccess">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🔌</span>Network Access Layer (Page 87)</div>
+    <p class="sec-sub">Layer 1 in TCP/IP · Physical + Data Link · Hardware · Frames</p>
+
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>The Network Access Layer (also called <strong>Link Layer</strong> or <strong>Network Interface Layer</strong>) is the lowest layer in TCP/IP. It combines OSI's <strong>Physical Layer (1)</strong> and <strong>Data Link Layer (2)</strong>. It handles the physical transmission of data — converting packets into electrical signals, light pulses, or radio waves — and manages node-to-node delivery on the same network.</p>
+    </div>
+
+    <div class="g2" style="margin-top:18px">
+      <div class="card">
+        <h3>⚙️ Key Functions</h3>
+        <ul class="chl">
+          <li>🔌 Physical transmission of bits over media</li>
+          <li>🖼️ Framing — wraps packets into frames</li>
+          <li>🏷️ MAC addressing for local delivery</li>
+          <li>❌ Error detection (CRC) on frames</li>
+          <li>🚦 Media access control (CSMA/CD, CSMA/CA)</li>
+          <li>📡 Supports Ethernet, Wi-Fi, Bluetooth, PPP</li>
+          <li>🔄 ARP resolution (IP → MAC)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔧 Network Access Layer Technologies</h3>
+        <div class="g2" style="gap:10px">
+          <div style="background:rgba(0,245,212,0.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.6rem;margin-bottom:8px">🔌</div>
+            <strong style="font-size:0.85rem">Ethernet (IEEE 802.3)</strong>
+            <p style="font-size:0.75rem;color:var(--muted);margin-top:4px">Wired LAN, CSMA/CD, 10Mbps–100Gbps</p>
+          </div>
+          <div style="background:rgba(0,245,212,0.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.6rem;margin-bottom:8px">📡</div>
+            <strong style="font-size:0.85rem">Wi-Fi (IEEE 802.11)</strong>
+            <p style="font-size:0.75rem;color:var(--muted);margin-top:4px">Wireless LAN, CSMA/CA, 802.11ax=Wi-Fi6</p>
+          </div>
+          <div style="background:rgba(0,245,212,0.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.6rem;margin-bottom:8px">🔵</div>
+            <strong style="font-size:0.85rem">Bluetooth (802.15)</strong>
+            <p style="font-size:0.75rem;color:var(--muted);margin-top:4px">Short-range PAN, 2.4GHz</p>
+          </div>
+          <div style="background:rgba(0,245,212,0.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.6rem;margin-bottom:8px">🔗</div>
+            <strong style="font-size:0.85rem">PPP</strong>
+            <p style="font-size:0.75rem;color:var(--muted);margin-top:4px">Point-to-Point Protocol, WAN links</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ethernet Frame -->
+    <div class="card" style="margin-top:18px">
+      <h3>🖼️ Ethernet Frame Structure</h3>
+      <div class="pkt" style="margin-top:14px">
+        <div class="pkt-f" style="background:rgba(0,245,212,0.15);border:1px solid var(--teal);color:var(--teal)">Preamble<br>7 bytes</div>
+        <div class="pkt-f" style="background:rgba(0,245,212,0.15);border:1px solid var(--teal);color:var(--teal)">SFD<br>1 byte</div>
+        <div class="pkt-f" style="background:rgba(0,150,255,0.15);border:1px solid var(--blue);color:var(--blue)">Dest MAC<br>6 bytes</div>
+        <div class="pkt-f" style="background:rgba(0,150,255,0.15);border:1px solid var(--blue);color:var(--blue)">Src MAC<br>6 bytes</div>
+        <div class="pkt-f" style="background:rgba(155,93,229,0.15);border:1px solid var(--violet);color:var(--violet)">EtherType<br>2 bytes</div>
+        <div class="pkt-f" style="background:rgba(247,201,72,0.15);border:1px solid var(--yellow);color:var(--yellow);flex:1">PAYLOAD (IP Packet)<br>46–1500 bytes</div>
+        <div class="pkt-f" style="background:rgba(239,35,60,0.15);border:1px solid var(--red);color:var(--red)">FCS/CRC<br>4 bytes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TCP WORKING ══════════════════ -->
+<section class="section" id="tcp-work">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🔒</span>How TCP Works (Page 88)</div>
+    <p class="sec-sub">3-Way Handshake · Segmentation · Flow Control · Error Recovery · 4-Way Teardown</p>
+
+    <!-- 3-Way Handshake -->
+    <div class="card">
+      <h3>🤝 TCP 3-Way Handshake — Connection Establishment</h3>
+      <div class="handshake" style="margin-top:18px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;min-width:400px;margin-bottom:16px">
+          <div class="hs-box" style="background:rgba(0,245,212,0.1);border:1px solid var(--teal)">
+            <div style="font-size:1.5rem">💻</div>
+            <strong style="color:var(--teal)">CLIENT (Sender)</strong>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">e.g., Your Browser</div>
+          </div>
+          <div class="hs-box" style="background:rgba(0,150,255,0.1);border:1px solid var(--blue)">
+            <div style="font-size:1.5rem">🖥️</div>
+            <strong style="color:var(--blue)">SERVER (Receiver)</strong>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">e.g., Web Server</div>
+          </div>
+        </div>
+        <div class="code" style="margin:0">
+          <span class="tag">TCP Handshake</span>
+Client                          Server<br>
+<span class="vr">  ──── SYN (SEQ=100) ────────────→</span>   <span class="cm"># Step 1: "I want to connect"</span><br>
+<span class="fn">  ←─── SYN-ACK (SEQ=300,ACK=101) ─</span>  <span class="cm"># Step 2: "OK! I'm ready"</span><br>
+<span class="vr">  ──── ACK (ACK=301) ─────────────→</span>  <span class="cm"># Step 3: "Great, let's go!"</span><br>
+<span class="kw">  ════ CONNECTION ESTABLISHED ════</span><br>
+  ←──── DATA TRANSFER ────────────→<br>
+<span class="cm">  ════ 4-Way FIN Teardown ════</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-top:18px">
+      <div class="card">
+        <h3>📦 TCP Segmentation</h3>
+        <ul class="chl">
+          <li>🔢 Data is broken into <strong>segments</strong> of fixed size (MSS)</li>
+          <li>#️⃣ Each segment gets a <strong>sequence number</strong></li>
+          <li>📬 Receiver sends <strong>ACK</strong> for each received segment</li>
+          <li>🔄 Lost segments are <strong>retransmitted</strong> after timeout</li>
+          <li>🔀 Out-of-order segments are <strong>reordered</strong> by sequence #</li>
+        </ul>
+        <div class="code" style="margin-top:12px">
+          <span class="tag">Segmentation</span>
+<span class="cm"># Large File = 3000 bytes, MSS = 1000</span><br>
+Segment 1: <span class="vr">SEQ=1</span>,  bytes 1–1000<br>
+Segment 2: <span class="vr">SEQ=1001</span>, bytes 1001–2000<br>
+Segment 3: <span class="vr">SEQ=2001</span>, bytes 2001–3000<br>
+<span class="kw">ACK=1001 ← received Seg1</span><br>
+<span class="kw">ACK=2001 ← received Seg2</span><br>
+<span class="cm"># Seg3 lost → retransmit after timeout</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🚦 TCP Flow &amp; Congestion Control</h3>
+        <div style="margin-bottom:12px;padding:12px;background:rgba(0,245,212,0.08);border-radius:10px">
+          <strong style="color:var(--teal);font-size:0.88rem">Sliding Window (Flow Control)</strong>
+          <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">Receiver tells sender its buffer size via <strong>Window Size</strong> field. Sender cannot send more than window allows. Prevents receiver buffer overflow.</p>
+        </div>
+        <div style="padding:12px;background:rgba(0,245,212,0.08);border-radius:10px">
+          <strong style="color:var(--teal);font-size:0.88rem">Slow Start (Congestion Control)</strong>
+          <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">TCP starts slow, doubles window each RTT. On packet loss → halve window. Algorithms: <strong>RENO, CUBIC, BBR</strong>.</p>
+        </div>
+        <div class="code" style="margin-top:12px">
+          <span class="tag">TCP Header</span>
+<span class="vr">Source Port</span>     (16 bits)<br>
+<span class="vr">Dest Port</span>       (16 bits)<br>
+<span class="vr">Sequence Number</span> (32 bits)<br>
+<span class="vr">Ack Number</span>      (32 bits)<br>
+<span class="vr">Window Size</span>     (16 bits)<br>
+<span class="vr">Checksum</span>        (16 bits)<br>
+Flags: <span class="kw">SYN ACK FIN RST URG PSH</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Way Teardown -->
+    <div class="card" style="margin-top:18px">
+      <h3>👋 TCP 4-Way Connection Teardown</h3>
+      <div class="code" style="margin-top:12px">
+        <span class="tag">TCP FIN</span>
+Client                          Server<br>
+<span class="vr">  ──── FIN ───────────────────→</span>   <span class="cm"># "I'm done sending data"</span><br>
+<span class="fn">  ←─── ACK ───────────────────</span>   <span class="cm"># "OK, noted"</span><br>
+<span class="fn">  ←─── FIN ───────────────────</span>   <span class="cm"># "I'm also done"</span><br>
+<span class="vr">  ──── ACK ───────────────────→</span>  <span class="cm"># "Goodbye!"</span><br>
+<span class="kw">  ════ CONNECTION CLOSED ════</span>   <span class="cm"># TIME_WAIT period</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ UDP WORKING ══════════════════ -->
+<section class="section" id="udp-work">
+  <div class="container">
+    <div class="sec-head"><span class="ico">⚡</span>How UDP Works (Page 89)</div>
+    <p class="sec-sub">Connectionless · Datagram · Fast · No Overhead</p>
+
+    <div class="g2">
+      <div class="card">
+        <h3>📖 UDP Overview</h3>
+        <p>UDP (User Datagram Protocol) is a <strong>connectionless, unreliable</strong> transport protocol. It sends <strong>datagrams</strong> without establishing a connection, without waiting for acknowledgements, and without retransmitting lost data. This makes it <strong>extremely fast</strong> but not reliable.</p>
+        <div class="hl-box hl-warn" style="margin-top:14px">
+          <strong>🎯 UDP Analogy</strong>
+          UDP is like a newspaper delivery boy — he throws the paper and keeps moving. If it lands in a puddle, he doesn't know. He doesn't wait for you to say "I got it." Fast, but no guarantee!
+        </div>
+      </div>
+      <div class="card">
+        <h3>📦 UDP Header Structure (Only 8 Bytes!)</h3>
+        <div class="pkt" style="margin-top:14px;flex-wrap:wrap">
+          <div class="pkt-f" style="background:rgba(239,35,60,0.15);border:1px solid var(--red);color:var(--red);flex:1;min-width:120px">Source Port<br>16 bits</div>
+          <div class="pkt-f" style="background:rgba(0,150,255,0.15);border:1px solid var(--blue);color:var(--blue);flex:1;min-width:120px">Destination Port<br>16 bits</div>
+          <div class="pkt-f" style="background:rgba(155,93,229,0.15);border:1px solid var(--violet);color:var(--violet);flex:1;min-width:120px">Length<br>16 bits</div>
+          <div class="pkt-f" style="background:rgba(247,201,72,0.15);border:1px solid var(--yellow);color:var(--yellow);flex:1;min-width:120px">Checksum<br>16 bits</div>
+          <div class="pkt-f" style="background:rgba(6,214,160,0.15);border:1px solid var(--green);color:var(--green);width:100%">DATA / PAYLOAD</div>
+        </div>
+        <div class="code" style="margin-top:12px">
+          <span class="tag">Comparison</span>
+<span class="cm"># TCP Header = 20–60 bytes (overhead!)</span><br>
+<span class="cm"># UDP Header = only 8 bytes (lightweight!)</span><br><br>
+<span class="vr">TCP:</span> Connect→Send→ACK→Retry→Close<br>
+<span class="vr">UDP:</span> Send→<span class="kw">Done</span> (fire and forget)
+        </div>
+      </div>
+    </div>
+
+    <div class="g3" style="margin-top:18px">
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">🎮</div>
+        <h3 style="font-size:0.9rem">Online Gaming</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">Position updates every 16ms — a lost packet is better than a delayed one. UDP keeps it smooth.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">📹</div>
+        <h3 style="font-size:0.9rem">Video Streaming</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">YouTube, Netflix use UDP. A dropped frame is invisible; a buffering pause is annoying.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">📞</div>
+        <h3 style="font-size:0.9rem">VoIP / Calls</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">Zoom, WhatsApp calls — real-time voice needs speed over perfection. UDP with RTP.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">🔍</div>
+        <h3 style="font-size:0.9rem">DNS Queries</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">Single small query + response. TCP overhead not worth it. UDP on port 53.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">🌐</div>
+        <h3 style="font-size:0.9rem">DHCP</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">IP address assignment broadcast — connectionless nature of UDP perfect for broadcast.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">🚀</div>
+        <h3 style="font-size:0.9rem">QUIC (HTTP/3)</h3>
+        <p style="font-size:0.8rem;color:var(--muted)">Google's QUIC protocol — built on UDP but adds reliability features at application layer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ REAL EXAMPLE ══════════════════ -->
+<section class="section" id="realex">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🌍</span>Real Example of TCP/IP (Page 90)</div>
+    <p class="sec-sub">What happens when you type google.com and press Enter?</p>
+
+    <div class="hl-box hl-info">
+      <strong>🎯 Scenario: You type https://www.google.com and press Enter</strong>
+      Let's trace every single step through all 4 TCP/IP layers — layer by layer, protocol by protocol.
+    </div>
+
+    <div class="steps" style="margin-top:24px">
+      <div class="step"><div class="snum">1</div><div><h4>🌐 Application Layer — DNS Resolution</h4><p>Browser needs the IP of google.com. Sends UDP DNS query to DNS server (8.8.8.8). DNS responds: google.com = 142.250.80.14</p></div></div>
+      <div class="step"><div class="snum">2</div><div><h4>🚛 Transport Layer — TCP Handshake</h4><p>Browser initiates TCP 3-way handshake to 142.250.80.14:443. SYN → SYN-ACK → ACK. Connection established.</p></div></div>
+      <div class="step"><div class="snum">3</div><div><h4>🔒 Application Layer — TLS Handshake</h4><p>Since HTTPS, TLS/SSL handshake happens. Server sends certificate. Client verifies it. Encryption keys exchanged. Secure channel established.</p></div></div>
+      <div class="step"><div class="snum">4</div><div><h4>🌐 Application Layer — HTTP GET Request</h4><p>Browser sends: <code>GET / HTTP/1.1 Host: www.google.com</code> This is the actual web page request.</p></div></div>
+      <div class="step"><div class="snum">5</div><div><h4>🚛 Transport Layer — TCP Segmentation</h4><p>HTTP request broken into TCP segments, sequence numbers assigned, sent to IP layer.</p></div></div>
+      <div class="step"><div class="snum">6</div><div><h4>🗺️ Internet Layer — IP Packet Creation</h4><p>Source IP (your IP) + Destination IP (142.250.80.14) added. TTL set to 64. Protocol=6 (TCP). Routing decision made.</p></div></div>
+      <div class="step"><div class="snum">7</div><div><h4>🔌 Network Access — Frame + ARP</h4><p>ARP resolves next-hop router's MAC. Ethernet frame created with your MAC + router's MAC. CRC calculated.</p></div></div>
+      <div class="step"><div class="snum">8</div><div><h4>⚡ Physical — Transmission</h4><p>Bits transmitted as electrical signals over Ethernet cable or Wi-Fi radio waves to your router.</p></div></div>
+      <div class="step"><div class="snum">9</div><div><h4>🌍 Across the Internet — Routing</h4><p>Packet hops through 10–20 routers. Each router reads IP header, makes routing decision, forwards to next hop.</p></div></div>
+      <div class="step"><div class="snum">10</div><div><h4>📥 Google's Server — Decapsulation</h4><p>Packet arrives at Google's server. Each layer strips its header upward. HTTP GET request delivered to Google's web server process.</p></div></div>
+      <div class="step"><div class="snum">11</div><div><h4>📤 Google's Response</h4><p>Google server sends back 200 OK with HTML content. Same process in reverse. Your browser renders the page. Total time: ~50ms!</p></div></div>
+    </div>
+
+    <div class="real-box" style="margin-top:24px">
+      <div class="real-icon">⏱️</div>
+      <div>
+        <h4>Timeline of a Single Web Request</h4>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Step</th><th>Protocol</th><th>Time (approx)</th><th>Layer</th></tr></thead>
+            <tbody>
+              <tr><td>DNS Resolution</td><td>DNS/UDP</td><td>~5–50ms</td><td>Application</td></tr>
+              <tr><td>TCP Handshake</td><td>TCP</td><td>~1–2 RTTs</td><td>Transport</td></tr>
+              <tr><td>TLS Handshake</td><td>TLS/SSL</td><td>~1–2 RTTs extra</td><td>Application</td></tr>
+              <tr><td>HTTP GET sent</td><td>HTTP/HTTPS</td><td>&lt;1ms</td><td>Application</td></tr>
+              <tr><td>Network routing</td><td>IP/BGP</td><td>~10–100ms</td><td>Internet</td></tr>
+              <tr><td>Total round trip</td><td>All protocols</td><td>~50–300ms</td><td>All</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ PROTOCOL SUITE ══════════════════ -->
+<section class="section" id="suite">
+  <div class="container">
+    <div class="sec-head"><span class="ico">🧩</span>Protocol Suite (Page 91)</div>
+    <p class="sec-sub">TCP/IP is Not Two Protocols — It's a FAMILY of 500+ Protocols</p>
+
+    <div class="card">
+      <h3>📖 What is a Protocol Suite?</h3>
+      <p>A <strong>protocol suite</strong> (or protocol stack) is a collection of protocols that work together to provide comprehensive network communication capabilities. The TCP/IP suite contains <strong>hundreds of protocols</strong>, each designed for a specific communication task. TCP and IP are just the most well-known — the suite is much larger.</p>
+    </div>
+
+    <div style="margin-top:24px">
+      <h3 style="font-family:'Orbitron',monospace;font-size:0.95rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:18px">TCP/IP Protocol Suite — Organised by Layer</h3>
+
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--red);margin-bottom:10px;padding:8px 14px;background:rgba(239,35,60,0.1);border-radius:8px;border:1px solid rgba(239,35,60,0.3)">▶ APPLICATION LAYER PROTOCOLS</div>
+        <div class="proto-grid">
+          <div class="proto-card"><div class="pname">HTTP/HTTPS</div><div class="pdesc">HyperText Transfer Protocol (Secure)</div><div class="pport">80 / 443</div></div>
+          <div class="proto-card"><div class="pname">FTP/SFTP</div><div class="pdesc">File Transfer Protocol (Secure)</div><div class="pport">20-21 / 22</div></div>
+          <div class="proto-card"><div class="pname">SMTP</div><div class="pdesc">Simple Mail Transfer Protocol</div><div class="pport">25 / 587</div></div>
+          <div class="proto-card"><div class="pname">POP3/IMAP</div><div class="pdesc">Email receiving protocols</div><div class="pport">110 / 143</div></div>
+          <div class="proto-card"><div class="pname">DNS</div><div class="pdesc">Domain Name System</div><div class="pport">53</div></div>
+          <div class="proto-card"><div class="pname">DHCP</div><div class="pdesc">Dynamic Host Config Protocol</div><div class="pport">67/68</div></div>
+          <div class="proto-card"><div class="pname">SSH</div><div class="pdesc">Secure Shell</div><div class="pport">22</div></div>
+          <div class="proto-card"><div class="pname">Telnet</div><div class="pdesc">Remote terminal (insecure)</div><div class="pport">23</div></div>
+          <div class="proto-card"><div class="pname">SNMP</div><div class="pdesc">Network Management</div><div class="pport">161</div></div>
+          <div class="proto-card"><div class="pname">NTP</div><div class="pdesc">Network Time Protocol</div><div class="pport">123</div></div>
+          <div class="proto-card"><div class="pname">TFTP</div><div class="pdesc">Trivial File Transfer Protocol</div><div class="pport">69</div></div>
+          <div class="proto-card"><div class="pname">LDAP</div><div class="pdesc">Lightweight Directory Access</div><div class="pport">389</div></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--blue);margin-bottom:10px;padding:8px 14px;background:rgba(0,150,255,0.1);border-radius:8px;border:1px solid rgba(0,150,255,0.3)">▶ TRANSPORT LAYER PROTOCOLS</div>
+        <div class="proto-grid">
+          <div class="proto-card"><div class="pname">TCP</div><div class="pdesc">Transmission Control Protocol — reliable</div><div class="pport">connection-oriented</div></div>
+          <div class="proto-card"><div class="pname">UDP</div><div class="pdesc">User Datagram Protocol — fast</div><div class="pport">connectionless</div></div>
+          <div class="proto-card"><div class="pname">SCTP</div><div class="pdesc">Stream Control Transmission Protocol</div><div class="pport">multi-stream</div></div>
+          <div class="proto-card"><div class="pname">QUIC</div><div class="pdesc">Quick UDP Internet Connections (HTTP/3)</div><div class="pport">443/UDP</div></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--violet);margin-bottom:10px;padding:8px 14px;background:rgba(155,93,229,0.1);border-radius:8px;border:1px solid rgba(155,93,229,0.3)">▶ INTERNET LAYER PROTOCOLS</div>
+        <div class="proto-grid">
+          <div class="proto-card"><div class="pname">IPv4</div><div class="pdesc">Internet Protocol version 4</div><div class="pport">32-bit</div></div>
+          <div class="proto-card"><div class="pname">IPv6</div><div class="pdesc">Internet Protocol version 6</div><div class="pport">128-bit</div></div>
+          <div class="proto-card"><div class="pname">ICMP</div><div class="pdesc">Internet Control Message Protocol</div><div class="pport">ping/trace</div></div>
+          <div class="proto-card"><div class="pname">ARP</div><div class="pdesc">Address Resolution Protocol</div><div class="pport">IP→MAC</div></div>
+          <div class="proto-card"><div class="pname">OSPF</div><div class="pdesc">Open Shortest Path First (routing)</div><div class="pport">internal</div></div>
+          <div class="proto-card"><div class="pname">BGP</div><div class="pdesc">Border Gateway Protocol</div><div class="pport">internet backbone</div></div>
+          <div class="proto-card"><div class="pname">NAT</div><div class="pdesc">Network Address Translation</div><div class="pport">private→public</div></div>
+          <div class="proto-card"><div class="pname">IPSec</div><div class="pdesc">IP Security (VPN tunneling)</div><div class="pport">security</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ COMMON PROTOCOLS ══════════════════ -->
+<section class="section" id="protocols">
+  <div class="container">
+    <div class="sec-head"><span class="ico">📡</span>Common TCP/IP Protocols (Page 92)</div>
+    <p class="sec-sub">Deep Dive · Working · Ports · Use Cases</p>
+
+    <div class="g2">
+      <!-- HTTP -->
+      <div class="card" style="border-top:3px solid var(--red)">
+        <h3 style="color:var(--red)">🌐 HTTP / HTTPS</h3>
+        <p style="font-size:0.85rem;margin-bottom:12px">HyperText Transfer Protocol — the foundation of the World Wide Web. Request-response protocol between browser and web server.</p>
+        <div class="code">
+          <span class="tag">HTTP</span>
+<span class="cm"># HTTP Request</span><br>
+<span class="kw">GET</span> /index.html <span class="vr">HTTP/1.1</span><br>
+<span class="fn">Host:</span> <span class="str">www.example.com</span><br>
+<span class="fn">Accept:</span> text/html<br><br>
+<span class="cm"># HTTP Response</span><br>
+<span class="vr">HTTP/1.1</span> <span class="num">200</span> OK<br>
+<span class="fn">Content-Type:</span> text/html<br>
+&lt;html&gt;...page content...&lt;/html&gt;
+        </div>
+        <div style="margin-top:10px"><span class="pill pr">GET</span><span class="pill pr">POST</span><span class="pill pr">PUT</span><span class="pill pr">DELETE</span><span class="pill pr">PATCH</span></div>
+      </div>
+
+      <!-- DNS -->
+      <div class="card" style="border-top:3px solid var(--blue)">
+        <h3 style="color:var(--blue)">🔍 DNS</h3>
+        <p style="font-size:0.85rem;margin-bottom:12px">Domain Name System — the "phone book" of the Internet. Translates human-readable domain names to machine-readable IP addresses.</p>
+        <div class="code">
+          <span class="tag">DNS</span>
+<span class="cm"># Forward lookup: domain → IP</span><br>
+<span class="fn">nslookup</span> google.com<br>
+<span class="cm"># Result: 142.250.80.14</span><br><br>
+<span class="cm"># Reverse lookup: IP → domain</span><br>
+<span class="fn">nslookup</span> 142.250.80.14<br>
+<span class="cm"># Result: google.com</span><br><br>
+<span class="cm"># DNS Record Types:</span><br>
+<span class="vr">A</span>     → IPv4 address<br>
+<span class="vr">AAAA</span>  → IPv6 address<br>
+<span class="vr">CNAME</span> → Alias<br>
+<span class="vr">MX</span>    → Mail server<br>
+<span class="vr">NS</span>    → Name server
+        </div>
+      </div>
+
+      <!-- DHCP -->
+      <div class="card" style="border-top:3px solid var(--yellow)">
+        <h3 style="color:var(--yellow)">⚙️ DHCP</h3>
+        <p style="font-size:0.85rem;margin-bottom:12px">Dynamic Host Configuration Protocol — automatically assigns IP addresses, subnet masks, gateways, and DNS servers to network devices.</p>
+        <div class="code">
+          <span class="tag">DHCP DORA</span>
+Client               DHCP Server<br>
+<span class="vr">── DISCOVER ──────────→</span>  <span class="cm"># "Anyone there?"</span><br>
+<span class="fn">←── OFFER ────────────</span>  <span class="cm"># "Here's 192.168.1.50"</span><br>
+<span class="vr">── REQUEST ───────────→</span>  <span class="cm"># "I'll take it!"</span><br>
+<span class="fn">←── ACK ──────────────</span>  <span class="cm"># "It's yours (24hr)"</span><br>
+<span class="kw">IP Assigned! 192.168.1.50</span>
+        </div>
+      </div>
+
+      <!-- ICMP -->
+      <div class="card" style="border-top:3px solid var(--teal)">
+        <h3 style="color:var(--teal)">📡 ICMP</h3>
+        <p style="font-size:0.85rem;margin-bottom:12px">Internet Control Message Protocol — used for error reporting and diagnostic functions. Powers the <strong>ping</strong> and <strong>traceroute</strong> commands.</p>
+        <div class="code">
+          <span class="tag">ICMP</span>
+<span class="cm"># Ping — test connectivity</span><br>
+<span class="fn">ping</span> 8.8.8.8<br>
+<span class="cm"># ICMP Echo Request → Echo Reply</span><br><br>
+<span class="cm"># Traceroute — trace path</span><br>
+<span class="fn">traceroute</span> google.com<br>
+<span class="cm"># Sends packets with TTL=1,2,3...</span><br>
+<span class="cm"># Each router replies with TTL exceeded</span><br><br>
+<span class="cm"># ICMP Message Types:</span><br>
+<span class="vr">Type 0</span>  → Echo Reply (ping response)<br>
+<span class="vr">Type 3</span>  → Destination Unreachable<br>
+<span class="vr">Type 8</span>  → Echo Request (ping)<br>
+<span class="vr">Type 11</span> → TTL Exceeded
+        </div>
+      </div>
+    </div>
+
+    <!-- Full protocols table -->
+    <div class="card" style="margin-top:20px">
+      <h3>📋 Complete Protocol Quick Reference</h3>
+      <div class="tw" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Protocol</th><th>Layer</th><th>Port</th><th>Transport</th><th>Purpose</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill pr">HTTP</span></td><td>Application</td><td>80</td><td>TCP</td><td>Web transfer</td><td>Websites</td></tr>
+            <tr><td><span class="pill pg">HTTPS</span></td><td>Application</td><td>443</td><td>TCP</td><td>Secure web</td><td>Banking, Login</td></tr>
+            <tr><td><span class="pill pt">FTP</span></td><td>Application</td><td>20/21</td><td>TCP</td><td>File transfer</td><td>Uploading files</td></tr>
+            <tr><td><span class="pill pt">SFTP</span></td><td>Application</td><td>22</td><td>TCP</td><td>Secure file transfer</td><td>Server file mgmt</td></tr>
+            <tr><td><span class="pill py">SMTP</span></td><td>Application</td><td>25/587</td><td>TCP</td><td>Send email</td><td>Gmail sending</td></tr>
+            <tr><td><span class="pill py">POP3</span></td><td>Application</td><td>110</td><td>TCP</td><td>Retrieve email</td><td>Outlook download</td></tr>
+            <tr><td><span class="pill py">IMAP</span></td><td>Application</td><td>143</td><td>TCP</td><td>Email management</td><td>Gmail web</td></tr>
+            <tr><td><span class="pill pb">DNS</span></td><td>Application</td><td>53</td><td>UDP/TCP</td><td>Name resolution</td><td>Domain lookup</td></tr>
+            <tr><td><span class="pill pb">DHCP</span></td><td>Application</td><td>67/68</td><td>UDP</td><td>IP assignment</td><td>Home router</td></tr>
+            <tr><td><span class="pill pv">SSH</span></td><td>Application</td><td>22</td><td>TCP</td><td>Secure shell</td><td>Server admin</td></tr>
+            <tr><td><span class="pill po">SNMP</span></td><td>Application</td><td>161</td><td>UDP</td><td>Network mgmt</td><td>Router monitoring</td></tr>
+            <tr><td><span class="pill pt">NTP</span></td><td>Application</td><td>123</td><td>UDP</td><td>Time sync</td><td>System clocks</td></tr>
+            <tr><td><span class="pill pg">TCP</span></td><td>Transport</td><td>—</td><td>—</td><td>Reliable delivery</td><td>Web, Email</td></tr>
+            <tr><td><span class="pill pr">UDP</span></td><td>Transport</td><td>—</td><td>—</td><td>Fast delivery</td><td>Streaming, Gaming</td></tr>
+            <tr><td><span class="pill pv">IPv4</span></td><td>Internet</td><td>—</td><td>—</td><td>Addressing/routing</td><td>All internet</td></tr>
+            <tr><td><span class="pill pv">IPv6</span></td><td>Internet</td><td>—</td><td>—</td><td>128-bit addressing</td><td>Modern internet</td></tr>
+            <tr><td><span class="pill pt">ICMP</span></td><td>Internet</td><td>—</td><td>—</td><td>Error/diagnostics</td><td>Ping, Traceroute</td></tr>
+            <tr><td><span class="pill pb">ARP</span></td><td>Internet</td><td>—</td><td>—</td><td>IP → MAC mapping</td><td>Local delivery</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ ADVANTAGES ══════════════════ -->
+<section class="section" id="adv">
+  <div class="container">
+    <div class="sec-head"><span class="ico">✅</span>Advantages of TCP/IP (Page 93)</div>
+    <p class="sec-sub">Why TCP/IP Became the World Standard</p>
+
+    <div class="g3">
+      <div class="ben-card">
+        <div class="ico">🌍</div>
+        <h4>Universal Standard</h4>
+        <p>Used by every device connected to the Internet worldwide. Billions of devices speak TCP/IP.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🔌</div>
+        <h4>Interoperability</h4>
+        <p>Works across different operating systems, hardware vendors, and network technologies. Windows, Linux, Mac — all compatible.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">📈</div>
+        <h4>Highly Scalable</h4>
+        <p>Works for small home networks (2 devices) to the global Internet (5+ billion devices). Scales infinitely.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🔓</div>
+        <h4>Open Standard</h4>
+        <p>Freely available, not owned by any company. Anyone can implement it. Published as RFCs by IETF.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🔁</div>
+        <h4>Reliable (TCP)</h4>
+        <p>TCP provides guaranteed, ordered delivery with error correction — perfect for critical data transfer.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">⚡</div>
+        <h4>Flexible (UDP)</h4>
+        <p>UDP offers ultra-low-latency transport for real-time applications. Developer can choose reliability level.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🛡️</div>
+        <h4>Proven &amp; Battle-Tested</h4>
+        <p>50+ years of real-world use. Handles trillions of packets daily. Most tested protocol ever.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🔧</div>
+        <h4>Easy Troubleshooting</h4>
+        <p>Rich set of diagnostic tools: ping, traceroute, netstat, tcpdump. Problems easily isolated.</p>
+      </div>
+      <div class="ben-card">
+        <div class="ico">🌐</div>
+        <h4>IPv6 Ready</h4>
+        <p>IPv6 provides virtually unlimited address space (340 undecillion addresses) for future growth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ LIMITATIONS ══════════════════ -->
+<section class="section" id="lim">
+  <div class="container">
+    <div class="sec-head"><span class="ico">⚠️</span>Limitations of TCP/IP (Page 94)</div>
+    <p class="sec-sub">Disadvantages · Weaknesses · Known Issues</p>
+
+    <div class="adg">
+      <div class="adv-b">
+        <h4>🔒 Security Limitations</h4>
+        <ul class="chl">
+          <li>❌ Originally designed without security — IP spoofing possible</li>
+          <li>❌ TCP SYN flood attacks (DoS vulnerability)</li>
+          <li>❌ No built-in encryption (added by TLS/SSL)</li>
+          <li>❌ ARP poisoning / Man-in-the-Middle attacks</li>
+          <li>❌ DNS can be spoofed (DNSSEC helps)</li>
+          <li>❌ Packet sniffing possible on same network</li>
+        </ul>
+      </div>
+      <div class="dis-b">
+        <h4>⚡ Performance Limitations</h4>
+        <ul class="chl">
+          <li>❌ TCP overhead too high for real-time apps</li>
+          <li>❌ Head-of-line blocking in HTTP/1.1 (fixed by HTTP/2-3)</li>
+          <li>❌ IPv4 address exhaustion (solved by IPv6, NAT)</li>
+          <li>❌ No Quality of Service (QoS) guarantee by default</li>
+          <li>❌ TCP not efficient on high-latency satellite links</li>
+          <li>❌ Congestion control algorithms can be slow to adapt</li>
+        </ul>
+      </div>
+      <div class="adv-b">
+        <h4>🏗️ Design Limitations</h4>
+        <ul class="chl">
+          <li>❌ No clear separation of Service, Interface, Protocol</li>
+          <li>❌ Not truly protocol-independent (tied to TCP, IP)</li>
+          <li>❌ Physical and Data Link layers lumped together</li>
+          <li>❌ Hard to replace underlying protocols</li>
+          <li>❌ Complex to configure in enterprise environments</li>
+        </ul>
+      </div>
+      <div class="dis-b">
+        <h4>🔄 Compatibility Issues</h4>
+        <ul class="chl">
+          <li>❌ IPv4 → IPv6 migration very slow and complex</li>
+          <li>❌ NAT breaks end-to-end connectivity model</li>
+          <li>❌ Different OS implementations may behave differently</li>
+          <li>❌ Fragmentation can cause issues across different MTU networks</li>
+          <li>❌ Multicast routing difficult to manage at scale</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIT SUMMARY ══════════════════ -->
+<section class="section" id="summary">
+  <div class="container">
+    <div class="sec-head"><span class="ico">📋</span>Unit 5 Summary (Page 95)</div>
+    <p class="sec-sub">Complete Reference Table · Key Takeaways · Linux Commands</p>
+
+    <!-- Full Summary Table -->
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>#</th><th>TCP/IP Layer</th><th>OSI Equiv.</th><th>PDU</th><th>Key Protocols</th><th>Devices</th><th>Addressing</th></tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(239,35,60,0.07)">
+            <td><span class="pill pr">4</span></td>
+            <td><strong>Application</strong></td><td>7+6+5</td><td>Message/Data</td>
+            <td>HTTP, HTTPS, FTP, SMTP, DNS, DHCP, SSH</td>
+            <td>PC, Phone, Browser</td><td>Domain / URL</td>
+          </tr>
+          <tr style="background:rgba(0,150,255,0.07)">
+            <td><span class="pill pb">3</span></td>
+            <td><strong>Transport</strong></td><td>4</td><td>Segment (TCP) / Datagram (UDP)</td>
+            <td>TCP, UDP, SCTP, QUIC</td>
+            <td>Firewall, Load Balancer</td><td>Port Number</td>
+          </tr>
+          <tr style="background:rgba(155,93,229,0.07)">
+            <td><span class="pill pv">2</span></td>
+            <td><strong>Internet</strong></td><td>3</td><td>Packet</td>
+            <td>IP, ICMP, ARP, OSPF, BGP, NAT</td>
+            <td>Router, Layer 3 Switch</td><td>IP Address</td>
+          </tr>
+          <tr style="background:rgba(0,245,212,0.07)">
+            <td><span class="pill pt">1</span></td>
+            <td><strong>Network Access</strong></td><td>2+1</td><td>Frame → Bits</td>
+            <td>Ethernet, Wi-Fi (802.11), PPP, ARP</td>
+            <td>Switch, Hub, NIC, Cable</td><td>MAC Address</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Key Formulas -->
+    <div class="card" style="margin-top:26px">
+      <h3>🔢 Key Formulas &amp; Values to Remember</h3>
+      <div class="code">
+        <span class="tag">Quick Reference</span>
+<span class="cm"># TCP/IP Versions</span><br>
+<span class="vr">IPv4</span>  = <span class="num">32</span>-bit = <span class="hl">4,294,967,296</span> addresses (~4.3 billion)<br>
+<span class="vr">IPv6</span>  = <span class="num">128</span>-bit = <span class="hl">3.4 × 10^38</span> addresses (340 undecillion)<br><br>
+<span class="cm"># TCP Header vs UDP Header</span><br>
+<span class="vr">TCP</span> header = <span class="num">20-60</span> bytes (variable)<br>
+<span class="vr">UDP</span> header = <span class="num">8</span> bytes (fixed, lightweight)<br><br>
+<span class="cm"># Key Port Numbers</span><br>
+HTTP=<span class="num">80</span> HTTPS=<span class="num">443</span> FTP=<span class="num">21</span> SSH=<span class="num">22</span> DNS=<span class="num">53</span><br>
+SMTP=<span class="num">25</span> POP3=<span class="num">110</span> IMAP=<span class="num">143</span> DHCP=<span class="num">67/68</span><br><br>
+<span class="cm"># TCP 3-Way Handshake Flags</span><br>
+Step1: <span class="kw">SYN</span>=1, ACK=0<br>
+Step2: <span class="kw">SYN</span>=1, <span class="kw">ACK</span>=1<br>
+Step3: SYN=0, <span class="kw">ACK</span>=1<br><br>
+<span class="cm"># Private IP Ranges</span><br>
+<span class="vr">10.0.0.0/8</span>      Class A private<br>
+<span class="vr">172.16.0.0/12</span>   Class B private<br>
+<span class="vr">192.168.0.0/16</span>  Class C private (home networks)
+      </div>
+    </div>
+
+    <!-- Linux Commands -->
+    <div style="margin-top:30px">
+      <h3 style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--teal);margin-bottom:20px">🐧 Linux TCP/IP Commands</h3>
+      <div class="g2">
+        <div class="card">
+          <h3>🔍 Diagnostic Commands</h3>
+          <div class="code">
+            <span class="tag">bash</span>
+<span class="cm"># Test connectivity (ICMP)</span><br>
+<span class="fn">ping</span> <span class="str">8.8.8.8</span><br>
+<span class="fn">ping6</span> <span class="str">::1</span>  <span class="cm"># IPv6</span><br><br>
+<span class="cm"># Trace packet route</span><br>
+<span class="fn">traceroute</span> <span class="str">google.com</span><br>
+<span class="fn">traceroute6</span> <span class="str">ipv6.google.com</span><br><br>
+<span class="cm"># DNS queries</span><br>
+<span class="fn">nslookup</span> <span class="str">google.com</span><br>
+<span class="fn">dig</span> <span class="str">google.com</span> A<br>
+<span class="fn">dig</span> <span class="str">google.com</span> MX<br>
+<span class="fn">host</span> <span class="str">google.com</span><br><br>
+<span class="cm"># Capture packets</span><br>
+<span class="fn">tcpdump</span> -i eth0 -n port <span class="num">80</span><br>
+<span class="fn">tcpdump</span> -i any tcp -w file.pcap<br><br>
+<span class="cm"># HTTP request test</span><br>
+<span class="fn">curl</span> -v <span class="str">https://api.github.com</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>⚙️ Configuration Commands</h3>
+          <div class="code">
+            <span class="tag">bash</span>
+<span class="cm"># Show IP addresses</span><br>
+<span class="fn">ip</span> addr show<br>
+<span class="fn">ifconfig</span> -a<br><br>
+<span class="cm"># Show routing table</span><br>
+<span class="fn">ip</span> route show<br>
+<span class="fn">route</span> -n<br><br>
+<span class="cm"># Show TCP/UDP connections</span><br>
+<span class="fn">ss</span> -tulnp<br>
+<span class="fn">netstat</span> -an | grep <span class="num">80</span><br><br>
+<span class="cm"># Show ARP cache</span><br>
+<span class="fn">arp</span> -n<br>
+<span class="fn">ip</span> neigh show<br><br>
+<span class="cm"># Firewall rules</span><br>
+<span class="fn">iptables</span> -L -n -v<br>
+<span class="fn">nft</span> list ruleset<br><br>
+<span class="cm"># Set static IP</span><br>
+<span class="fn">ip</span> addr add <span class="vr">192.168.1.100/24</span> dev eth0<br>
+<span class="fn">ip</span> route add default via <span class="vr">192.168.1.1</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔌 Connection &amp; Port Commands</h3>
+          <div class="code">
+            <span class="tag">bash</span>
+<span class="cm"># Test TCP port connectivity</span><br>
+<span class="fn">nc</span> -zv <span class="str">google.com</span> <span class="num">443</span><br>
+<span class="fn">telnet</span> <span class="str">smtp.gmail.com</span> <span class="num">587</span><br><br>
+<span class="cm"># Listen on UDP port</span><br>
+<span class="fn">nc</span> -ul <span class="num">5000</span><br><br>
+<span class="cm"># Send UDP packet</span><br>
+<span class="fn">nc</span> -u <span class="str">192.168.1.1</span> <span class="num">5000</span><br><br>
+<span class="cm"># Port scan</span><br>
+<span class="fn">nmap</span> -sV <span class="str">192.168.1.1</span><br>
+<span class="fn">nmap</span> -p 1-1024 <span class="str">192.168.1.0/24</span><br><br>
+<span class="cm"># Check DHCP leases</span><br>
+<span class="fn">cat</span> /var/lib/dhcp/dhclient.leases<br>
+<span class="fn">dhclient</span> -v eth0  <span class="cm"># request IP</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📊 Monitoring &amp; Statistics</h3>
+          <div class="code">
+            <span class="tag">bash</span>
+<span class="cm"># Network interface stats</span><br>
+<span class="fn">ip</span> -s link show eth0<br>
+<span class="fn">cat</span> /proc/net/dev<br><br>
+<span class="cm"># TCP statistics</span><br>
+<span class="fn">ss</span> -s<br>
+<span class="fn">netstat</span> -s | grep -i tcp<br><br>
+<span class="cm"># Real-time bandwidth</span><br>
+<span class="fn">iftop</span> -i eth0<br>
+<span class="fn">nethogs</span><br><br>
+<span class="cm"># MTU size</span><br>
+<span class="fn">ip</span> link show | grep mtu<br><br>
+<span class="cm"># IP forwarding status</span><br>
+<span class="fn">sysctl</span> net.ipv4.ip_forward<br>
+<span class="cm"># Enable forwarding:</span><br>
+<span class="fn">sysctl</span> -w net.ipv4.ip_forward=<span class="num">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam QA -->
+    <div style="margin-top:40px">
+      <h3 style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--teal);margin-bottom:20px">📝 Unit 5 Exam Questions &amp; Answers</h3>
+
+      <div class="qa">
+        <div class="qa-q"><div class="qa-n">Q1</div>What is TCP/IP? How does it differ from the OSI model?</div>
+        <div class="qa-a">Ask about: definition, number of layers, real-world use, protocol dependency.</div>
+        <div class="qa-ans"><span>✅ Answer:</span> TCP/IP is a practical 4-layer suite (Application, Transport, Internet, Network Access) developed by DARPA in the 1970s. Unlike OSI (7 layers, theoretical), TCP/IP is what the actual Internet uses. OSI is protocol-independent; TCP/IP is tied to specific protocols. OSI's 7+6+5 map to TCP/IP Application; OSI 1+2 map to TCP/IP Network Access.</div>
+      </div>
+      <div class="qa">
+        <div class="qa-q"><div class="qa-n">Q2</div>Explain the TCP 3-way handshake with diagram.</div>
+        <div class="qa-a">Draw/describe the SYN, SYN-ACK, ACK exchange and explain why each step is needed.</div>
+        <div class="qa-ans"><span>✅ Answer:</span> Step 1: Client sends SYN (SEQ=x) — "I want to connect." Step 2: Server replies SYN-ACK (SEQ=y, ACK=x+1) — "OK, I'm ready, here's my sequence." Step 3: Client sends ACK (ACK=y+1) — "Got it, let's go!" This establishes synchronized sequence numbers for reliable, ordered data transfer.</div>
+      </div>
+      <div class="qa">
+        <div class="qa-q"><div class="qa-n">Q3</div>When would you use TCP vs UDP? Give real-world examples.</div>
+        <div class="qa-a">Compare reliability vs speed, give concrete use cases for each.</div>
+        <div class="qa-ans"><span>✅ Answer:</span> Use TCP when data must be complete and ordered: HTTP/HTTPS (web), FTP (files), SMTP (email), SSH. Use UDP when speed matters more than perfection: DNS (quick lookups), VoIP (calls), Video streaming (YouTube), Online gaming — where a lost packet is better than waiting for retransmission.</div>
+      </div>
+      <div class="qa">
+        <div class="qa-q"><div class="qa-n">Q4</div>What happens step-by-step when you type https://www.google.com?</div>
+        <div class="qa-a">Trace through all TCP/IP layers: DNS→TCP handshake→TLS→HTTP→IP packet→Ethernet frame.</div>
+        <div class="qa-ans"><span>✅ Answer:</span> 1. DNS resolves google.com to IP (UDP port 53). 2. TCP 3-way handshake with server:443. 3. TLS handshake for encryption. 4. HTTP GET request sent. 5. TCP segments it with sequence numbers. 6. IP adds source/destination addresses. 7. Ethernet frames created with MAC addresses. 8. Transmitted over cable/Wi-Fi. 9. Routed across Internet. 10. Response returns same way reversed.</div>
+      </div>
+      <div class="qa">
+        <div class="qa-q"><div class="qa-n">Q5</div>What is the role of DHCP and how does DORA work?</div>
+        <div class="qa-a">Explain what DHCP does and the 4-step DORA process.</div>
+        <div class="qa-ans"><span>✅ Answer:</span> DHCP automatically assigns IP configurations to network devices. DORA = Discover (broadcast "any DHCP server?") → Offer (server proposes IP) → Request (client accepts offer) → Acknowledge (server confirms lease). Uses UDP ports 67 (server) and 68 (client). Lease time defines how long the IP is valid.</div>
+      </div>
+    </div>
+
+    <!-- Final summary card -->
+    <div class="mtrick" style="margin-top:40px">
+      <div class="big">TCP/IP UNIT 5 — FINAL SUMMARY</div>
+      <p style="color:var(--muted);margin-bottom:24px">Everything you need to remember</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        <div style="background:rgba(239,35,60,0.12);border:1px solid rgba(239,35,60,0.4);border-radius:10px;padding:14px;text-align:center">
+          <strong style="color:var(--red)">Layer 4 — Application</strong><br>
+          <span style="font-size:0.8rem;color:var(--muted)">HTTP·FTP·DNS·SMTP·SSH·DHCP</span>
+        </div>
+        <div style="background:rgba(0,150,255,0.12);border:1px solid rgba(0,150,255,0.4);border-radius:10px;padding:14px;text-align:center">
+          <strong style="color:var(--blue)">Layer 3 — Transport</strong><br>
+          <span style="font-size:0.8rem;color:var(--muted)">TCP (reliable) · UDP (fast)</span>
+        </div>
+        <div style="background:rgba(155,93,229,0.12);border:1px solid rgba(155,93,229,0.4);border-radius:10px;padding:14px;text-align:center">
+          <strong style="color:var(--violet)">Layer 2 — Internet</strong><br>
+          <span style="font-size:0.8rem;color:var(--muted)">IP·ICMP·ARP·BGP·OSPF</span>
+        </div>
+        <div style="background:rgba(0,245,212,0.12);border:1px solid rgba(0,245,212,0.4);border-radius:10px;padding:14px;text-align:center">
+          <strong style="color:var(--teal)">Layer 1 — Network Access</strong><br>
+          <span style="font-size:0.8rem;color:var(--muted)">Ethernet·Wi-Fi·PPP·MAC</span>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding:16px;background:rgba(0,0,0,0.3);border-radius:12px">
+        <strong style="color:var(--yellow)">🧠 Key Differences to Remember:</strong><br>
+        <span style="font-size:0.88rem;color:var(--muted)">
+          TCP = Reliable, Ordered, Slow &nbsp;|&nbsp; UDP = Unreliable, Fast, Lightweight<br>
+          IPv4 = 32-bit &nbsp;|&nbsp; IPv6 = 128-bit &nbsp;|&nbsp; TCP/IP = 4 layers &nbsp;|&nbsp; OSI = 7 layers<br>
+          TCP Handshake: SYN → SYN-ACK → ACK &nbsp;|&nbsp; DHCP: DORA
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="f-brand">TCP/IP MODEL — UNIT 5</div>
+  <p>📡 Pages 81–95 · Complete Reference Guide · 4 Layers · All Protocols · Linux Commands</p>
+  <p style="margin-top:8px;font-size:0.78rem;opacity:0.4">RFC 791 (IP) · RFC 793 (TCP) · DARPA 1974 · The Internet Foundation</p>
+</footer>
+
+</body>
+</html>

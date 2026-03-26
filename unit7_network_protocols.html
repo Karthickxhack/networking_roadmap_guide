@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 7 – Network Protocols & Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0d1525;
+    --surface2: #111e35;
+    --border: #1e3054;
+    --accent1: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0a0f1e;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content:'';
+    position:absolute;inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,.25) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 20% 100%, rgba(0,212,255,.12) 0%, transparent 60%);
+  }
+  .unit-badge {
+    display:inline-block;
+    background: linear-gradient(135deg,#7c3aed,#00d4ff);
+    color:#fff; font-family:'Space Mono',monospace;
+    font-size:12px; font-weight:700; letter-spacing:2px;
+    padding:6px 18px; border-radius:20px; margin-bottom:20px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem,5vw,3.5rem);
+    font-weight:800; letter-spacing:-1px;
+    background: linear-gradient(135deg,#fff 30%,#00d4ff 70%,#7c3aed 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:12px;
+  }
+  .hero p { color:var(--muted); font-size:1rem; }
+  .page-range {
+    display:inline-block; margin-top:16px;
+    border:1px solid var(--border); border-radius:8px;
+    padding:6px 20px; font-family:'Space Mono',monospace;
+    font-size:12px; color:var(--accent1);
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── INDEX TABLE ── */
+  .index-section { margin: 50px 0; }
+  .section-title {
+    font-family:'Space Mono',monospace; font-size:11px;
+    letter-spacing:3px; color:var(--accent1);
+    text-transform:uppercase; margin-bottom:20px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .index-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+    gap:8px;
+  }
+  .index-item {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:10px 14px;
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; color:var(--text);
+    transition: all .2s; font-size:13px;
+  }
+  .index-item:hover { border-color:var(--accent1); background:var(--surface2); color:var(--accent1); transform:translateY(-2px); }
+  .index-num { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent2); min-width:24px; }
+  .index-emoji { font-size:16px; }
+
+  /* ── PROTOCOL CARDS ── */
+  .protocol-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 40px;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .protocol-card:hover { border-color: var(--accent2); }
+  .card-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .card-emoji { font-size: 2.2rem; flex-shrink:0; }
+  .card-title-block h2 {
+    font-size: 1.5rem; font-weight:700; color:#fff;
+    margin-bottom:4px;
+  }
+  .card-title-block .subtitle { color:var(--muted); font-size:13px; }
+  .card-body { padding: 24px 28px; }
+
+  /* tags */
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .tag {
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    padding:3px 10px; border-radius:4px; font-weight:600;
+  }
+  .tag-port { background:rgba(0,212,255,.12); color:var(--accent1); border:1px solid rgba(0,212,255,.3); }
+  .tag-layer { background:rgba(124,58,237,.12); color:#a78bfa; border:1px solid rgba(124,58,237,.3); }
+  .tag-type { background:rgba(245,158,11,.12); color:var(--accent3); border:1px solid rgba(245,158,11,.3); }
+  .tag-secure { background:rgba(16,185,129,.12); color:var(--accent4); border:1px solid rgba(16,185,129,.3); }
+  .tag-insecure { background:rgba(239,68,68,.12); color:var(--accent5); border:1px solid rgba(239,68,68,.3); }
+
+  /* definition box */
+  .def-box {
+    background: var(--surface2); border-left:3px solid var(--accent1);
+    border-radius:0 8px 8px 0; padding:14px 18px; margin-bottom:18px;
+    font-size:14px; color:#cbd5e1;
+  }
+
+  /* grid 2-col */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+  @media(max-width:640px){ .grid2 { grid-template-columns:1fr; } }
+  .info-box {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:10px; padding:16px;
+  }
+  .info-box h4 {
+    font-family:'Space Mono',monospace; font-size:11px;
+    letter-spacing:2px; color:var(--accent3);
+    text-transform:uppercase; margin-bottom:10px;
+  }
+  .info-box ul { list-style:none; font-size:13px; }
+  .info-box ul li { padding:3px 0; display:flex; gap:8px; }
+  .info-box ul li::before { content:'▸'; color:var(--accent2); flex-shrink:0; }
+
+  /* code block */
+  .code-block {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:10px; margin:14px 0;
+    overflow:hidden;
+  }
+  .code-label {
+    background:var(--border); padding:6px 14px;
+    font-family:'Space Mono',monospace; font-size:11px;
+    color:var(--muted); letter-spacing:1px;
+  }
+  .code-block pre {
+    padding:16px; font-family:'JetBrains Mono',monospace;
+    font-size:12.5px; color:#7dd3fc; overflow-x:auto;
+    line-height:1.6;
+  }
+  .code-block pre .cmd { color:#86efac; }
+  .code-block pre .comment { color:var(--muted); font-style:italic; }
+  .code-block pre .val { color:#fbbf24; }
+  .code-block pre .out { color:#f0abfc; }
+
+  /* flowchart */
+  .flowchart {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:12px; padding:20px; margin:18px 0;
+    overflow-x:auto;
+  }
+  .flowchart h4 {
+    font-family:'Space Mono',monospace; font-size:11px;
+    letter-spacing:2px; color:var(--accent3);
+    text-transform:uppercase; margin-bottom:14px;
+  }
+  .flow-steps {
+    display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+  }
+  .flow-step {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:8px 14px; font-size:12px;
+    text-align:center; min-width:100px;
+  }
+  .flow-step.start { border-color:var(--accent4); color:var(--accent4); }
+  .flow-step.end { border-color:var(--accent5); color:var(--accent5); }
+  .flow-step.mid { border-color:var(--accent1); color:var(--accent1); }
+  .flow-step.proc { border-color:var(--accent2); color:#a78bfa; }
+  .flow-arrow { color:var(--muted); font-size:18px; }
+
+  /* comparison table */
+  .cmp-table { width:100%; border-collapse:collapse; margin:18px 0; font-size:13px; }
+  .cmp-table th {
+    background:var(--surface2); color:var(--accent1);
+    font-family:'Space Mono',monospace; font-size:11px;
+    letter-spacing:1px; padding:10px 14px; text-align:left;
+    border:1px solid var(--border);
+  }
+  .cmp-table td { padding:9px 14px; border:1px solid var(--border); color:#cbd5e1; }
+  .cmp-table tr:hover td { background:rgba(255,255,255,.03); }
+
+  /* adv/disadv */
+  .adv-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+  @media(max-width:560px){ .adv-grid { grid-template-columns:1fr; } }
+  .adv-box { border-radius:10px; padding:14px; }
+  .adv-box.green { background:rgba(16,185,129,.07); border:1px solid rgba(16,185,129,.25); }
+  .adv-box.red { background:rgba(239,68,68,.07); border:1px solid rgba(239,68,68,.25); }
+  .adv-box h5 { font-size:12px; font-weight:700; margin-bottom:8px; }
+  .adv-box.green h5 { color:var(--accent4); }
+  .adv-box.red h5 { color:var(--accent5); }
+  .adv-box ul { list-style:none; font-size:12.5px; }
+  .adv-box ul li { padding:2px 0; }
+  .adv-box.green ul li::before { content:'✅ '; }
+  .adv-box.red ul li::before { content:'❌ '; }
+
+  /* exercise */
+  .exercise-box {
+    background: linear-gradient(135deg,rgba(124,58,237,.1),rgba(0,212,255,.08));
+    border:1px solid rgba(124,58,237,.3); border-radius:12px;
+    padding:18px; margin:16px 0;
+  }
+  .exercise-box h4 { color:#a78bfa; font-size:13px; margin-bottom:10px; }
+  .exercise-box ol { font-size:13px; padding-left:18px; }
+  .exercise-box ol li { padding:3px 0; }
+
+  /* summary table section */
+  .summary-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px; margin:50px 0;
+  }
+
+  /* conclusion */
+  .conclusion {
+    background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(0,212,255,.1));
+    border:1px solid rgba(124,58,237,.4);
+    border-radius:16px; padding:28px; margin:40px 0;
+    text-align:center;
+  }
+  .conclusion h2 { color:#fff; font-size:1.4rem; margin-bottom:12px; }
+  .conclusion p { color:#94a3b8; font-size:14px; max-width:700px; margin:0 auto; }
+
+  /* anchor highlight */
+  :target { animation: highlight 1.5s ease; }
+  @keyframes highlight {
+    0% { box-shadow:0 0 0 3px var(--accent1); }
+    100% { box-shadow:none; }
+  }
+
+  /* sticky nav */
+  .sticky-nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(7,11,20,.9); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:10px 24px; display:flex; gap:12px;
+    overflow-x:auto; white-space:nowrap;
+  }
+  .sticky-nav a {
+    color:var(--muted); text-decoration:none;
+    font-family:'Space Mono',monospace; font-size:11px;
+    padding:4px 10px; border-radius:4px; transition:.2s;
+  }
+  .sticky-nav a:hover { color:var(--accent1); background:var(--surface); }
+
+  /* small util */
+  .mt { margin-top:16px; }
+  .mb { margin-bottom:16px; }
+  .highlight { color:var(--accent1); font-weight:600; }
+  .emoji-big { font-size:1.4rem; }
+
+  /* port badge */
+  .port-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(0,212,255,.08); border:1px solid rgba(0,212,255,.2);
+    border-radius:6px; padding:4px 10px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent1);
+    margin:4px 4px 4px 0;
+  }
+
+  /* real-time example */
+  .realtime-box {
+    background:var(--code-bg); border:1px dashed var(--accent3);
+    border-radius:10px; padding:16px; margin:14px 0;
+  }
+  .realtime-box h4 { color:var(--accent3); font-size:12px; margin-bottom:8px; font-family:'Space Mono',monospace; letter-spacing:1px; }
+  .realtime-box p { font-size:13px; color:#cbd5e1; }
+
+  /* map/diagram box */
+  .diagram-box {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:12px; padding:20px; margin:18px 0;
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    color:#7dd3fc; white-space:pre; overflow-x:auto;
+    line-height:1.8;
+  }
+
+  .big-summary { overflow-x:auto; }
+
+  /* OSI layer bar */
+  .osi-bar { display:flex; flex-direction:column; gap:4px; margin:14px 0; }
+  .osi-row {
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface2); border-radius:6px; padding:7px 12px;
+    font-size:12px;
+  }
+  .osi-num { font-family:'Space Mono',monospace; color:var(--accent2); width:20px; flex-shrink:0; }
+  .osi-name { color:var(--accent1); width:130px; flex-shrink:0; }
+  .osi-proto { color:#94a3b8; font-size:11px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="unit-badge">UNIT 7</div>
+  <h1>🌐 Network Protocols & Services</h1>
+  <p>Complete reference guide — definitions, syntax, flowcharts, examples, Linux commands & more</p>
+  <div class="page-range">📄 Pages 121 – 145</div>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <a href="#index">📋 Index</a>
+  <a href="#protocol">🔌 Protocol</a>
+  <a href="#http">🌐 HTTP/S</a>
+  <a href="#ftp">📁 FTP</a>
+  <a href="#smtp">📧 SMTP</a>
+  <a href="#pop3">📥 POP3</a>
+  <a href="#imap">📨 IMAP</a>
+  <a href="#dns">🔍 DNS</a>
+  <a href="#dhcp">🏷️ DHCP</a>
+  <a href="#snmp">📊 SNMP</a>
+  <a href="#telnet">💻 Telnet</a>
+  <a href="#ssh">🔐 SSH</a>
+  <a href="#arp">📡 ARP</a>
+  <a href="#rarp">🔄 RARP</a>
+  <a href="#icmp">🏓 ICMP</a>
+  <a href="#flows">🔁 Flows</a>
+  <a href="#summary">📊 Summary</a>
+  <a href="#conclusion">🏁 Conclusion</a>
+</nav>
+
+<div class="wrapper">
+
+<!-- ═══════════════════════════════════════════════════════ INDEX TABLE -->
+<section class="index-section" id="index">
+  <div class="section-title">📋 Index — Navigate to Any Topic</div>
+  <div class="index-grid">
+    <a class="index-item" href="#protocol"><span class="index-num">121</span><span class="index-emoji">🔌</span> What is a Protocol?</a>
+    <a class="index-item" href="#http"><span class="index-num">122</span><span class="index-emoji">🌐</span> HTTP & HTTPS</a>
+    <a class="index-item" href="#ftp"><span class="index-num">123</span><span class="index-emoji">📁</span> FTP</a>
+    <a class="index-item" href="#smtp"><span class="index-num">124</span><span class="index-emoji">📧</span> SMTP</a>
+    <a class="index-item" href="#pop3"><span class="index-num">125</span><span class="index-emoji">📥</span> POP3</a>
+    <a class="index-item" href="#imap"><span class="index-num">126</span><span class="index-emoji">📨</span> IMAP</a>
+    <a class="index-item" href="#dns"><span class="index-num">127</span><span class="index-emoji">🔍</span> DNS</a>
+    <a class="index-item" href="#dhcp"><span class="index-num">128</span><span class="index-emoji">🏷️</span> DHCP</a>
+    <a class="index-item" href="#snmp"><span class="index-num">129</span><span class="index-emoji">📊</span> SNMP</a>
+    <a class="index-item" href="#telnet"><span class="index-num">130</span><span class="index-emoji">💻</span> Telnet</a>
+    <a class="index-item" href="#ssh"><span class="index-num">131</span><span class="index-emoji">🔐</span> SSH</a>
+    <a class="index-item" href="#arp"><span class="index-num">132</span><span class="index-emoji">📡</span> ARP</a>
+    <a class="index-item" href="#rarp"><span class="index-num">133</span><span class="index-emoji">🔄</span> RARP</a>
+    <a class="index-item" href="#icmp"><span class="index-num">134</span><span class="index-emoji">🏓</span> ICMP</a>
+    <a class="index-item" href="#flows"><span class="index-num">135</span><span class="index-emoji">🔁</span> Real-World Protocol Flow</a>
+    <a class="index-item" href="#email-flow"><span class="index-num">136</span><span class="index-emoji">📬</span> Email Working</a>
+    <a class="index-item" href="#web-load"><span class="index-num">137</span><span class="index-emoji">🖥️</span> Website Loading Process</a>
+    <a class="index-item" href="#client-server"><span class="index-num">138</span><span class="index-emoji">🔗</span> Client-Server Communication</a>
+    <a class="index-item" href="#comparison"><span class="index-num">139</span><span class="index-emoji">📊</span> Protocol Comparison Table</a>
+    <a class="index-item" href="#netservices"><span class="index-num">140</span><span class="index-emoji">🛰️</span> Network Services Overview</a>
+    <a class="index-item" href="#cloud"><span class="index-num">141</span><span class="index-emoji">☁️</span> Cloud Networking Basics</a>
+    <a class="index-item" href="#iot"><span class="index-num">142</span><span class="index-emoji">📱</span> IoT Networking</a>
+    <a class="index-item" href="#errors"><span class="index-num">143</span><span class="index-emoji">🚫</span> Common Network Errors</a>
+    <a class="index-item" href="#troubleshoot"><span class="index-num">144</span><span class="index-emoji">🔧</span> Troubleshooting Basics</a>
+    <a class="index-item" href="#summary"><span class="index-num">145</span><span class="index-emoji">📝</span> Unit Summary</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 121 — PROTOCOL -->
+<section id="protocol">
+  <div class="section-title">🔌 Page 121 — What is a Protocol?</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🔌</div>
+      <div class="card-title-block">
+        <h2>Network Protocol</h2>
+        <div class="subtitle">The Language of Computers — Rules for Communication</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>Definition:</strong> A <strong>network protocol</strong> is a set of standardized rules, formats, and procedures that govern how data is transmitted and received between devices over a network. It defines <em>what</em> is sent, <em>how</em> it is sent, and <em>when</em> it is sent.</div>
+
+      <div class="tags">
+        <span class="tag tag-layer">Layer: All OSI Layers</span>
+        <span class="tag tag-type">Category: Foundation</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📌 Key Concepts</h4>
+          <ul>
+            <li>Syntax — format/structure of data</li>
+            <li>Semantics — meaning of each bit field</li>
+            <li>Timing — when to send, how fast</li>
+            <li>Error handling — detect & correct</li>
+            <li>Addressing — source & destination</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🧩 Why Protocols Exist</h4>
+          <ul>
+            <li>Ensure interoperability</li>
+            <li>Enable different devices to talk</li>
+            <li>Standardize data exchange</li>
+            <li>Ensure reliable transmission</li>
+            <li>Define error recovery steps</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- OSI Layer Map -->
+      <div class="flowchart">
+        <h4>📦 OSI Model — Protocol Map</h4>
+        <div class="osi-bar">
+          <div class="osi-row"><span class="osi-num">7</span><span class="osi-name">Application</span><span class="osi-proto">HTTP, FTP, SMTP, DNS, DHCP, SNMP, Telnet, SSH</span></div>
+          <div class="osi-row"><span class="osi-num">6</span><span class="osi-name">Presentation</span><span class="osi-proto">SSL/TLS, JPEG, ASCII</span></div>
+          <div class="osi-row"><span class="osi-num">5</span><span class="osi-name">Session</span><span class="osi-proto">NetBIOS, RPC, SIP</span></div>
+          <div class="osi-row"><span class="osi-num">4</span><span class="osi-name">Transport</span><span class="osi-proto">TCP, UDP</span></div>
+          <div class="osi-row"><span class="osi-num">3</span><span class="osi-name">Network</span><span class="osi-proto">IP, ICMP, RARP</span></div>
+          <div class="osi-row"><span class="osi-num">2</span><span class="osi-name">Data Link</span><span class="osi-proto">ARP, Ethernet, MAC</span></div>
+          <div class="osi-row"><span class="osi-num">1</span><span class="osi-name">Physical</span><span class="osi-proto">Cables, Fiber, Wi-Fi signals</span></div>
+        </div>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-WORLD EXAMPLE</h4>
+        <p>When you open <strong>www.google.com</strong>, your browser uses <strong>DNS</strong> to find the IP, <strong>TCP</strong> to connect, <strong>HTTPS</strong> to send a request, and <strong>HTTP</strong> to receive the webpage — multiple protocols working together seamlessly.</p>
+      </div>
+
+      <div class="adv-grid">
+        <div class="adv-box green">
+          <h5>✅ Benefits of Protocols</h5>
+          <ul>
+            <li>Universal compatibility</li>
+            <li>Reliable data delivery</li>
+            <li>Standardized security</li>
+            <li>Scalability across devices</li>
+          </ul>
+        </div>
+        <div class="adv-box red">
+          <h5>❌ Limitations</h5>
+          <ul>
+            <li>Can be complex to implement</li>
+            <li>Older protocols may be insecure</li>
+            <li>Protocol overhead adds latency</li>
+            <li>Vendor lock-in risks</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercise — Page 121</h4>
+        <ol>
+          <li>Define "protocol" in your own words.</li>
+          <li>Name 3 elements every protocol must define.</li>
+          <li>Why can't two computers communicate without a shared protocol?</li>
+          <li>Which OSI layer does HTTP operate at?</li>
+          <li>Give a real-life analogy for a network protocol.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 122 — HTTP/HTTPS -->
+<section id="http">
+  <div class="section-title">🌐 Page 122 — HTTP & HTTPS</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🌐</div>
+      <div class="card-title-block">
+        <h2>HTTP & HTTPS</h2>
+        <div class="subtitle">HyperText Transfer Protocol (Secure) — The Web's Foundation</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>HTTP</strong> (HyperText Transfer Protocol) is an application-layer protocol for transmitting hypermedia documents (HTML). <strong>HTTPS</strong> adds a layer of <strong>TLS/SSL encryption</strong> for security.</div>
+
+      <div class="tags">
+        <span class="tag tag-port">HTTP: Port 80</span>
+        <span class="tag tag-port">HTTPS: Port 443</span>
+        <span class="tag tag-layer">Layer 7 — Application</span>
+        <span class="tag tag-type">Protocol: TCP</span>
+        <span class="tag tag-insecure">HTTP = Insecure</span>
+        <span class="tag tag-secure">HTTPS = Secure</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📌 HTTP Methods</h4>
+          <ul>
+            <li><strong>GET</strong> — Retrieve data</li>
+            <li><strong>POST</strong> — Submit data</li>
+            <li><strong>PUT</strong> — Update data</li>
+            <li><strong>DELETE</strong> — Remove data</li>
+            <li><strong>HEAD</strong> — Get headers only</li>
+            <li><strong>PATCH</strong> — Partial update</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>📊 HTTP Status Codes</h4>
+          <ul>
+            <li>200 — OK (Success)</li>
+            <li>301 — Moved Permanently</li>
+            <li>400 — Bad Request</li>
+            <li>401 — Unauthorized</li>
+            <li>403 — Forbidden</li>
+            <li>404 — Not Found</li>
+            <li>500 — Internal Server Error</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Syntax -->
+      <div class="code-block">
+        <div class="code-label">HTTP REQUEST SYNTAX</div>
+        <pre><span class="cmd">GET /index.html HTTP/1.1</span>
+<span class="val">Host: www.example.com</span>
+<span class="val">User-Agent: Mozilla/5.0</span>
+<span class="val">Accept: text/html</span>
+<span class="val">Connection: keep-alive</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">HTTP RESPONSE SYNTAX</div>
+        <pre><span class="out">HTTP/1.1 200 OK</span>
+<span class="val">Content-Type: text/html; charset=UTF-8</span>
+<span class="val">Content-Length: 3425</span>
+<span class="val">Server: Apache</span>
+
+<span class="comment">&lt;html&gt;...webpage content...&lt;/html&gt;</span></pre>
+      </div>
+
+      <!-- Linux Commands -->
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX COMMANDS</div>
+        <pre><span class="cmd">curl http://example.com</span>          <span class="comment"># HTTP GET request</span>
+<span class="cmd">curl -I https://example.com</span>        <span class="comment"># Get headers only</span>
+<span class="cmd">curl -X POST -d "data" http://url</span>  <span class="comment"># POST request</span>
+<span class="cmd">wget https://example.com/file</span>      <span class="comment"># Download file via HTTP</span>
+<span class="cmd">nc example.com 80</span>                  <span class="comment"># Raw HTTP connection</span>
+<span class="cmd">openssl s_client -connect site:443</span> <span class="comment"># Test HTTPS/TLS</span></pre>
+      </div>
+
+      <!-- Flowchart -->
+      <div class="flowchart">
+        <h4>🔁 HTTP Request-Response Flow</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">🌐 Browser<br><small>Client</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">DNS Lookup<br><small>IP Resolution</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">TCP Handshake<br><small>SYN/SYN-ACK/ACK</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">HTTP GET<br><small>Request</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">🖥️ Server<br><small>Processes</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">200 OK<br><small>HTML Response</small></div>
+        </div>
+      </div>
+
+      <!-- HTTP vs HTTPS -->
+      <table class="cmp-table">
+        <tr><th>Feature</th><th>HTTP</th><th>HTTPS</th></tr>
+        <tr><td>Port</td><td>80</td><td>443</td></tr>
+        <tr><td>Encryption</td><td>❌ None</td><td>✅ TLS/SSL</td></tr>
+        <tr><td>Security</td><td>Insecure</td><td>Secure</td></tr>
+        <tr><td>Speed</td><td>Slightly faster</td><td>Slightly slower (overhead)</td></tr>
+        <tr><td>URL Prefix</td><td>http://</td><td>https://</td></tr>
+        <tr><td>Use Case</td><td>Internal/test</td><td>All production websites</td></tr>
+        <tr><td>Certificate</td><td>Not required</td><td>SSL Certificate required</td></tr>
+        <tr><td>SEO Ranking</td><td>Lower</td><td>Higher (Google prefers HTTPS)</td></tr>
+      </table>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>When you type <code>https://www.amazon.com</code> — your browser connects to Amazon's server on <strong>port 443</strong>, negotiates a TLS handshake, then sends a GET request. Amazon's server returns the HTML page with <strong>200 OK</strong>. Your login and payment data are encrypted via HTTPS — safe from hackers.</p>
+      </div>
+
+      <div class="adv-grid">
+        <div class="adv-box green">
+          <h5>✅ Advantages of HTTPS</h5>
+          <ul>
+            <li>Data is encrypted end-to-end</li>
+            <li>Authenticates the server identity</li>
+            <li>Better SEO rankings</li>
+            <li>Prevents man-in-the-middle attacks</li>
+          </ul>
+        </div>
+        <div class="adv-box red">
+          <h5>❌ Disadvantages of HTTP</h5>
+          <ul>
+            <li>Data transmitted in plain text</li>
+            <li>Vulnerable to eavesdropping</li>
+            <li>No identity verification</li>
+            <li>Browsers flag as "Not Secure"</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — HTTP & HTTPS</h4>
+        <ol>
+          <li>What does HTTP stand for? What port does it use?</li>
+          <li>What is the difference between HTTP and HTTPS?</li>
+          <li>What HTTP method is used to submit a login form?</li>
+          <li>Run <code>curl -I https://google.com</code> — what status code do you get?</li>
+          <li>Why should all websites use HTTPS today?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 123 — FTP -->
+<section id="ftp">
+  <div class="section-title">📁 Page 123 — FTP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📁</div>
+      <div class="card-title-block">
+        <h2>FTP — File Transfer Protocol</h2>
+        <div class="subtitle">Transfer files between client and server over a network</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>FTP</strong> (File Transfer Protocol) is an application-layer protocol used to transfer files between a client and server. It uses two separate channels: a <strong>control channel</strong> (port 21) for commands and a <strong>data channel</strong> (port 20) for actual file data.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 20 (Data)</span>
+        <span class="tag tag-port">Port 21 (Control)</span>
+        <span class="tag tag-layer">Layer 7 — Application</span>
+        <span class="tag tag-type">Protocol: TCP</span>
+        <span class="tag tag-insecure">Insecure (use SFTP/FTPS)</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>🔀 FTP Modes</h4>
+          <ul>
+            <li><strong>Active Mode</strong> — Server connects back to client on port 20</li>
+            <li><strong>Passive Mode</strong> — Client connects to server's random port</li>
+            <li><strong>FTPS</strong> — FTP over SSL/TLS</li>
+            <li><strong>SFTP</strong> — FTP over SSH (port 22)</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>📋 FTP Commands</h4>
+          <ul>
+            <li><code>USER</code> — Send username</li>
+            <li><code>PASS</code> — Send password</li>
+            <li><code>LIST</code> — List directory</li>
+            <li><code>RETR</code> — Retrieve (download) file</li>
+            <li><code>STOR</code> — Store (upload) file</li>
+            <li><code>QUIT</code> — Disconnect</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — FTP COMMANDS</div>
+        <pre><span class="cmd">ftp 192.168.1.10</span>           <span class="comment"># Connect to FTP server</span>
+<span class="out">Name: admin</span>
+<span class="out">Password: ****</span>
+<span class="cmd">ls</span>                          <span class="comment"># List remote files</span>
+<span class="cmd">get filename.txt</span>            <span class="comment"># Download file</span>
+<span class="cmd">put localfile.txt</span>           <span class="comment"># Upload file</span>
+<span class="cmd">bye</span>                         <span class="comment"># Exit FTP</span>
+
+<span class="comment"># Secure alternatives:</span>
+<span class="cmd">sftp user@server.com</span>        <span class="comment"># SFTP (SSH-based)</span>
+<span class="cmd">lftp -u user,pass ftp://srv</span> <span class="comment"># Advanced FTP client</span></pre>
+      </div>
+
+      <div class="flowchart">
+        <h4>🔁 FTP Connection Flow</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">Client</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Connect Port 21<br><small>Control Channel</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">Authenticate<br><small>USER / PASS</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Open Port 20<br><small>Data Channel</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">Transfer File<br><small>GET/PUT</small></div>
+        </div>
+      </div>
+
+      <div class="diagram-box">FTP ARCHITECTURE DIAGRAM
+
+  ┌──────────────┐    Port 21 (Commands)    ┌──────────────┐
+  │   FTP Client  │ ──────────────────────▶ │  FTP Server  │
+  │              │ ◀────────────────────── │              │
+  │              │    Port 20 (File Data)   │              │
+  └──────────────┘ ←══════════════════════▶└──────────────┘
+        USER                                   Verifies
+        PASS                                   Credentials
+        RETR/STOR                              Sends/Receives</div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>A web developer uploads their website files to a hosting server using <strong>FileZilla FTP client</strong>. They connect to the server on <strong>port 21</strong>, authenticate, and drag-drop HTML/CSS files to the server. The files are transmitted over the <strong>port 20 data channel</strong>. Today, SFTP (port 22) is preferred for security.</p>
+      </div>
+
+      <table class="cmp-table">
+        <tr><th>Protocol</th><th>Port</th><th>Security</th><th>Based On</th></tr>
+        <tr><td>FTP</td><td>20/21</td><td>❌ Plain text</td><td>TCP</td></tr>
+        <tr><td>FTPS</td><td>990</td><td>✅ SSL/TLS</td><td>FTP + TLS</td></tr>
+        <tr><td>SFTP</td><td>22</td><td>✅ SSH encrypted</td><td>SSH</td></tr>
+      </table>
+
+      <div class="adv-grid">
+        <div class="adv-box green"><h5>✅ Advantages</h5><ul><li>Simple file upload/download</li><li>Supports large file transfers</li><li>Works cross-platform</li><li>Resumes broken transfers</li></ul></div>
+        <div class="adv-box red"><h5>❌ Disadvantages</h5><ul><li>No built-in encryption</li><li>Credentials sent as plain text</li><li>Firewall issues with active mode</li><li>Deprecated in modern browsers</li></ul></div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — FTP</h4>
+        <ol>
+          <li>What two ports does FTP use and for what?</li>
+          <li>Explain the difference between Active and Passive FTP mode.</li>
+          <li>Why is SFTP preferred over FTP?</li>
+          <li>Use the Linux <code>ftp</code> command to connect to a local server.</li>
+          <li>What command downloads a file in FTP? What uploads it?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 124 — SMTP -->
+<section id="smtp">
+  <div class="section-title">📧 Page 124 — SMTP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📧</div>
+      <div class="card-title-block">
+        <h2>SMTP — Simple Mail Transfer Protocol</h2>
+        <div class="subtitle">Sending emails across the internet</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>SMTP</strong> is the standard protocol for <strong>sending</strong> email messages. It works by relaying email from the sender's mail client → sender's mail server → recipient's mail server. It only handles <em>outgoing</em> mail.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 25 (Server-to-Server)</span>
+        <span class="tag tag-port">Port 587 (Client Submission)</span>
+        <span class="tag tag-port">Port 465 (SMTPS)</span>
+        <span class="tag tag-layer">Layer 7 — Application</span>
+        <span class="tag tag-type">Protocol: TCP</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 SMTP Commands</h4>
+          <ul>
+            <li><code>HELO/EHLO</code> — Greet server</li>
+            <li><code>MAIL FROM</code> — Set sender</li>
+            <li><code>RCPT TO</code> — Set recipient</li>
+            <li><code>DATA</code> — Begin email body</li>
+            <li><code>QUIT</code> — End session</li>
+            <li><code>AUTH</code> — Authenticate</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>📊 SMTP Response Codes</h4>
+          <ul>
+            <li>220 — Service ready</li>
+            <li>250 — OK / action completed</li>
+            <li>354 — Start mail input</li>
+            <li>421 — Service not available</li>
+            <li>550 — Mailbox unavailable</li>
+            <li>552 — Storage exceeded</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">SMTP SESSION EXAMPLE (Syntax)</div>
+        <pre><span class="out">220 mail.example.com ESMTP Server Ready</span>
+<span class="cmd">EHLO client.com</span>
+<span class="out">250-mail.example.com Hello</span>
+<span class="cmd">MAIL FROM:&lt;alice@gmail.com&gt;</span>
+<span class="out">250 OK</span>
+<span class="cmd">RCPT TO:&lt;bob@yahoo.com&gt;</span>
+<span class="out">250 OK</span>
+<span class="cmd">DATA</span>
+<span class="out">354 Start mail input; end with &lt;CRLF&gt;.&lt;CRLF&gt;</span>
+<span class="cmd">Subject: Hello Bob
+From: alice@gmail.com
+To: bob@yahoo.com
+
+Hi Bob! How are you?
+.</span>
+<span class="out">250 OK: Message accepted</span>
+<span class="cmd">QUIT</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Test SMTP</div>
+        <pre><span class="cmd">telnet smtp.gmail.com 587</span>      <span class="comment"># Connect to SMTP</span>
+<span class="cmd">openssl s_client -starttls smtp -connect smtp.gmail.com:587</span>
+<span class="cmd">echo "Test" | mail -s "Subject" user@example.com</span>
+<span class="cmd">sendmail user@example.com &lt; email.txt</span>
+<span class="cmd">postfix status</span>                <span class="comment"># Check mail server status</span>
+<span class="cmd">mailq</span>                          <span class="comment"># View mail queue</span></pre>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>You send an email from <strong>Gmail</strong> to a friend on <strong>Yahoo</strong>. Gmail's SMTP server receives your email, looks up Yahoo's mail server via <strong>MX DNS record</strong>, and relays your message using SMTP (port 25) to Yahoo's server. Your friend then retrieves it using <strong>POP3 or IMAP</strong>.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — SMTP</h4>
+        <ol>
+          <li>What does SMTP stand for? What is it used for?</li>
+          <li>What port does SMTP use for client submission?</li>
+          <li>What SMTP command sets the sender's address?</li>
+          <li>Can SMTP receive emails? Explain why or why not.</li>
+          <li>What is the difference between SMTP and SMTPS?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 125 — POP3 -->
+<section id="pop3">
+  <div class="section-title">📥 Page 125 — POP3</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📥</div>
+      <div class="card-title-block">
+        <h2>POP3 — Post Office Protocol v3</h2>
+        <div class="subtitle">Download emails from server to local device</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>POP3</strong> downloads emails from a mail server to the local device and (by default) <strong>deletes them from the server</strong>. It's a simple "download and delete" protocol — great for single-device use.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 110 (POP3)</span>
+        <span class="tag tag-port">Port 995 (POP3S)</span>
+        <span class="tag tag-layer">Layer 7</span>
+        <span class="tag tag-insecure">Downloads & Deletes</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 POP3 Commands</h4>
+          <ul>
+            <li><code>USER</code> — Username</li>
+            <li><code>PASS</code> — Password</li>
+            <li><code>STAT</code> — Message count & size</li>
+            <li><code>LIST</code> — List messages</li>
+            <li><code>RETR n</code> — Retrieve message n</li>
+            <li><code>DELE n</code> — Delete message n</li>
+            <li><code>QUIT</code> — Close session</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>⚙️ POP3 Behaviour</h4>
+          <ul>
+            <li>Emails downloaded to local storage</li>
+            <li>Server copies deleted after download</li>
+            <li>Works offline after download</li>
+            <li>Single device access</li>
+            <li>Simple and lightweight</li>
+            <li>Cannot sync across devices</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">POP3 SESSION SYNTAX</div>
+        <pre><span class="out">+OK POP3 server ready</span>
+<span class="cmd">USER alice</span>
+<span class="out">+OK</span>
+<span class="cmd">PASS secret123</span>
+<span class="out">+OK alice's mailbox has 3 messages</span>
+<span class="cmd">STAT</span>
+<span class="out">+OK 3 6142</span>
+<span class="cmd">LIST</span>
+<span class="out">+OK 3 messages
+1 1234
+2 2345
+3 2563</span>
+<span class="cmd">RETR 1</span>
+<span class="out">+OK 1234 octets
+...email content...</span>
+<span class="cmd">DELE 1</span>
+<span class="out">+OK message 1 deleted</span>
+<span class="cmd">QUIT</span></pre>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>Outlook configured with POP3 connects to your ISP's mail server, downloads all new emails to your PC, and deletes them from the server. If you check mail on your phone, those emails won't appear — because they were removed from the server. This is why <strong>IMAP</strong> is preferred today.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — POP3</h4>
+        <ol>
+          <li>What does POP3 stand for?</li>
+          <li>What port does POP3 use?</li>
+          <li>Why does POP3 fail when using multiple devices?</li>
+          <li>What command retrieves the 2nd email in POP3?</li>
+          <li>Compare POP3 and IMAP in one sentence each.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 126 — IMAP -->
+<section id="imap">
+  <div class="section-title">📨 Page 126 — IMAP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📨</div>
+      <div class="card-title-block">
+        <h2>IMAP — Internet Message Access Protocol</h2>
+        <div class="subtitle">Access emails on server — sync across all devices</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>IMAP</strong> allows email clients to access and manage emails <strong>directly on the mail server</strong>. Emails remain on the server, enabling synchronization across multiple devices. Reading on phone marks it read on PC too.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 143 (IMAP)</span>
+        <span class="tag tag-port">Port 993 (IMAPS)</span>
+        <span class="tag tag-layer">Layer 7</span>
+        <span class="tag tag-secure">Multi-device sync</span>
+      </div>
+
+      <table class="cmp-table">
+        <tr><th>Feature</th><th>POP3</th><th>IMAP</th></tr>
+        <tr><td>Port</td><td>110 / 995</td><td>143 / 993</td></tr>
+        <tr><td>Email storage</td><td>Local device</td><td>Server (cloud)</td></tr>
+        <tr><td>Multi-device sync</td><td>❌ No</td><td>✅ Yes</td></tr>
+        <tr><td>Offline access</td><td>✅ Yes</td><td>⚠️ Limited</td></tr>
+        <tr><td>Server space usage</td><td>Low (deleted)</td><td>High (kept)</td></tr>
+        <tr><td>Folder support</td><td>❌ No</td><td>✅ Yes</td></tr>
+        <tr><td>Best for</td><td>Single PC</td><td>Multiple devices</td></tr>
+      </table>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>You read an email on Gmail on your phone. Then open your laptop — the email is already marked as read. Delete it on your laptop — it disappears from your phone too. This is <strong>IMAP in action</strong>: all clients stay synced with the server. Gmail, Outlook 365, Yahoo Mail all use IMAP.</p>
+      </div>
+
+      <div class="adv-grid">
+        <div class="adv-box green"><h5>✅ IMAP Advantages</h5><ul><li>Access from any device</li><li>Emails synced in real-time</li><li>Server-side folder management</li><li>Backup on server</li></ul></div>
+        <div class="adv-box red"><h5>❌ IMAP Disadvantages</h5><ul><li>Requires internet to read mail</li><li>Uses server storage space</li><li>Slower than POP3</li><li>Privacy: mail stays on server</li></ul></div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — IMAP</h4>
+        <ol>
+          <li>What does IMAP stand for?</li>
+          <li>Which is better for a user with 3 devices — IMAP or POP3?</li>
+          <li>What port does IMAPS use?</li>
+          <li>Does IMAP delete emails from the server by default?</li>
+          <li>Name two email services that use IMAP.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 127 — DNS -->
+<section id="dns">
+  <div class="section-title">🔍 Page 127 — DNS</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🔍</div>
+      <div class="card-title-block">
+        <h2>DNS — Domain Name System</h2>
+        <div class="subtitle">The Internet's Phone Book — Names to IP Addresses</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>DNS</strong> translates human-readable domain names (like <code>www.google.com</code>) into machine-readable IP addresses (like <code>142.250.64.100</code>). Without DNS, we'd need to memorize IPs for every website.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 53 (UDP/TCP)</span>
+        <span class="tag tag-layer">Layer 7 — Application</span>
+        <span class="tag tag-type">Protocol: UDP (mainly)</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 DNS Record Types</h4>
+          <ul>
+            <li><strong>A</strong> — IPv4 address mapping</li>
+            <li><strong>AAAA</strong> — IPv6 address mapping</li>
+            <li><strong>MX</strong> — Mail server address</li>
+            <li><strong>CNAME</strong> — Alias for a domain</li>
+            <li><strong>NS</strong> — Name server</li>
+            <li><strong>TXT</strong> — Text records (SPF, DKIM)</li>
+            <li><strong>PTR</strong> — Reverse lookup</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🔗 DNS Hierarchy</h4>
+          <ul>
+            <li><strong>Root DNS</strong> — Top of hierarchy (.)</li>
+            <li><strong>TLD DNS</strong> — .com, .org, .net</li>
+            <li><strong>Authoritative DNS</strong> — knows the domain</li>
+            <li><strong>Recursive Resolver</strong> — queries on your behalf</li>
+            <li><strong>Cache</strong> — stores recent results</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flowchart">
+        <h4>🔁 DNS Resolution Flow</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">Browser<br><small>www.google.com</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Check Cache<br><small>Local/OS</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">Recursive<br><small>Resolver (ISP)</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Root DNS<br><small>.com?</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">TLD DNS<br><small>google.com?</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">Authoritative<br><small>→ IP: 142.250.x.x</small></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — DNS Commands</div>
+        <pre><span class="cmd">nslookup google.com</span>            <span class="comment"># Basic DNS lookup</span>
+<span class="cmd">dig google.com</span>                  <span class="comment"># Detailed DNS query</span>
+<span class="cmd">dig google.com MX</span>               <span class="comment"># Query MX records</span>
+<span class="cmd">dig +trace google.com</span>           <span class="comment"># Full DNS trace</span>
+<span class="cmd">host google.com</span>                 <span class="comment"># Quick lookup</span>
+<span class="cmd">cat /etc/resolv.conf</span>            <span class="comment"># View DNS server config</span>
+<span class="cmd">systemctl restart systemd-resolved</span> <span class="comment"># Restart DNS resolver</span>
+<span class="cmd">dig -x 8.8.8.8</span>                  <span class="comment"># Reverse DNS lookup</span></pre>
+      </div>
+
+      <div class="diagram-box">DNS HIERARCHY DIAGRAM
+
+                       . (Root DNS)
+                      /    |    \
+                    .com  .org  .net
+                   /
+              google.com  (Authoritative DNS)
+             /           \
+        www.google.com   mail.google.com
+        142.250.64.100   142.250.60.125</div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>You type <strong>www.youtube.com</strong>. Your OS checks its local cache (nothing found). It asks your ISP's recursive resolver → the resolver asks Root DNS → TLD (.com) DNS → YouTube's authoritative DNS → returns IP <code>142.250.80.46</code>. Your browser connects. Whole process: under <strong>50ms</strong>!</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — DNS</h4>
+        <ol>
+          <li>What does DNS stand for and what is its purpose?</li>
+          <li>What port does DNS use? Which transport protocol?</li>
+          <li>Run <code>dig google.com A</code> — what IP do you get?</li>
+          <li>What DNS record type routes email to a mail server?</li>
+          <li>Explain DNS caching and why it speeds up browsing.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 128 — DHCP -->
+<section id="dhcp">
+  <div class="section-title">🏷️ Page 128 — DHCP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🏷️</div>
+      <div class="card-title-block">
+        <h2>DHCP — Dynamic Host Configuration Protocol</h2>
+        <div class="subtitle">Auto-assign IP addresses to devices on a network</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>DHCP</strong> automatically assigns IP addresses, subnet masks, default gateways, and DNS server addresses to devices joining a network — eliminating manual configuration. Without DHCP, every device would need a manually configured static IP.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 67 (Server)</span>
+        <span class="tag tag-port">Port 68 (Client)</span>
+        <span class="tag tag-layer">Layer 7 — Application</span>
+        <span class="tag tag-type">Protocol: UDP</span>
+      </div>
+
+      <div class="flowchart">
+        <h4>🔁 DHCP DORA Process (4-Step Handshake)</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">D — Discover<br><small>Client broadcasts</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">O — Offer<br><small>Server offers IP</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">R — Request<br><small>Client accepts IP</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">A — Acknowledge<br><small>Server confirms</small></div>
+        </div>
+      </div>
+
+      <div class="diagram-box">DHCP DORA FLOW
+
+Client                              DHCP Server
+  |                                      |
+  |---[DHCPDISCOVER broadcast]--------→  |  "Anyone have an IP for me?"
+  |                                      |
+  |  ←--------[DHCPOFFER]---------------|  "Here: 192.168.1.50, lease 24h"
+  |                                      |
+  |---[DHCPREQUEST]-------------------→  |  "I'll take 192.168.1.50"
+  |                                      |
+  |  ←--------[DHCPACK]-----------------|  "Confirmed! It's yours."
+  |                                      |
+  IP: 192.168.1.50 ✅</div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — DHCP Commands</div>
+        <pre><span class="cmd">dhclient eth0</span>              <span class="comment"># Request IP via DHCP</span>
+<span class="cmd">dhclient -r eth0</span>           <span class="comment"># Release DHCP lease</span>
+<span class="cmd">ip addr show</span>               <span class="comment"># Show assigned IPs</span>
+<span class="cmd">cat /var/lib/dhcp/dhclient.leases</span> <span class="comment"># View DHCP lease info</span>
+<span class="cmd">systemctl status isc-dhcp-server</span>  <span class="comment"># DHCP server status</span>
+<span class="cmd">journalctl -u dhcpd</span>        <span class="comment"># DHCP server logs</span></pre>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>You connect your phone to a coffee shop Wi-Fi. Within 1 second, your phone has an IP address (<strong>192.168.0.14</strong>), knows its subnet mask, gateway, and DNS server — all courtesy of the router's <strong>DHCP server</strong>. Without DHCP, the café staff would need to manually configure each device.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📌 DHCP Assigns</h4>
+          <ul>
+            <li>IP Address (e.g., 192.168.1.50)</li>
+            <li>Subnet Mask (e.g., 255.255.255.0)</li>
+            <li>Default Gateway (router IP)</li>
+            <li>DNS Server (e.g., 8.8.8.8)</li>
+            <li>Lease Duration (time limit)</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>⚙️ DHCP Lease Types</h4>
+          <ul>
+            <li><strong>Dynamic</strong> — Temporary, auto-assigned</li>
+            <li><strong>Static/Reserved</strong> — Same IP always (by MAC)</li>
+            <li><strong>Manual</strong> — Admin-configured per device</li>
+            <li><strong>Lease Time</strong> — How long IP is valid</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — DHCP</h4>
+        <ol>
+          <li>Expand DORA and explain each step.</li>
+          <li>What port does the DHCP server listen on?</li>
+          <li>What information does DHCP provide to clients?</li>
+          <li>What is a DHCP lease?</li>
+          <li>Run <code>dhclient -v eth0</code> and observe the output.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 129 — SNMP -->
+<section id="snmp">
+  <div class="section-title">📊 Page 129 — SNMP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📊</div>
+      <div class="card-title-block">
+        <h2>SNMP — Simple Network Management Protocol</h2>
+        <div class="subtitle">Monitor and manage network devices remotely</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>SNMP</strong> is used to <strong>monitor and manage</strong> network devices (routers, switches, servers, printers) from a central location. It collects statistics like CPU load, bandwidth, uptime, and can trigger alerts or configure devices remotely.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 161 (Agent)</span>
+        <span class="tag tag-port">Port 162 (Trap/Manager)</span>
+        <span class="tag tag-layer">Layer 7</span>
+        <span class="tag tag-type">Protocol: UDP</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 SNMP Operations</h4>
+          <ul>
+            <li><code>GET</code> — Retrieve a value</li>
+            <li><code>GET-NEXT</code> — Retrieve next value</li>
+            <li><code>GET-BULK</code> — Retrieve multiple values</li>
+            <li><code>SET</code> — Set/change a value</li>
+            <li><code>TRAP</code> — Device sends alert</li>
+            <li><code>INFORM</code> — Acknowledged trap</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🧩 SNMP Components</h4>
+          <ul>
+            <li><strong>Manager</strong> — Central monitoring system</li>
+            <li><strong>Agent</strong> — Software on managed device</li>
+            <li><strong>MIB</strong> — Management Info Base (data structure)</li>
+            <li><strong>OID</strong> — Object Identifier (unique data ID)</li>
+            <li><strong>Community String</strong> — Authentication string</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — SNMP Commands</div>
+        <pre><span class="cmd">snmpget -v2c -c public 192.168.1.1 sysDescr.0</span>
+<span class="comment"># Get system description</span>
+
+<span class="cmd">snmpwalk -v2c -c public 192.168.1.1</span>
+<span class="comment"># Walk the entire MIB tree</span>
+
+<span class="cmd">snmpset -v2c -c private 192.168.1.1 sysName.0 s "NewRouter"</span>
+<span class="comment"># Set system name</span>
+
+<span class="cmd">snmptrap -v2c -c public manager 0 linkDown</span>
+<span class="comment"># Send a trap notification</span></pre>
+      </div>
+
+      <table class="cmp-table">
+        <tr><th>Version</th><th>Security</th><th>Features</th></tr>
+        <tr><td>SNMPv1</td><td>Community string (weak)</td><td>Basic GET/SET/TRAP</td></tr>
+        <tr><td>SNMPv2c</td><td>Community string</td><td>GET-BULK, better performance</td></tr>
+        <tr><td>SNMPv3</td><td>✅ Authentication + Encryption</td><td>Secure, recommended</td></tr>
+      </table>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>A network engineer uses <strong>Zabbix or PRTG</strong> (SNMP manager tools) to monitor 500 routers. If a router's CPU exceeds 90%, the router's SNMP agent sends a <strong>TRAP</strong> on port 162 to the manager, which triggers an alert to the engineer's phone. All without manually checking each device.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — SNMP</h4>
+        <ol>
+          <li>What is SNMP used for in network administration?</li>
+          <li>What is the difference between SNMP GET and TRAP?</li>
+          <li>Which SNMP version is most secure?</li>
+          <li>What is an MIB and what does it store?</li>
+          <li>What port does SNMP agent listen on?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 130 — TELNET -->
+<section id="telnet">
+  <div class="section-title">💻 Page 130 — Telnet</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">💻</div>
+      <div class="card-title-block">
+        <h2>Telnet</h2>
+        <div class="subtitle">Remote command-line access — unencrypted (legacy)</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>Telnet</strong> is a protocol that provides a bidirectional text-based communication channel over a network, allowing users to remotely log in to another computer and issue commands. <strong>⚠️ No encryption</strong> — all data including passwords are sent in plain text.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 23</span>
+        <span class="tag tag-layer">Layer 7</span>
+        <span class="tag tag-type">Protocol: TCP</span>
+        <span class="tag tag-insecure">⚠️ Insecure — use SSH</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Telnet Commands</div>
+        <pre><span class="cmd">telnet 192.168.1.1</span>         <span class="comment"># Connect to router via Telnet</span>
+<span class="cmd">telnet google.com 80</span>       <span class="comment"># Test HTTP on port 80</span>
+<span class="cmd">telnet smtp.gmail.com 587</span>  <span class="comment"># Test SMTP connection</span>
+<span class="out">Trying 192.168.1.1...
+Connected to 192.168.1.1.
+Escape character is '^]'.
+Login: admin
+Password:
+Router&gt;</span>
+<span class="cmd">show interfaces</span>            <span class="comment"># Router command over Telnet</span></pre>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME USE</h4>
+        <p>Telnet is mostly used today for <strong>testing TCP port connectivity</strong> (e.g., <code>telnet host 443</code>). Old network devices still use Telnet for management, but it should always be replaced with <strong>SSH</strong> for real remote administration due to security concerns.</p>
+      </div>
+
+      <div class="adv-grid">
+        <div class="adv-box green"><h5>✅ Use Telnet For</h5><ul><li>Testing port connectivity</li><li>Legacy device access</li><li>Debugging network services</li></ul></div>
+        <div class="adv-box red"><h5>❌ Never Use Telnet For</h5><ul><li>Production server management</li><li>Sending passwords</li><li>Any internet-facing connection</li></ul></div>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — Telnet</h4>
+        <ol>
+          <li>What port does Telnet use?</li>
+          <li>Why is Telnet considered insecure?</li>
+          <li>Use Telnet to test if port 80 is open on a server.</li>
+          <li>What replaced Telnet for secure remote access?</li>
+          <li>Can Telnet be used to send HTTP requests manually?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 131 — SSH -->
+<section id="ssh">
+  <div class="section-title">🔐 Page 131 — SSH</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🔐</div>
+      <div class="card-title-block">
+        <h2>SSH — Secure Shell</h2>
+        <div class="subtitle">Encrypted remote access — the gold standard</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>SSH</strong> provides a <strong>secure, encrypted</strong> channel for remote login and command execution. It replaced Telnet and uses public-key cryptography for authentication. It also tunnels other protocols securely.</div>
+      <div class="tags">
+        <span class="tag tag-port">Port 22</span>
+        <span class="tag tag-layer">Layer 7</span>
+        <span class="tag tag-type">Protocol: TCP</span>
+        <span class="tag tag-secure">✅ Fully Encrypted</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>🔑 SSH Auth Methods</h4>
+          <ul>
+            <li>Password authentication</li>
+            <li>Public key authentication</li>
+            <li>Keyboard-interactive</li>
+            <li>Host-based authentication</li>
+            <li>Certificate-based auth</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>⚙️ SSH Features</h4>
+          <ul>
+            <li>Encrypted shell access</li>
+            <li>File transfer (SCP/SFTP)</li>
+            <li>Port forwarding/tunneling</li>
+            <li>X11 forwarding (GUI apps)</li>
+            <li>SOCKS proxy support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — SSH Commands</div>
+        <pre><span class="cmd">ssh user@192.168.1.10</span>              <span class="comment"># Basic SSH login</span>
+<span class="cmd">ssh -p 2222 user@server.com</span>        <span class="comment"># Custom port</span>
+<span class="cmd">ssh-keygen -t rsa -b 4096</span>          <span class="comment"># Generate SSH key pair</span>
+<span class="cmd">ssh-copy-id user@192.168.1.10</span>      <span class="comment"># Copy public key to server</span>
+<span class="cmd">scp file.txt user@server:/home/</span>    <span class="comment"># Copy file via SSH</span>
+<span class="cmd">ssh -L 8080:localhost:80 user@srv</span>  <span class="comment"># Local port forwarding</span>
+<span class="cmd">ssh -D 1080 user@server</span>            <span class="comment"># SOCKS proxy tunnel</span>
+<span class="cmd">ssh -X user@server xterm</span>           <span class="comment"># X11 forwarding</span>
+<span class="cmd">cat ~/.ssh/authorized_keys</span>         <span class="comment"># View authorized keys</span></pre>
+      </div>
+
+      <div class="flowchart">
+        <h4>🔁 SSH Handshake Flow</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">Client<br>connects</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Version<br>Exchange</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">Key Exchange<br>(Diffie-Hellman)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Server Auth<br>(Host Key)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">User Auth<br>(Key/Password)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">🔐 Encrypted<br>Session Open</div>
+        </div>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>A DevOps engineer manages <strong>500 cloud servers on AWS</strong>. They connect using <code>ssh -i mykey.pem ec2-user@54.12.x.x</code>. Using an RSA key pair (no password), they're in the server in milliseconds — fully encrypted. All server configuration, deployments, and troubleshooting happen over SSH.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — SSH</h4>
+        <ol>
+          <li>What is SSH and on which port does it operate?</li>
+          <li>Generate an SSH key pair using <code>ssh-keygen</code>.</li>
+          <li>What is the difference between SSH and Telnet?</li>
+          <li>How does public key authentication work in SSH?</li>
+          <li>Use SCP to copy a file to a remote server.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 132 — ARP -->
+<section id="arp">
+  <div class="section-title">📡 Page 132 — ARP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📡</div>
+      <div class="card-title-block">
+        <h2>ARP — Address Resolution Protocol</h2>
+        <div class="subtitle">Map IP addresses to MAC addresses on local network</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>ARP</strong> resolves a known IP address to a <strong>MAC (hardware) address</strong>. When a device wants to communicate with another on the same local network, it broadcasts an ARP Request to find the MAC address for the target IP.</div>
+      <div class="tags">
+        <span class="tag tag-layer">Layer 2/3 — Data Link/Network</span>
+        <span class="tag tag-type">Protocol: Ethernet Broadcast</span>
+        <span class="tag tag-port">No port (Layer 2)</span>
+      </div>
+
+      <div class="diagram-box">ARP REQUEST / REPLY PROCESS
+
+Device A (IP: 192.168.1.10)              Device B (IP: 192.168.1.20)
+    |                                              |
+    |--[ARP REQUEST BROADCAST]---------------→  ALL|
+    | "Who has 192.168.1.20? Tell .1.10"          |
+    |                                              |
+    |  ←-------[ARP REPLY UNICAST]----------------|
+    |   "192.168.1.20 is at MAC: AA:BB:CC:DD:EE:FF"|
+    |                                              |
+    | ✅ ARP Table Updated: 192.168.1.20 → AA:BB:CC|
+    |--------[Frame sent to MAC AA:BB:CC...]------→|</div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — ARP Commands</div>
+        <pre><span class="cmd">arp -a</span>                     <span class="comment"># Show ARP table</span>
+<span class="cmd">arp -n</span>                     <span class="comment"># Show numeric IPs (no DNS)</span>
+<span class="cmd">ip neigh show</span>              <span class="comment"># Modern ARP table view</span>
+<span class="cmd">arp -s 192.168.1.5 AA:BB:CC:DD:EE:FF</span> <span class="comment"># Static ARP entry</span>
+<span class="cmd">arp -d 192.168.1.5</span>         <span class="comment"># Delete ARP entry</span>
+<span class="cmd">arping 192.168.1.1</span>         <span class="comment"># Send ARP ping</span>
+<span class="cmd">tcpdump -i eth0 arp</span>        <span class="comment"># Capture ARP packets</span></pre>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>Your PC (<code>192.168.1.10</code>) wants to send data to your printer (<code>192.168.1.50</code>). It broadcasts: "Who has 192.168.1.50?" The printer replies with its MAC address. Your PC caches this in its <strong>ARP table</strong> for future use. Run <code>arp -a</code> to see your current ARP table!</p>
+      </div>
+
+      <div class="info-box mt">
+        <h4>⚠️ ARP Spoofing / Poisoning Attack</h4>
+        <ul>
+          <li>Attacker sends fake ARP replies</li>
+          <li>Associates attacker's MAC with victim's IP</li>
+          <li>Traffic is redirected to attacker (Man-in-the-Middle)</li>
+          <li>Defense: Dynamic ARP Inspection (DAI) on switches</li>
+        </ul>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — ARP</h4>
+        <ol>
+          <li>What does ARP stand for and what does it resolve?</li>
+          <li>Run <code>arp -a</code> on your machine — identify your gateway's MAC.</li>
+          <li>At which OSI layer does ARP operate?</li>
+          <li>What is ARP spoofing and how can it be prevented?</li>
+          <li>Explain the difference between ARP request and ARP reply.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 133 — RARP -->
+<section id="rarp">
+  <div class="section-title">🔄 Page 133 — RARP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🔄</div>
+      <div class="card-title-block">
+        <h2>RARP — Reverse Address Resolution Protocol</h2>
+        <div class="subtitle">MAC address → IP address (opposite of ARP)</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>RARP</strong> is the reverse of ARP. A diskless workstation that knows only its own <strong>MAC address</strong> broadcasts a RARP request to discover its <strong>IP address</strong> from a RARP server. Now largely replaced by <strong>DHCP</strong>.</div>
+      <div class="tags">
+        <span class="tag tag-layer">Layer 2 — Data Link</span>
+        <span class="tag tag-type">Legacy Protocol</span>
+        <span class="tag tag-insecure">Replaced by DHCP/BOOTP</span>
+      </div>
+
+      <table class="cmp-table">
+        <tr><th>Protocol</th><th>Input</th><th>Output</th><th>Direction</th></tr>
+        <tr><td>ARP</td><td>IP Address</td><td>MAC Address</td><td>IP → MAC</td></tr>
+        <tr><td>RARP</td><td>MAC Address</td><td>IP Address</td><td>MAC → IP</td></tr>
+        <tr><td>DHCP</td><td>MAC Address</td><td>IP + Config</td><td>Full config</td></tr>
+      </table>
+
+      <div class="diagram-box">RARP vs ARP
+
+  ARP:   IP 192.168.1.20  ──────────────→  MAC AA:BB:CC:DD
+  RARP:  MAC AA:BB:CC:DD  ──────────────→  IP 192.168.1.20
+
+  Client: "I'm AA:BB:CC:DD:EE:FF — what's my IP?"
+  RARP Server: "Your IP is 192.168.1.20"</div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE (Historical)</h4>
+        <p><strong>Diskless workstations</strong> in the 1980s had no hard drives and didn't know their IP. They'd broadcast RARP requests on boot to discover their IP from a RARP server. Today, <strong>DHCP</strong> does this far more efficiently (and also provides subnet, gateway, DNS). RARP is considered obsolete.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — RARP</h4>
+        <ol>
+          <li>What does RARP stand for and what does it do?</li>
+          <li>How is RARP different from ARP?</li>
+          <li>Why was RARP replaced by DHCP?</li>
+          <li>What type of devices originally used RARP?</li>
+          <li>What information can DHCP provide that RARP cannot?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 134 — ICMP -->
+<section id="icmp">
+  <div class="section-title">🏓 Page 134 — ICMP</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🏓</div>
+      <div class="card-title-block">
+        <h2>ICMP — Internet Control Message Protocol</h2>
+        <div class="subtitle">Network diagnostic and error reporting — ping & traceroute</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>ICMP</strong> is used by network devices to send error messages and operational information. It is the backbone of <strong>ping</strong> (test connectivity) and <strong>traceroute</strong> (trace the path). ICMP does not carry user data.</div>
+      <div class="tags">
+        <span class="tag tag-layer">Layer 3 — Network</span>
+        <span class="tag tag-type">Protocol: IP (no port)</span>
+        <span class="tag tag-type">IP Protocol: 1</span>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 ICMP Message Types</h4>
+          <ul>
+            <li>Type 0 — Echo Reply (ping reply)</li>
+            <li>Type 3 — Destination Unreachable</li>
+            <li>Type 5 — Redirect</li>
+            <li>Type 8 — Echo Request (ping)</li>
+            <li>Type 11 — Time Exceeded (TTL=0)</li>
+            <li>Type 12 — Parameter Problem</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🔧 ICMP Use Cases</h4>
+          <ul>
+            <li>ping — Test host reachability</li>
+            <li>traceroute — Trace packet path</li>
+            <li>Path MTU Discovery</li>
+            <li>Network unreachable errors</li>
+            <li>Time Exceeded for TTL</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — ICMP Commands</div>
+        <pre><span class="cmd">ping google.com</span>                   <span class="comment"># Ping (ICMP Echo Request)</span>
+<span class="cmd">ping -c 4 8.8.8.8</span>                 <span class="comment"># Ping 4 times</span>
+<span class="cmd">ping -s 1024 192.168.1.1</span>          <span class="comment"># Ping with custom packet size</span>
+<span class="cmd">traceroute google.com</span>             <span class="comment"># Trace route (Linux)</span>
+<span class="cmd">tracepath google.com</span>              <span class="comment"># Alternative to traceroute</span>
+<span class="cmd">mtr google.com</span>                    <span class="comment"># Real-time traceroute+ping</span>
+<span class="cmd">ping6 ipv6.google.com</span>             <span class="comment"># ICMPv6 ping</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">PING OUTPUT EXAMPLE</div>
+        <pre><span class="cmd">$ ping -c 4 google.com</span>
+<span class="out">PING google.com (142.250.64.100): 56 bytes
+64 bytes from 142.250.64.100: icmp_seq=0 ttl=55 time=12.4 ms
+64 bytes from 142.250.64.100: icmp_seq=1 ttl=55 time=11.8 ms
+64 bytes from 142.250.64.100: icmp_seq=2 ttl=55 time=12.1 ms
+64 bytes from 142.250.64.100: icmp_seq=3 ttl=55 time=12.3 ms
+
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss
+rtt min/avg/max/mdev = 11.8/12.1/12.4/0.2 ms</span></pre>
+      </div>
+
+      <div class="diagram-box">TRACEROUTE PATH EXAMPLE
+
+$ traceroute google.com
+  1   192.168.1.1        1 ms    ← Home Router
+  2   10.0.0.1           5 ms    ← ISP Gateway
+  3   172.16.50.1        9 ms    ← ISP Core Router
+  4   209.85.240.1      11 ms    ← Google Peering
+  5   142.250.64.100    12 ms    ← Google Server ✅
+
+Each hop = one router the packet crossed</div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>Your website is slow. You run <code>mtr google.com</code> and notice hop 4 has <strong>180ms latency</strong> — that's the bottleneck. You report it to your ISP. Or you run <code>ping 192.168.1.1</code> and get "Request timeout" — your router is unreachable. <strong>ICMP is the first diagnostic tool</strong> in every network engineer's kit.</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>🧠 Exercises — ICMP</h4>
+        <ol>
+          <li>What does ICMP stand for and what is it used for?</li>
+          <li>Run <code>ping -c 5 8.8.8.8</code> and analyze the output.</li>
+          <li>What ICMP type is an Echo Request? What type is Echo Reply?</li>
+          <li>How does traceroute use ICMP and TTL?</li>
+          <li>What does "Destination Unreachable" mean in ICMP?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 135-138 — FLOWS -->
+<section id="flows">
+  <div class="section-title">🔁 Pages 135–138 — Real-World Protocol Flows</div>
+
+  <!-- Email Flow -->
+  <div class="protocol-card" id="email-flow">
+    <div class="card-header">
+      <div class="card-emoji">📬</div>
+      <div class="card-title-block">
+        <h2>How Email Works (Page 136)</h2>
+        <div class="subtitle">SMTP + DNS + POP3/IMAP together</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="diagram-box">EMAIL SENDING FLOW — Alice → Bob
+
+Alice's Device                                    Bob's Device
+[Gmail App]                                      [Yahoo Mail]
+    |                                                  |
+    | 1. Alice sends email (SMTP Port 587)             |
+    ↓                                                  |
+[Gmail SMTP Server]                                    |
+    | 2. DNS MX lookup → find Yahoo mail server        |
+    | 3. SMTP relay to Yahoo (Port 25)                 |
+    ↓                                                  |
+[Yahoo SMTP Server]                                    |
+    | 4. Email stored in Bob's mailbox                 |
+    |                                                  |
+    | 5. Bob connects via IMAP/POP3 (Port 143/110)    |
+    |                                              ↓   |
+    |                                    [Bob reads email]
+
+Protocols Used: DNS → SMTP → IMAP/POP3</div>
+    </div>
+  </div>
+
+  <!-- Website Load -->
+  <div class="protocol-card" id="web-load">
+    <div class="card-header">
+      <div class="card-emoji">🖥️</div>
+      <div class="card-title-block">
+        <h2>Website Loading Process (Page 137)</h2>
+        <div class="subtitle">DNS + TCP + HTTPS together</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="diagram-box">WEBSITE LOADING — Step by Step
+
+User types: https://www.amazon.com
+
+STEP 1: DNS RESOLUTION
+  Browser → OS Cache → ISP DNS → Root → TLD → Amazon DNS
+  Result: 54.239.28.85
+
+STEP 2: TCP THREE-WAY HANDSHAKE (Port 443)
+  Client → SYN →         Server
+  Client ← SYN-ACK ←    Server
+  Client → ACK →         Server
+  [Connection Established]
+
+STEP 3: TLS HANDSHAKE (HTTPS)
+  Client Hello → Server Hello → Certificate → Key Exchange → Encrypted!
+
+STEP 4: HTTP GET REQUEST
+  GET / HTTP/1.1
+  Host: www.amazon.com
+
+STEP 5: SERVER RESPONSE
+  HTTP/1.1 200 OK
+  [HTML, CSS, JS, Images...]
+
+STEP 6: Browser renders the page ✅
+
+Total Protocols: DNS + TCP + TLS + HTTP</div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME: What happens in milliseconds</h4>
+        <p>When you hit Enter on <strong>https://www.amazon.com</strong>, approximately <strong>8 protocol steps</strong> execute in under <strong>200ms</strong> — DNS lookup, TCP connection, TLS handshake, HTTP request, response, and rendering. Modern browsers use <strong>HTTP/2</strong> to parallelize multiple requests simultaneously for speed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-Server -->
+  <div class="protocol-card" id="client-server">
+    <div class="card-header">
+      <div class="card-emoji">🔗</div>
+      <div class="card-title-block">
+        <h2>Client-Server Communication (Page 138)</h2>
+        <div class="subtitle">How clients and servers talk using TCP/IP</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="diagram-box">CLIENT-SERVER MODEL
+
+  ┌─────────────┐    REQUEST     ┌──────────────────┐
+  │   CLIENT    │ ─────────────→ │     SERVER       │
+  │             │                │                  │
+  │  Browser    │                │  Web Server      │
+  │  App        │                │  Database        │
+  │  Mobile     │ ←───────────── │  File System     │
+  └─────────────┘    RESPONSE    └──────────────────┘
+
+COMMUNICATION STEPS:
+  1. Client sends REQUEST (GET /page HTTP/1.1)
+  2. Server PROCESSES request
+  3. Server sends RESPONSE (200 OK + data)
+  4. Client RENDERS/uses the response
+
+Examples:
+  Browser ↔ Web Server   (HTTP/HTTPS)
+  App ↔ Database         (SQL queries)
+  Phone ↔ API            (REST/JSON)
+  Email Client ↔ Mail Server (SMTP/IMAP)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 139 — COMPARISON TABLE -->
+<section id="comparison">
+  <div class="section-title">📊 Page 139 — Protocol Comparison Table</div>
+  <div class="summary-section">
+    <div class="big-summary">
+      <table class="cmp-table">
+        <tr>
+          <th>Protocol</th><th>Full Name</th><th>Port</th><th>Layer</th><th>Transport</th><th>Purpose</th><th>Secure Version</th>
+        </tr>
+        <tr><td>HTTP</td><td>HyperText Transfer Protocol</td><td>80</td><td>7</td><td>TCP</td><td>Web browsing</td><td>HTTPS (443)</td></tr>
+        <tr><td>HTTPS</td><td>HTTP Secure</td><td>443</td><td>7</td><td>TCP</td><td>Secure web browsing</td><td>Itself</td></tr>
+        <tr><td>FTP</td><td>File Transfer Protocol</td><td>20/21</td><td>7</td><td>TCP</td><td>File transfer</td><td>SFTP/FTPS</td></tr>
+        <tr><td>SMTP</td><td>Simple Mail Transfer Protocol</td><td>25/587</td><td>7</td><td>TCP</td><td>Send email</td><td>SMTPS (465)</td></tr>
+        <tr><td>POP3</td><td>Post Office Protocol v3</td><td>110</td><td>7</td><td>TCP</td><td>Receive/download email</td><td>POP3S (995)</td></tr>
+        <tr><td>IMAP</td><td>Internet Message Access Protocol</td><td>143</td><td>7</td><td>TCP</td><td>Access email on server</td><td>IMAPS (993)</td></tr>
+        <tr><td>DNS</td><td>Domain Name System</td><td>53</td><td>7</td><td>UDP/TCP</td><td>Name resolution</td><td>DoH/DoT</td></tr>
+        <tr><td>DHCP</td><td>Dynamic Host Config Protocol</td><td>67/68</td><td>7</td><td>UDP</td><td>IP auto-assignment</td><td>DHCPv6</td></tr>
+        <tr><td>SNMP</td><td>Simple Network Mgmt Protocol</td><td>161/162</td><td>7</td><td>UDP</td><td>Network monitoring</td><td>SNMPv3</td></tr>
+        <tr><td>Telnet</td><td>Teletype Network</td><td>23</td><td>7</td><td>TCP</td><td>Remote terminal</td><td>SSH (22)</td></tr>
+        <tr><td>SSH</td><td>Secure Shell</td><td>22</td><td>7</td><td>TCP</td><td>Secure remote access</td><td>Itself</td></tr>
+        <tr><td>ARP</td><td>Address Resolution Protocol</td><td>N/A</td><td>2/3</td><td>Ethernet</td><td>IP → MAC resolution</td><td>DAI</td></tr>
+        <tr><td>RARP</td><td>Reverse ARP</td><td>N/A</td><td>2</td><td>Ethernet</td><td>MAC → IP resolution</td><td>DHCP</td></tr>
+        <tr><td>ICMP</td><td>Internet Control Message Protocol</td><td>N/A</td><td>3</td><td>IP</td><td>Diagnostics/errors</td><td>ICMPv6</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 140 — NETWORK SERVICES -->
+<section id="netservices">
+  <div class="section-title">🛰️ Page 140 — Network Services Overview</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🛰️</div>
+      <div class="card-title-block">
+        <h2>Network Services Overview</h2>
+        <div class="subtitle">Services that make the internet work</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="info-box">
+          <h4>🌐 Core Services</h4>
+          <ul>
+            <li><strong>DNS</strong> — Name resolution</li>
+            <li><strong>DHCP</strong> — IP assignment</li>
+            <li><strong>NAT</strong> — IP translation</li>
+            <li><strong>NTP</strong> — Time synchronization</li>
+            <li><strong>LDAP</strong> — Directory services</li>
+            <li><strong>RADIUS</strong> — Auth service</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>📡 Communication Services</h4>
+          <ul>
+            <li><strong>Email</strong> — SMTP/IMAP/POP3</li>
+            <li><strong>Web</strong> — HTTP/HTTPS</li>
+            <li><strong>File Share</strong> — FTP/SMB/NFS</li>
+            <li><strong>VoIP</strong> — SIP/RTP</li>
+            <li><strong>VPN</strong> — OpenVPN/IPSec</li>
+            <li><strong>CDN</strong> — Content delivery</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 Real-Time: Services in your home network</h4>
+        <p>Your home router runs: <strong>DHCP</strong> (assigns IPs to all devices), <strong>DNS forwarding</strong> (resolves names), <strong>NAT</strong> (shares one public IP across all devices), <strong>firewall</strong> (blocks incoming threats), and <strong>Wi-Fi</strong> (wireless access). All simultaneously, all the time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 141 — CLOUD -->
+<section id="cloud">
+  <div class="section-title">☁️ Page 141 — Cloud Networking Basics</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">☁️</div>
+      <div class="card-title-block">
+        <h2>Cloud Networking Basics</h2>
+        <div class="subtitle">Protocols in cloud environments — AWS, Azure, GCP</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>Cloud Networking</strong> extends traditional networking concepts into virtualized cloud infrastructure. All the same protocols (DNS, DHCP, HTTP, SSH) apply, but run on virtual networks (VPCs/VNets) with software-defined control.</div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>☁️ Cloud Network Components</h4>
+          <ul>
+            <li><strong>VPC</strong> — Virtual Private Cloud</li>
+            <li><strong>Subnet</strong> — Segments within VPC</li>
+            <li><strong>Security Groups</strong> — Virtual firewall</li>
+            <li><strong>Load Balancer</strong> — Distribute traffic</li>
+            <li><strong>CDN</strong> — Global content delivery</li>
+            <li><strong>Route Table</strong> — Traffic routing</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🔧 Protocols in Cloud</h4>
+          <ul>
+            <li>SSH — Server access</li>
+            <li>HTTPS — API & web traffic</li>
+            <li>DNS — Internal/external names</li>
+            <li>DHCP — VM IP assignment</li>
+            <li>BGP — Cloud routing</li>
+            <li>SNMP/CloudWatch — Monitoring</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>Netflix runs on <strong>AWS</strong>. When you hit play, traffic routes via AWS <strong>CloudFront CDN</strong> → <strong>Load Balancer</strong> → micro-services over <strong>HTTPS</strong>. AWS's internal <strong>VPC</strong> uses private IPs, <strong>security groups</strong> allow only needed ports, and <strong>Route 53 (DNS)</strong> directs you to the nearest server. The video streams over adaptive bitrate HTTPS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 142 — IoT -->
+<section id="iot">
+  <div class="section-title">📱 Page 142 — IoT Networking</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">📱</div>
+      <div class="card-title-block">
+        <h2>IoT Networking</h2>
+        <div class="subtitle">Internet of Things — protocols for smart devices</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="def-box">📖 <strong>IoT (Internet of Things)</strong> refers to connected physical devices (smart bulbs, thermostats, sensors, cameras) that communicate over networks. They use lightweight protocols due to limited power and processing capacity.</div>
+
+      <table class="cmp-table">
+        <tr><th>Protocol</th><th>Purpose</th><th>Port</th><th>Use Case</th></tr>
+        <tr><td>MQTT</td><td>Lightweight messaging</td><td>1883/8883</td><td>Smart home sensors</td></tr>
+        <tr><td>CoAP</td><td>HTTP for constrained devices</td><td>5683</td><td>Low-power sensors</td></tr>
+        <tr><td>HTTP/S</td><td>Web communication</td><td>80/443</td><td>Cloud APIs</td></tr>
+        <tr><td>Zigbee</td><td>Mesh networking</td><td>N/A</td><td>Smart bulbs</td></tr>
+        <tr><td>Bluetooth LE</td><td>Short-range wireless</td><td>N/A</td><td>Wearables</td></tr>
+        <tr><td>LoRaWAN</td><td>Long-range, low-power</td><td>N/A</td><td>Agricultural sensors</td></tr>
+      </table>
+
+      <div class="realtime-box">
+        <h4>🌍 REAL-TIME EXAMPLE</h4>
+        <p>Your <strong>smart thermostat</strong> uses <strong>Wi-Fi + MQTT</strong> to send temperature readings every 30 seconds to a cloud broker (port 1883). The mobile app subscribes to the same MQTT topic and displays the temperature in real-time. The thermostat also uses <strong>DHCP</strong> to get its IP and <strong>DNS</strong> to find the MQTT broker.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 143 — ERRORS -->
+<section id="errors">
+  <div class="section-title">🚫 Page 143 — Common Network Errors</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🚫</div>
+      <div class="card-title-block">
+        <h2>Common Network Errors</h2>
+        <div class="subtitle">Diagnose and understand network problems</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <table class="cmp-table">
+        <tr><th>Error</th><th>Meaning</th><th>Cause</th><th>Fix</th></tr>
+        <tr><td>Connection Refused</td><td>Port not listening</td><td>Service not running</td><td>Start service, check firewall</td></tr>
+        <tr><td>Connection Timed Out</td><td>No response received</td><td>Firewall/host down</td><td>Check connectivity, firewall rules</td></tr>
+        <tr><td>Host Unreachable</td><td>Can't route to host</td><td>Wrong IP/route missing</td><td>Check IP, gateway, routes</td></tr>
+        <tr><td>DNS Resolution Failed</td><td>Can't resolve hostname</td><td>DNS server down/wrong</td><td>Check /etc/resolv.conf</td></tr>
+        <tr><td>SSL Certificate Error</td><td>HTTPS cert invalid</td><td>Expired or wrong cert</td><td>Renew/replace certificate</td></tr>
+        <tr><td>404 Not Found</td><td>Resource doesn't exist</td><td>Wrong URL/deleted file</td><td>Verify URL path</td></tr>
+        <tr><td>500 Server Error</td><td>Server-side failure</td><td>Code/config error</td><td>Check server logs</td></tr>
+        <tr><td>Packet Loss</td><td>Packets not arriving</td><td>Network congestion/link</td><td>Check physical layer, routes</td></tr>
+      </table>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Error Diagnosis Commands</div>
+        <pre><span class="cmd">ping -c 4 8.8.8.8</span>              <span class="comment"># Test internet connectivity</span>
+<span class="cmd">ping -c 4 192.168.1.1</span>          <span class="comment"># Test gateway</span>
+<span class="cmd">nslookup google.com</span>            <span class="comment"># Test DNS resolution</span>
+<span class="cmd">curl -v https://site.com</span>       <span class="comment"># Verbose HTTP connection test</span>
+<span class="cmd">ss -tlnp</span>                       <span class="comment"># Show listening ports</span>
+<span class="cmd">netstat -rn</span>                    <span class="comment"># Show routing table</span>
+<span class="cmd">ip route show</span>                  <span class="comment"># Modern routing table</span>
+<span class="cmd">dmesg | grep eth</span>               <span class="comment"># Check NIC errors</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 144 — TROUBLESHOOTING -->
+<section id="troubleshoot">
+  <div class="section-title">🔧 Page 144 — Troubleshooting Basics</div>
+  <div class="protocol-card">
+    <div class="card-header">
+      <div class="card-emoji">🔧</div>
+      <div class="card-title-block">
+        <h2>Network Troubleshooting Basics</h2>
+        <div class="subtitle">Systematic approach to diagnosing network issues</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="flowchart">
+        <h4>🔁 Troubleshooting Flowchart — OSI Bottom-Up Method</h4>
+        <div class="flow-steps">
+          <div class="flow-step start">Layer 1<br><small>Check cables/Wi-Fi</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Layer 2<br><small>Check MAC/ARP</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step proc">Layer 3<br><small>Ping gateway/IP</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step mid">Layer 4<br><small>Check TCP ports</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step end">Layer 7<br><small>Test app protocol</small></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">🐧 LINUX — Complete Troubleshooting Toolkit</div>
+        <pre><span class="comment"># Layer 1 — Physical</span>
+<span class="cmd">ip link show</span>                   <span class="comment"># Interface status (UP/DOWN)</span>
+<span class="cmd">ethtool eth0</span>                   <span class="comment"># Physical link details</span>
+
+<span class="comment"># Layer 2 — Data Link</span>
+<span class="cmd">arp -a</span>                         <span class="comment"># ARP table</span>
+<span class="cmd">ip neigh</span>                       <span class="comment"># Neighbor/ARP table</span>
+
+<span class="comment"># Layer 3 — Network</span>
+<span class="cmd">ping 192.168.1.1</span>               <span class="comment"># Ping default gateway</span>
+<span class="cmd">traceroute 8.8.8.8</span>            <span class="comment"># Trace route</span>
+<span class="cmd">ip route show</span>                  <span class="comment"># Routing table</span>
+
+<span class="comment"># Layer 4 — Transport</span>
+<span class="cmd">telnet host 80</span>                 <span class="comment"># Test TCP port</span>
+<span class="cmd">nc -zv host 443</span>                <span class="comment"># TCP port scan</span>
+<span class="cmd">ss -tlnp</span>                       <span class="comment"># All listening TCP ports</span>
+
+<span class="comment"># Layer 7 — Application</span>
+<span class="cmd">curl -v http://site.com</span>        <span class="comment"># HTTP test</span>
+<span class="cmd">dig @8.8.8.8 google.com</span>       <span class="comment"># DNS test with specific server</span>
+<span class="cmd">openssl s_client -connect site:443</span> <span class="comment"># HTTPS/TLS test</span></pre>
+      </div>
+
+      <div class="grid2">
+        <div class="info-box">
+          <h4>📋 Troubleshooting Steps</h4>
+          <ul>
+            <li>1. Define the problem clearly</li>
+            <li>2. Gather information</li>
+            <li>3. Consider possible causes</li>
+            <li>4. Create an action plan</li>
+            <li>5. Implement the solution</li>
+            <li>6. Verify the fix works</li>
+            <li>7. Document the solution</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>🧰 Key Diagnostic Tools</h4>
+          <ul>
+            <li>ping — connectivity test</li>
+            <li>traceroute — path tracing</li>
+            <li>nslookup/dig — DNS check</li>
+            <li>netstat/ss — port status</li>
+            <li>tcpdump — packet capture</li>
+            <li>Wireshark — packet analysis</li>
+            <li>mtr — real-time trace</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 145 — UNIT SUMMARY -->
+<section id="summary">
+  <div class="section-title">📝 Page 145 — Unit Summary & Master Reference</div>
+  <div class="summary-section">
+    <div class="section-title">⚡ Quick Reference — All Protocols At a Glance</div>
+
+    <div class="big-summary">
+      <table class="cmp-table">
+        <tr>
+          <th>Emoji</th><th>Protocol</th><th>Port(s)</th><th>Layer</th><th>Job in One Line</th><th>Secure Alt</th>
+        </tr>
+        <tr><td>🌐</td><td>HTTP</td><td>80</td><td>7</td><td>Load web pages (unencrypted)</td><td>HTTPS</td></tr>
+        <tr><td>🔒</td><td>HTTPS</td><td>443</td><td>7</td><td>Load web pages (encrypted TLS)</td><td>Itself</td></tr>
+        <tr><td>📁</td><td>FTP</td><td>20/21</td><td>7</td><td>Transfer files to/from server</td><td>SFTP/FTPS</td></tr>
+        <tr><td>📧</td><td>SMTP</td><td>25/587/465</td><td>7</td><td>SEND email</td><td>SMTPS</td></tr>
+        <tr><td>📥</td><td>POP3</td><td>110/995</td><td>7</td><td>DOWNLOAD & DELETE email from server</td><td>POP3S</td></tr>
+        <tr><td>📨</td><td>IMAP</td><td>143/993</td><td>7</td><td>READ email from server (sync)</td><td>IMAPS</td></tr>
+        <tr><td>🔍</td><td>DNS</td><td>53</td><td>7</td><td>Translate domain names to IPs</td><td>DoH/DoT</td></tr>
+        <tr><td>🏷️</td><td>DHCP</td><td>67/68</td><td>7</td><td>Auto-assign IPs to devices</td><td>DHCPv6</td></tr>
+        <tr><td>📊</td><td>SNMP</td><td>161/162</td><td>7</td><td>Monitor/manage network devices</td><td>SNMPv3</td></tr>
+        <tr><td>💻</td><td>Telnet</td><td>23</td><td>7</td><td>Remote terminal (insecure)</td><td>SSH</td></tr>
+        <tr><td>🔐</td><td>SSH</td><td>22</td><td>7</td><td>Secure encrypted remote access</td><td>Itself</td></tr>
+        <tr><td>📡</td><td>ARP</td><td>—</td><td>2/3</td><td>IP → MAC address resolution</td><td>DAI</td></tr>
+        <tr><td>🔄</td><td>RARP</td><td>—</td><td>2</td><td>MAC → IP address resolution (legacy)</td><td>DHCP</td></tr>
+        <tr><td>🏓</td><td>ICMP</td><td>—</td><td>3</td><td>Ping, traceroute, error messages</td><td>ICMPv6</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ CONCLUSION -->
+<div class="conclusion" id="conclusion">
+  <h2>🏁 Unit 7 — Conclusion</h2>
+  <p style="margin-bottom:14px;">Network protocols are the <strong>invisible language</strong> that powers every digital interaction. From loading a website (DNS → TCP → HTTPS) to sending an email (SMTP → DNS → IMAP), multiple protocols work in perfect harmony every second.</p>
+  <p style="margin-bottom:14px;">Understanding these protocols means you can <strong>diagnose problems</strong>, <strong>build secure systems</strong>, and <strong>understand the internet</strong> at its deepest level. Every port number, every handshake, every packet — now you know exactly what's happening.</p>
+  <p>
+    <span style="color:var(--accent1)">HTTP/S</span> → Web &nbsp;|&nbsp;
+    <span style="color:var(--accent3)">SMTP/POP3/IMAP</span> → Email &nbsp;|&nbsp;
+    <span style="color:var(--accent4)">DNS/DHCP</span> → Infrastructure &nbsp;|&nbsp;
+    <span style="color:#a78bfa">SSH/Telnet</span> → Remote Access &nbsp;|&nbsp;
+    <span style="color:var(--accent5)">ARP/ICMP</span> → Low-Level Network
+  </p>
+</div>
+
+<!-- FINAL EXERCISE BLOCK -->
+<div class="exercise-box">
+  <h4>🎓 Unit 7 — Final Review Questions</h4>
+  <ol>
+    <li>What protocol automatically gives your phone an IP when joining Wi-Fi?</li>
+    <li>Which port does SSH use? How does it differ from Telnet?</li>
+    <li>You type www.google.com — name every protocol involved in loading the page.</li>
+    <li>What is the difference between POP3 and IMAP?</li>
+    <li>Run <code>ping 8.8.8.8</code> and <code>traceroute 8.8.8.8</code>. What protocol do both use?</li>
+    <li>A device joins your network and gets MAC=AA:BB:CC. What ARP message does it broadcast?</li>
+    <li>What SNMP operation sends an unsolicited alert from device to manager?</li>
+    <li>Your website shows "ERR_NAME_NOT_RESOLVED". Which protocol failed?</li>
+    <li>Why was RARP replaced by DHCP?</li>
+    <li>Explain the 4-step DHCP DORA handshake in your own words.</li>
+  </ol>
+</div>
+
+</div><!-- /wrapper -->
+
+<div style="text-align:center; padding:20px; color:var(--muted); font-family:'Space Mono',monospace; font-size:11px; border-top:1px solid var(--border); margin-top:40px;">
+  UNIT 7 — NETWORK PROTOCOLS & SERVICES &nbsp;|&nbsp; Pages 121–145 &nbsp;|&nbsp; Complete Reference Guide
+</div>
+
+</body>
+</html>

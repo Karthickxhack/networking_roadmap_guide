@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP Addressing & Subnetting – Unit 6 Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Raleway:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #06080f;
+  --bg2:   #0b0f1e;
+  --bg3:   #101525;
+  --bg4:   #141b2d;
+  --lime:  #a3ff00;
+  --cyan:  #00e5ff;
+  --blue:  #3b82f6;
+  --indigo:#6366f1;
+  --pink:  #f472b6;
+  --amber: #f59e0b;
+  --green: #22c55e;
+  --red:   #f43f5e;
+  --text:  #e2e8f8;
+  --muted: #6b7fa3;
+  --border:rgba(163,255,0,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;line-height:1.75;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--lime);border-radius:3px;}
+
+/* ══ HERO ══ */
+.hero{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(163,255,0,0.15) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 90%, rgba(0,229,255,0.15) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 30% at 50% 50%, rgba(99,102,241,0.1) 0%,transparent 60%),
+    var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:70px 20px;position:relative;overflow:hidden;
+}
+.hero-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(rgba(163,255,0,0.15) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;
+}
+.u-badge{
+  background:linear-gradient(135deg,rgba(163,255,0,0.2),rgba(0,229,255,0.1));
+  border:1px solid rgba(163,255,0,0.5);color:var(--lime);
+  font-family:'Space Mono',monospace;font-size:0.7rem;font-weight:700;
+  letter-spacing:3px;padding:8px 22px;border-radius:100px;
+  margin-bottom:28px;text-transform:uppercase;
+  animation:fadeU 0.6s ease both;
+}
+.hero h1{
+  font-family:'Raleway',sans-serif;font-weight:900;
+  font-size:clamp(2.2rem,7vw,6.5rem);line-height:1;
+  background:linear-gradient(135deg,var(--lime) 0%,var(--cyan) 55%,var(--indigo) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:fadeU 0.7s ease 0.1s both;margin-bottom:10px;
+}
+.hero h2{
+  font-family:'Space Mono',monospace;font-size:clamp(0.85rem,2.5vw,1.4rem);
+  color:var(--muted);letter-spacing:6px;text-transform:uppercase;
+  animation:fadeU 0.7s ease 0.2s both;margin-bottom:28px;
+}
+.hero p{font-size:1.05rem;color:var(--muted);max-width:600px;margin:0 auto 42px;animation:fadeU 0.7s ease 0.3s both;}
+.hero-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeU 0.7s ease 0.4s both;}
+.hstat{
+  background:rgba(163,255,0,0.06);border:1px solid rgba(163,255,0,0.25);
+  border-radius:16px;padding:18px 26px;text-align:center;backdrop-filter:blur(10px);
+}
+.hstat .n{font-family:'Space Mono',monospace;font-size:2rem;font-weight:700;color:var(--lime);}
+.hstat .l{font-size:0.75rem;color:var(--muted);margin-top:4px;}
+
+/* ══ STICKY NAV ══ */
+nav{
+  position:sticky;top:0;z-index:999;
+  background:rgba(6,8,15,0.94);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);padding:11px 0;overflow-x:auto;
+}
+.navi{display:flex;gap:3px;justify-content:flex-start;white-space:nowrap;padding:0 20px;min-width:max-content;margin:0 auto;}
+nav a{
+  color:var(--muted);text-decoration:none;
+  font-family:'Space Mono',monospace;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.3px;padding:7px 11px;border-radius:7px;transition:all 0.2s;text-transform:uppercase;
+}
+nav a:hover{background:rgba(163,255,0,0.1);color:var(--lime);}
+
+/* ══ LAYOUT ══ */
+.container{max-width:1120px;margin:0 auto;padding:0 24px;}
+.section{padding:80px 0;border-bottom:1px solid var(--border);}
+
+/* ══ INDEX PANEL ══ */
+.index-panel{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:32px;
+}
+.index-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:8px;margin-top:20px;
+}
+.idx-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:10px;
+  background:var(--bg3);border:1px solid rgba(255,255,255,0.05);
+  text-decoration:none;color:var(--text);
+  transition:all 0.2s;font-size:0.85rem;
+}
+.idx-item:hover{border-color:rgba(163,255,0,0.4);background:rgba(163,255,0,0.06);color:var(--lime);}
+.idx-num{
+  font-family:'Space Mono',monospace;font-size:0.7rem;
+  color:var(--lime);min-width:30px;font-weight:700;
+}
+.idx-topic{font-weight:600;}
+
+/* ══ SECTION TITLES ══ */
+.sec-head{
+  font-family:'Raleway',sans-serif;font-weight:900;
+  font-size:clamp(1.6rem,4vw,2.5rem);margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;
+}
+.sec-sub{
+  font-size:0.92rem;color:var(--muted);
+  border-left:3px solid var(--lime);padding-left:14px;margin-bottom:36px;
+}
+
+/* ══ CARDS ══ */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;padding:26px;margin-bottom:16px;
+  position:relative;overflow:hidden;transition:all 0.2s;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--lime),var(--cyan),var(--indigo));
+  opacity:0;transition:opacity 0.2s;
+}
+.card:hover{border-color:rgba(163,255,0,0.3);transform:translateY(-2px);}
+.card:hover::before{opacity:1;}
+.card h3{
+  font-family:'Raleway',sans-serif;font-weight:700;font-size:1.05rem;
+  color:var(--lime);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+
+/* ══ CODE ══ */
+.code{
+  background:#020408;border:1px solid rgba(163,255,0,0.18);
+  border-radius:12px;padding:20px 24px;
+  font-family:'Space Mono',monospace;font-size:0.82rem;line-height:1.9;
+  overflow-x:auto;margin:14px 0;position:relative;
+}
+.code .ctag{position:absolute;top:9px;right:14px;font-size:0.65rem;color:var(--lime);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+.kw{color:#c792ea;} .fn{color:#82aaff;} .st{color:#c3e88d;}
+.cm{color:#2d4a5e;font-style:italic;} .nm{color:#f78c6c;} .vr{color:var(--lime);}
+.hl{color:var(--amber);} .er{color:var(--red);}
+
+/* ══ TABLES ══ */
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:0.87rem;}
+thead{background:linear-gradient(90deg,rgba(163,255,0,0.2),rgba(0,229,255,0.15));}
+thead th{padding:13px 16px;font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;letter-spacing:1px;color:#fff;text-align:left;}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;}
+tbody tr:hover{background:rgba(163,255,0,0.04);}
+tbody td{padding:11px 16px;vertical-align:top;}
+tbody tr:last-child{border-bottom:none;}
+
+/* ══ GRIDS ══ */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+
+/* ══ PILLS ══ */
+.p{display:inline-block;padding:2px 11px;border-radius:100px;font-size:0.72rem;font-weight:700;font-family:'Space Mono',monospace;margin:2px;}
+.pl{background:rgba(163,255,0,0.12);color:var(--lime);border:1px solid rgba(163,255,0,0.3);}
+.pc{background:rgba(0,229,255,0.12);color:var(--cyan);border:1px solid rgba(0,229,255,0.3);}
+.pb{background:rgba(59,130,246,0.12);color:var(--blue);border:1px solid rgba(59,130,246,0.3);}
+.pi{background:rgba(99,102,246,0.12);color:var(--indigo);border:1px solid rgba(99,102,246,0.3);}
+.pp{background:rgba(244,114,182,0.12);color:var(--pink);border:1px solid rgba(244,114,182,0.3);}
+.pa{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.3);}
+.pg{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.3);}
+.pr{background:rgba(244,63,94,0.12);color:var(--red);border:1px solid rgba(244,63,94,0.3);}
+
+/* ══ HIGHLIGHT BOXES ══ */
+.hb{border-radius:12px;padding:18px 22px;margin:14px 0;}
+.hb-l{background:rgba(163,255,0,0.07);border-left:4px solid var(--lime);}
+.hb-c{background:rgba(0,229,255,0.07);border-left:4px solid var(--cyan);}
+.hb-a{background:rgba(245,158,11,0.07);border-left:4px solid var(--amber);}
+.hb-r{background:rgba(244,63,94,0.07);border-left:4px solid var(--red);}
+.hb-g{background:rgba(34,197,94,0.07);border-left:4px solid var(--green);}
+.hb strong{display:block;margin-bottom:6px;font-family:'Space Mono',monospace;font-size:0.82rem;text-transform:uppercase;letter-spacing:1px;}
+
+/* ══ IP BIT VISUALISER ══ */
+.bit-row{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0;}
+.bit-box{
+  width:36px;height:36px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-size:0.8rem;font-weight:700;
+  border:1px solid rgba(255,255,255,0.1);flex-shrink:0;
+}
+.bit-1{background:rgba(163,255,0,0.2);color:var(--lime);border-color:rgba(163,255,0,0.4);}
+.bit-0{background:rgba(107,127,163,0.1);color:var(--muted);}
+.bit-h{background:rgba(0,229,255,0.2);color:var(--cyan);border-color:rgba(0,229,255,0.4);}
+.bit-dot{width:12px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:1.2rem;flex-shrink:0;}
+
+/* ══ CLASS CARDS ══ */
+.class-card{
+  border-radius:16px;padding:24px;
+  position:relative;overflow:hidden;
+}
+.class-card h3{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.8rem;margin-bottom:8px;}
+.class-card .range{font-family:'Space Mono',monospace;font-size:0.8rem;margin-bottom:12px;}
+.cc-a{background:linear-gradient(135deg,rgba(244,63,94,0.15),rgba(244,63,94,0.05));border:1px solid rgba(244,63,94,0.35);}
+.cc-a h3{color:var(--red);}
+.cc-b{background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.35);}
+.cc-b h3{color:var(--amber);}
+.cc-c{background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(34,197,94,0.05));border:1px solid rgba(34,197,94,0.35);}
+.cc-c h3{color:var(--green);}
+.cc-d{background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(99,102,241,0.05));border:1px solid rgba(99,102,241,0.35);}
+.cc-d h3{color:var(--indigo);}
+.cc-e{background:linear-gradient(135deg,rgba(244,114,182,0.15),rgba(244,114,182,0.05));border:1px solid rgba(244,114,182,0.35);}
+.cc-e h3{color:var(--pink);}
+.cc-detail{font-size:0.82rem;color:var(--muted);}
+.cc-stat{
+  display:inline-block;background:rgba(0,0,0,0.3);
+  border-radius:8px;padding:5px 12px;
+  font-family:'Space Mono',monospace;font-size:0.75rem;margin:3px;
+}
+
+/* ══ SUBNET CALCULATOR VISUAL ══ */
+.subnet-row{
+  display:flex;gap:0;margin-bottom:8px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.sn-net{
+  background:rgba(163,255,0,0.15);
+  padding:12px 16px;font-family:'Space Mono',monospace;font-size:0.82rem;
+  font-weight:700;color:var(--lime);flex:0 0 auto;
+  border-right:1px solid rgba(163,255,0,0.2);
+}
+.sn-host{
+  background:rgba(0,229,255,0.08);
+  padding:12px 16px;font-family:'Space Mono',monospace;font-size:0.82rem;
+  color:var(--cyan);flex:1;
+}
+.sn-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;display:block;margin-bottom:2px;}
+
+/* ══ CIDR BOX ══ */
+.cidr-vis{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:14px;padding:22px;margin-bottom:12px;
+}
+.cidr-vis h4{font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--lime);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;}
+.cidr-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;margin-bottom:10px;}
+.cidr-net{background:linear-gradient(90deg,var(--lime),rgba(163,255,0,0.6));display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;color:#000;}
+.cidr-host{background:linear-gradient(90deg,rgba(0,229,255,0.4),rgba(0,229,255,0.2));display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--cyan);}
+
+/* ══ STEPS ══ */
+.steps{display:flex;flex-direction:column;gap:10px;}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.sn{background:linear-gradient(135deg,var(--lime),var(--cyan));color:var(--bg);min-width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:0.8rem;flex-shrink:0;}
+.step h4{font-family:'Raleway',sans-serif;font-weight:700;color:var(--lime);margin-bottom:4px;font-size:0.92rem;}
+.step p{font-size:0.85rem;color:var(--muted);}
+
+/* ══ IPv6 BLOCK ══ */
+.ipv6-addr{
+  font-family:'Space Mono',monospace;font-size:1rem;
+  color:var(--cyan);background:rgba(0,229,255,0.08);
+  border:1px solid rgba(0,229,255,0.25);border-radius:10px;
+  padding:14px 20px;margin:12px 0;letter-spacing:2px;text-align:center;
+  word-break:break-all;
+}
+.ipv6-grp{color:var(--lime);}
+.ipv6-sep{color:var(--muted);}
+
+/* ══ COMPARISON COLS ══ */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:560px){.cmp2{grid-template-columns:1fr;}}
+.cbox{border-radius:14px;padding:22px;}
+.cbox h4{font-family:'Raleway',sans-serif;font-weight:700;font-size:1rem;margin-bottom:14px;}
+.c-priv{background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.3);}
+.c-priv h4{color:var(--green);}
+.c-pub{background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.3);}
+.c-pub h4{color:var(--cyan);}
+.c-stat{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.3);}
+.c-stat h4{color:var(--amber);}
+.c-dyn{background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.3);}
+.c-dyn h4{color:var(--indigo);}
+.cl{list-style:none;}
+.cl li{padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;display:flex;gap:8px;align-items:flex-start;}
+.cl li:last-child{border-bottom:none;}
+
+/* ══ NAT DIAGRAM ══ */
+.nat-diagram{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:16px;padding:28px;overflow-x:auto;
+}
+.nat-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:nowrap;min-width:600px;}
+.nat-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 16px;font-family:'Space Mono',monospace;font-size:0.75rem;
+  text-align:center;flex-shrink:0;
+}
+.nat-arrow{flex:1;text-align:center;font-size:1.4rem;color:var(--muted);}
+.nat-router{
+  background:rgba(163,255,0,0.1);border:2px solid var(--lime);
+  border-radius:12px;padding:14px 20px;font-family:'Space Mono',monospace;
+  font-size:0.78rem;font-weight:700;color:var(--lime);text-align:center;flex-shrink:0;
+}
+
+/* ══ ADV/DISADV ══ */
+.adg{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:560px){.adg{grid-template-columns:1fr;}}
+.adv-box{background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.3);border-radius:14px;padding:22px;}
+.dis-box{background:rgba(244,63,94,0.07);border:1px solid rgba(244,63,94,0.3);border-radius:14px;padding:22px;}
+.adv-box h4{color:var(--green);font-family:'Raleway',sans-serif;font-weight:800;margin-bottom:14px;}
+.dis-box h4{color:var(--red);font-family:'Raleway',sans-serif;font-weight:800;margin-bottom:14px;}
+
+/* ══ FORMULA BOX ══ */
+.formula{
+  background:linear-gradient(135deg,rgba(163,255,0,0.1),rgba(0,229,255,0.06));
+  border:2px solid rgba(163,255,0,0.3);border-radius:16px;
+  padding:24px;text-align:center;margin:16px 0;
+}
+.formula .f{
+  font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;
+  color:var(--lime);margin:8px 0;
+}
+.formula p{font-size:0.85rem;color:var(--muted);}
+
+/* ══ TIMELINE ══ */
+.tl{position:relative;padding-left:46px;}
+.tl::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--lime),var(--cyan));}
+.tli{position:relative;margin-bottom:26px;}
+.tl-dot{position:absolute;left:-34px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--lime);border:2px solid var(--bg);box-shadow:0 0 0 4px rgba(163,255,0,0.2);}
+.tl-title{font-family:'Space Mono',monospace;font-weight:700;color:var(--lime);font-size:0.85rem;margin-bottom:5px;}
+.tl-body{font-size:0.86rem;color:var(--muted);}
+
+/* ══ EXAM QA ══ */
+.qa{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.qa-q{background:rgba(163,255,0,0.08);padding:14px 20px;font-family:'Raleway',sans-serif;font-weight:700;font-size:0.9rem;display:flex;gap:12px;align-items:flex-start;}
+.qa-num{background:var(--lime);color:var(--bg);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;flex-shrink:0;font-weight:700;font-family:'Space Mono',monospace;}
+.qa-a{padding:14px 20px;font-size:0.86rem;color:var(--muted);}
+.qa-ans{background:rgba(34,197,94,0.05);border-top:1px solid rgba(34,197,94,0.2);padding:12px 20px;font-size:0.85rem;}
+.qa-ans span{color:var(--green);font-weight:700;font-family:'Space Mono',monospace;}
+
+/* ══ FOOTER ══ */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:50px 20px;text-align:center;}
+.f-brand{font-family:'Raleway',sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--lime),var(--cyan),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px;}
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeU{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero">
+  <div class="hero-dots"></div>
+  <div class="u-badge">📡 Unit 6 · Pages 96–120</div>
+  <h1>IP ADDRESSING<br>&amp; SUBNETTING</h1>
+  <h2>Complete Master Guide</h2>
+  <p>Everything about IPv4, IPv6, IP Classes, Subnetting, CIDR, NAT, Public vs Private — from beginner to exam-ready 🧮🌐</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="n">25</div><div class="l">Topics</div></div>
+    <div class="hstat"><div class="n">5</div><div class="l">IP Classes</div></div>
+    <div class="hstat"><div class="n">2³²</div><div class="l">IPv4 Addresses</div></div>
+    <div class="hstat"><div class="n">2¹²⁸</div><div class="l">IPv6 Addresses</div></div>
+    <div class="hstat"><div class="n">3</div><div class="l">Worked Examples</div></div>
+  </div>
+</section>
+
+<!-- ══════ NAV ══════ -->
+<nav>
+  <div class="navi">
+    <a href="#index">📋 Index</a>
+    <a href="#ipaddr">What is IP</a>
+    <a href="#ipv4">IPv4 Structure</a>
+    <a href="#classes">IP Classes</a>
+    <a href="#classa">Class A</a>
+    <a href="#classb">Class B</a>
+    <a href="#classc">Class C</a>
+    <a href="#classde">Class D&amp;E</a>
+    <a href="#pubpriv">Public vs Private</a>
+    <a href="#statdyn">Static vs Dynamic</a>
+    <a href="#subnetting">Subnetting Intro</a>
+    <a href="#whysub">Why Subnet?</a>
+    <a href="#mask">Subnet Mask</a>
+    <a href="#cidr">CIDR</a>
+    <a href="#formula">Formula</a>
+    <a href="#ex1">Example 1</a>
+    <a href="#ex2">Example 2</a>
+    <a href="#ex3">Example 3</a>
+    <a href="#netbcast">Net &amp; Broadcast ID</a>
+    <a href="#ipv6">IPv6</a>
+    <a href="#ipv6feat">IPv6 Features</a>
+    <a href="#4vs6">IPv4 vs IPv6</a>
+    <a href="#nat">NAT</a>
+    <a href="#isp">ISP Example</a>
+    <a href="#problems">Problems</a>
+    <a href="#revision">Revision</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════ INDEX ══════════════════════ -->
+<section class="section" id="index">
+  <div class="container">
+    <div class="sec-head">📋 Table of Contents</div>
+    <p class="sec-sub">Unit 6 — IP Addressing &amp; Subnetting · Pages 96–120 · Click any topic to jump directly</p>
+    <div class="index-panel">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <div style="width:12px;height:12px;border-radius:50%;background:var(--lime)"></div>
+        <span style="font-size:0.8rem;color:var(--muted);font-family:'Space Mono',monospace">UNIT 6 · IP ADDRESSING &amp; SUBNETTING · 25 TOPICS · PAGES 96–120</span>
+      </div>
+      <div class="index-grid">
+        <a href="#ipaddr" class="idx-item"><span class="idx-num">P.96</span><span class="idx-topic">What is IP Address?</span></a>
+        <a href="#ipv4" class="idx-item"><span class="idx-num">P.97</span><span class="idx-topic">IPv4 Structure</span></a>
+        <a href="#classes" class="idx-item"><span class="idx-num">P.98</span><span class="idx-topic">IPv4 Classes Overview</span></a>
+        <a href="#classa" class="idx-item"><span class="idx-num">P.99</span><span class="idx-topic">Class A</span></a>
+        <a href="#classb" class="idx-item"><span class="idx-num">P.100</span><span class="idx-topic">Class B</span></a>
+        <a href="#classc" class="idx-item"><span class="idx-num">P.101</span><span class="idx-topic">Class C</span></a>
+        <a href="#classde" class="idx-item"><span class="idx-num">P.102</span><span class="idx-topic">Class D &amp; E</span></a>
+        <a href="#pubpriv" class="idx-item"><span class="idx-num">P.103</span><span class="idx-topic">Public vs Private IP</span></a>
+        <a href="#statdyn" class="idx-item"><span class="idx-num">P.104</span><span class="idx-topic">Static vs Dynamic IP</span></a>
+        <a href="#subnetting" class="idx-item"><span class="idx-num">P.105</span><span class="idx-topic">Subnetting Introduction</span></a>
+        <a href="#whysub" class="idx-item"><span class="idx-num">P.106</span><span class="idx-topic">Why Subnetting?</span></a>
+        <a href="#mask" class="idx-item"><span class="idx-num">P.107</span><span class="idx-topic">Subnet Mask</span></a>
+        <a href="#cidr" class="idx-item"><span class="idx-num">P.108</span><span class="idx-topic">CIDR Notation</span></a>
+        <a href="#formula" class="idx-item"><span class="idx-num">P.109</span><span class="idx-topic">Subnetting Formula</span></a>
+        <a href="#ex1" class="idx-item"><span class="idx-num">P.110</span><span class="idx-topic">Subnetting Example 1</span></a>
+        <a href="#ex2" class="idx-item"><span class="idx-num">P.111</span><span class="idx-topic">Subnetting Example 2</span></a>
+        <a href="#ex3" class="idx-item"><span class="idx-num">P.112</span><span class="idx-topic">Subnetting Example 3</span></a>
+        <a href="#netbcast" class="idx-item"><span class="idx-num">P.113</span><span class="idx-topic">Network ID &amp; Broadcast ID</span></a>
+        <a href="#ipv6" class="idx-item"><span class="idx-num">P.114</span><span class="idx-topic">IPv6 Introduction</span></a>
+        <a href="#ipv6feat" class="idx-item"><span class="idx-num">P.115</span><span class="idx-topic">IPv6 Features</span></a>
+        <a href="#4vs6" class="idx-item"><span class="idx-num">P.116</span><span class="idx-topic">IPv4 vs IPv6</span></a>
+        <a href="#nat" class="idx-item"><span class="idx-num">P.117</span><span class="idx-topic">NAT</span></a>
+        <a href="#isp" class="idx-item"><span class="idx-num">P.118</span><span class="idx-topic">Real ISP Example</span></a>
+        <a href="#problems" class="idx-item"><span class="idx-num">P.119</span><span class="idx-topic">IP Address Problems</span></a>
+        <a href="#revision" class="idx-item"><span class="idx-num">P.120</span><span class="idx-topic">Full Revision Page</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ WHAT IS IP ADDRESS ══════════════════════ -->
+<section class="section" id="ipaddr">
+  <div class="container">
+    <div class="sec-head">🌐 What is IP Address? <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.96)</span></div>
+    <p class="sec-sub">Definition · Purpose · Analogy · Types · Format</p>
+    <div class="g2">
+      <div class="card">
+        <h3>📖 Definition</h3>
+        <p>An <strong>IP (Internet Protocol) Address</strong> is a <strong>unique numerical label</strong> assigned to every device connected to a computer network that uses the Internet Protocol for communication. It serves two main purposes: <strong>host identification</strong> and <strong>location addressing</strong> — like a postal address for devices on a network.</p>
+      </div>
+      <div class="card">
+        <h3>🏠 Real-World Analogy</h3>
+        <ul class="cl">
+          <li>🏠 IP Address = Your <strong>home address</strong></li>
+          <li>📮 Port Number = <strong>Apartment/flat number</strong></li>
+          <li>🗺️ Subnet = Your <strong>neighbourhood</strong></li>
+          <li>🏙️ Network ID = Your <strong>city/town</strong></li>
+          <li>🌍 Internet = The entire <strong>postal system</strong></li>
+          <li>📬 Router = The <strong>post office / sorter</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="g3" style="margin-top:16px">
+      <div class="card" style="text-align:center;border-top:3px solid var(--red)">
+        <div style="font-size:2rem;margin-bottom:10px">🔵</div>
+        <strong style="color:var(--red)">IPv4</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">32-bit · 4 octets · 192.168.1.1 format · ~4.3 billion addresses</p>
+      </div>
+      <div class="card" style="text-align:center;border-top:3px solid var(--cyan)">
+        <div style="font-size:2rem;margin-bottom:10px">🟢</div>
+        <strong style="color:var(--cyan)">IPv6</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">128-bit · 8 groups · 2001:db8::1 format · 340 undecillion addresses</p>
+      </div>
+      <div class="card" style="text-align:center;border-top:3px solid var(--green)">
+        <div style="font-size:2rem;margin-bottom:10px">🏡</div>
+        <strong style="color:var(--green)">Private IP</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">Used inside LAN only · Not routable on internet · 192.168.x.x</p>
+      </div>
+      <div class="card" style="text-align:center;border-top:3px solid var(--lime)">
+        <div style="font-size:2rem;margin-bottom:10px">🌍</div>
+        <strong style="color:var(--lime)">Public IP</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">Assigned by ISP · Globally unique · Routable on the internet</p>
+      </div>
+      <div class="card" style="text-align:center;border-top:3px solid var(--amber)">
+        <div style="font-size:2rem;margin-bottom:10px">📌</div>
+        <strong style="color:var(--amber)">Static IP</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">Fixed, manually assigned · Never changes · Used for servers</p>
+      </div>
+      <div class="card" style="text-align:center;border-top:3px solid var(--indigo)">
+        <div style="font-size:2rem;margin-bottom:10px">🔄</div>
+        <strong style="color:var(--indigo)">Dynamic IP</strong>
+        <p style="font-size:0.82rem;margin-top:6px;color:var(--muted)">Assigned by DHCP · Changes each session · Used by end-users</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IPv4 STRUCTURE ══════════════════════ -->
+<section class="section" id="ipv4">
+  <div class="container">
+    <div class="sec-head">🔢 IPv4 Structure <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.97)</span></div>
+    <p class="sec-sub">32-bit · 4 Octets · Binary · Decimal · Network Part · Host Part</p>
+    <div class="card">
+      <h3>📖 IPv4 Address Format</h3>
+      <p>IPv4 is a <strong>32-bit address</strong> divided into <strong>4 octets</strong> (groups of 8 bits), each separated by a dot. Each octet has a decimal value of <strong>0–255</strong>. Example: <code style="color:var(--lime);font-family:'Space Mono',monospace">192.168.10.5</code></p>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>🔢 Binary Breakdown: 192.168.10.5</h3>
+      <div style="overflow-x:auto">
+        <table style="margin-top:10px">
+          <thead><tr><th>Octet</th><th>Decimal</th><th>Binary (8 bits)</th><th>Bit Values</th></tr></thead>
+          <tbody>
+            <tr><td><span class="p pl">1st</span></td><td><strong style="color:var(--lime)">192</strong></td><td><code style="font-family:'Space Mono',monospace">1100 0000</code></td><td>128+64=192</td></tr>
+            <tr><td><span class="p pl">2nd</span></td><td><strong style="color:var(--cyan)">168</strong></td><td><code style="font-family:'Space Mono',monospace">1010 1000</code></td><td>128+32+8=168</td></tr>
+            <tr><td><span class="p pl">3rd</span></td><td><strong style="color:var(--amber)">10</strong></td><td><code style="font-family:'Space Mono',monospace">0000 1010</code></td><td>8+2=10</td></tr>
+            <tr><td><span class="p pl">4th</span></td><td><strong style="color:var(--pink)">5</strong></td><td><code style="font-family:'Space Mono',monospace">0000 0101</code></td><td>4+1=5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>⚖️ Bit Position Values (in each octet)</h3>
+      <div class="bit-row">
+        <div class="bit-box bit-1">128</div><div class="bit-box bit-1">64</div>
+        <div class="bit-box bit-1">32</div><div class="bit-box bit-1">16</div>
+        <div class="bit-box bit-1">8</div><div class="bit-box bit-1">4</div>
+        <div class="bit-box bit-1">2</div><div class="bit-box bit-1">1</div>
+        <div style="display:flex;align-items:center;padding-left:10px;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--muted)">= max 255 (all 1s)</div>
+      </div>
+      <div class="hb hb-l" style="margin-top:12px">
+        <strong>💡 Binary to Decimal Conversion</strong>
+        Each bit position doubles from right to left: 1, 2, 4, 8, 16, 32, 64, 128.<br>
+        Sum all positions where bit = 1. &nbsp;Example: 11000000 = 128+64 = <strong>192</strong>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">IPv4 Format</span>
+<span class="cm"># IPv4 Full Structure</span><br>
+<span class="vr">192   .   168   .   10    .   5</span><br>
+<span class="cm">┌─────────┬─────────┬─────────┬─────────┐</span><br>
+<span class="cm">│ Octet 1 │ Octet 2 │ Octet 3 │ Octet 4 │</span><br>
+<span class="cm">│  8 bits │  8 bits │  8 bits │  8 bits │</span><br>
+<span class="cm">└─────────┴─────────┴─────────┴─────────┘</span><br>
+<span class="cm">       Total = 32 bits</span><br><br>
+<span class="cm"># Range of each octet: 0 to 255</span><br>
+<span class="cm"># Total possible addresses: 2^32 = 4,294,967,296</span><br>
+<span class="nm">2</span>^<span class="nm">32</span> = <span class="vr">4,294,967,296</span> (~4.3 billion)<br><br>
+<span class="cm"># Network + Host portions (depends on class/mask)</span><br>
+<span class="st">192.168</span>  = Network portion (first 2 octets)<br>
+<span class="hl">10.5</span>     = Host portion (last 2 octets)
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IPv4 CLASSES ══════════════════════ -->
+<section class="section" id="classes">
+  <div class="container">
+    <div class="sec-head">🏷️ IPv4 Classes Overview <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.98)</span></div>
+    <p class="sec-sub">5 Classes · A B C D E · Ranges · Default Masks · Usage</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Class</th><th>1st Octet Range</th><th>First Bits</th><th>Default Mask</th><th>Networks</th><th>Hosts/Network</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr style="background:rgba(244,63,94,0.06)"><td><span class="p pr">A</span></td><td>1 – 126</td><td>0xxx xxxx</td><td>255.0.0.0 /8</td><td>126</td><td>16,777,214</td><td>Very large organisations</td></tr>
+          <tr><td style="color:rgba(255,255,255,0.3)" colspan="7"><small>⚠️ 127.x.x.x reserved for loopback (127.0.0.1 = localhost)</small></td></tr>
+          <tr style="background:rgba(245,158,11,0.06)"><td><span class="p pa">B</span></td><td>128 – 191</td><td>10xx xxxx</td><td>255.255.0.0 /16</td><td>16,384</td><td>65,534</td><td>Medium organisations</td></tr>
+          <tr style="background:rgba(34,197,94,0.06)"><td><span class="p pg">C</span></td><td>192 – 223</td><td>110x xxxx</td><td>255.255.255.0 /24</td><td>2,097,152</td><td>254</td><td>Small networks</td></tr>
+          <tr style="background:rgba(99,102,241,0.06)"><td><span class="p pi">D</span></td><td>224 – 239</td><td>1110 xxxx</td><td>N/A</td><td>N/A</td><td>N/A</td><td>Multicast groups</td></tr>
+          <tr style="background:rgba(244,114,182,0.06)"><td><span class="p pp">E</span></td><td>240 – 255</td><td>1111 xxxx</td><td>N/A</td><td>N/A</td><td>N/A</td><td>Experimental/Reserved</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hb hb-a" style="margin-top:20px">
+      <strong>🔑 How to identify IP Class from first octet</strong>
+      1–126 = Class A &nbsp;|&nbsp; 128–191 = Class B &nbsp;|&nbsp; 192–223 = Class C &nbsp;|&nbsp; 224–239 = Class D &nbsp;|&nbsp; 240–255 = Class E<br>
+      <span style="color:var(--red)">⚠️ 127.x.x.x = Loopback (localhost) — NOT in any class for routing purposes</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CLASS A ══════════════════════ -->
+<section class="section" id="classa">
+  <div class="container">
+    <div class="sec-head">🅰️ Class A <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.99)</span></div>
+    <p class="sec-sub">1.0.0.0 – 126.255.255.255 · /8 Mask · 16 Million Hosts</p>
+    <div class="class-card cc-a">
+      <h3>Class A</h3>
+      <div class="range">Range: 1.0.0.0 – 126.255.255.255</div>
+      <div class="g2">
+        <div>
+          <p style="font-size:0.88rem;margin-bottom:14px">Class A is designed for <strong>very large organisations</strong> and ISPs. It uses only the <strong>first octet</strong> for the network portion and the last 3 octets for hosts — allowing a massive number of hosts per network.</p>
+          <div><span class="cc-stat">First bit: 0</span><span class="cc-stat">Network bits: 8</span><span class="cc-stat">Host bits: 24</span></div>
+          <div style="margin-top:8px"><span class="cc-stat">Mask: 255.0.0.0</span><span class="cc-stat">CIDR: /8</span></div>
+          <div style="margin-top:8px"><span class="cc-stat" style="color:var(--red)">Networks: 126</span><span class="cc-stat" style="color:var(--lime)">Hosts/Net: 16,777,214</span></div>
+        </div>
+        <div>
+          <div class="bit-row" style="margin-top:8px">
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(244,63,94,0.3);color:var(--red)">N</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:10px;font-family:'Space Mono',monospace;font-size:0.72rem">
+            <span style="color:var(--red)">■ N = Network (8 bits)</span>
+            <span style="color:var(--cyan)">■ H = Host (24 bits)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">Class A</span>
+<span class="cm"># Class A Example</span><br>
+IP Address:   <span class="vr">10</span>.0.0.1<br>
+Network Part: <span class="vr">10</span>          <span class="cm">← First octet only</span><br>
+Host Part:    <span class="hl">.0.0.1</span>       <span class="cm">← Last 3 octets</span><br>
+Subnet Mask:  <span class="vr">255.0.0.0</span>  (/8)<br><br>
+<span class="cm"># Network range: 10.0.0.0 – 10.255.255.255</span><br>
+<span class="cm"># Network ID:   10.0.0.0</span><br>
+<span class="cm"># Broadcast:    10.255.255.255</span><br>
+<span class="cm"># Hosts:        10.0.0.1 – 10.255.255.254</span><br>
+<span class="cm"># Total hosts:  2^24 – 2 = 16,777,214</span><br><br>
+<span class="cm"># Real-world Class A users:</span><br>
+<span class="st">10.x.x.x</span>  → Private Class A (home/corporate LANs)<br>
+<span class="st">18.x.x.x</span>  → MIT<br>
+<span class="st">43.x.x.x</span>  → Japan Network
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CLASS B ══════════════════════ -->
+<section class="section" id="classb">
+  <div class="container">
+    <div class="sec-head">🅱️ Class B <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.100)</span></div>
+    <p class="sec-sub">128.0.0.0 – 191.255.255.255 · /16 Mask · 65,534 Hosts</p>
+    <div class="class-card cc-b">
+      <h3>Class B</h3>
+      <div class="range">Range: 128.0.0.0 – 191.255.255.255</div>
+      <div class="g2">
+        <div>
+          <p style="font-size:0.88rem;margin-bottom:14px">Class B is designed for <strong>medium-sized organisations</strong>: universities, government agencies, large companies. Uses the <strong>first two octets</strong> for network and last two for hosts.</p>
+          <div><span class="cc-stat">First bits: 10</span><span class="cc-stat">Network bits: 16</span><span class="cc-stat">Host bits: 16</span></div>
+          <div style="margin-top:8px"><span class="cc-stat">Mask: 255.255.0.0</span><span class="cc-stat">CIDR: /16</span></div>
+          <div style="margin-top:8px"><span class="cc-stat" style="color:var(--amber)">Networks: 16,384</span><span class="cc-stat" style="color:var(--lime)">Hosts/Net: 65,534</span></div>
+        </div>
+        <div>
+          <div class="bit-row" style="margin-top:8px">
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-box bit-1" style="background:rgba(245,158,11,0.3);color:var(--amber)">N</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div>
+            <div class="bit-dot">.</div>
+            <div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div><div class="bit-box bit-h">H</div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:10px;font-family:'Space Mono',monospace;font-size:0.72rem">
+            <span style="color:var(--amber)">■ N = Network (16 bits)</span>
+            <span style="color:var(--cyan)">■ H = Host (16 bits)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">Class B</span>
+<span class="cm"># Class B Example</span><br>
+IP Address:   <span class="vr">172.16</span>.0.1<br>
+Network Part: <span class="vr">172.16</span>       <span class="cm">← First TWO octets</span><br>
+Host Part:    <span class="hl">.0.1</span>         <span class="cm">← Last 2 octets</span><br>
+Subnet Mask:  <span class="vr">255.255.0.0</span> (/16)<br><br>
+<span class="cm"># Network range: 172.16.0.0 – 172.16.255.255</span><br>
+<span class="cm"># Total hosts:   2^16 – 2 = 65,534</span><br><br>
+<span class="cm"># Private Class B range:</span><br>
+<span class="st">172.16.0.0 – 172.31.255.255</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CLASS C ══════════════════════ -->
+<section class="section" id="classc">
+  <div class="container">
+    <div class="sec-head">🅾️ Class C <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.101)</span></div>
+    <p class="sec-sub">192.0.0.0 – 223.255.255.255 · /24 Mask · 254 Hosts · Most Common</p>
+    <div class="class-card cc-c">
+      <h3>Class C</h3>
+      <div class="range">Range: 192.0.0.0 – 223.255.255.255</div>
+      <div class="g2">
+        <div>
+          <p style="font-size:0.88rem;margin-bottom:14px">Class C is the <strong>most commonly used</strong> class for small businesses and home networks. Uses <strong>first three octets</strong> for network, leaving only the last octet for hosts — maximum 254 usable hosts per network.</p>
+          <div><span class="cc-stat">First bits: 110</span><span class="cc-stat">Network bits: 24</span><span class="cc-stat">Host bits: 8</span></div>
+          <div style="margin-top:8px"><span class="cc-stat">Mask: 255.255.255.0</span><span class="cc-stat">CIDR: /24</span></div>
+          <div style="margin-top:8px"><span class="cc-stat" style="color:var(--green)">Networks: 2,097,152</span><span class="cc-stat" style="color:var(--lime)">Hosts/Net: 254</span></div>
+        </div>
+        <div class="code" style="margin:0">
+          <span class="ctag">Class C</span>
+IP:   <span class="vr">192.168.1</span>.50<br>
+Net:  <span class="vr">192.168.1</span>    <span class="cm">← 3 octets</span><br>
+Host: <span class="hl">.50</span>          <span class="cm">← last octet</span><br>
+Mask: <span class="vr">255.255.255.0</span><br>
+Hosts: 2^8-2 = <span class="nm">254</span>
+        </div>
+      </div>
+    </div>
+    <div class="hb hb-g" style="margin-top:16px">
+      <strong>🏠 Private Class C Range (Most Common!)</strong>
+      192.168.0.0 – 192.168.255.255 — this is what your home router uses! Your devices get IPs like 192.168.1.x or 192.168.0.x.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CLASS D & E ══════════════════════ -->
+<section class="section" id="classde">
+  <div class="container">
+    <div class="sec-head">📡 Class D &amp; E <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.102)</span></div>
+    <p class="sec-sub">Special Purpose Classes · Multicast · Experimental</p>
+    <div class="g2">
+      <div class="class-card cc-d">
+        <h3>Class D</h3>
+        <div class="range">224.0.0.0 – 239.255.255.255</div>
+        <p style="font-size:0.85rem;margin-bottom:14px">Reserved for <strong>multicast communication</strong>. Data is sent from one source to a <em>group of receivers</em> simultaneously. Not used for individual hosts.</p>
+        <ul class="cl" style="font-size:0.83rem">
+          <li>📺 <strong>224.0.0.1</strong> — All hosts on subnet</li>
+          <li>🔀 <strong>224.0.0.2</strong> — All routers on subnet</li>
+          <li>🎥 <strong>224.0.0.5</strong> — OSPF routers</li>
+          <li>📡 <strong>239.x.x.x</strong> — Local multicast (IPTV)</li>
+        </ul>
+      </div>
+      <div class="class-card cc-e">
+        <h3>Class E</h3>
+        <div class="range">240.0.0.0 – 255.255.255.255</div>
+        <p style="font-size:0.85rem;margin-bottom:14px">Reserved for <strong>experimental and research</strong> purposes. Never used in public internet. <strong>255.255.255.255</strong> is the limited broadcast address.</p>
+        <ul class="cl" style="font-size:0.83rem">
+          <li>🔬 Reserved by IANA for research</li>
+          <li>📢 <strong>255.255.255.255</strong> = Limited broadcast</li>
+          <li>🚫 Cannot be assigned to hosts</li>
+          <li>🧪 Used in experimental protocols</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PUBLIC vs PRIVATE ══════════════════════ -->
+<section class="section" id="pubpriv">
+  <div class="container">
+    <div class="sec-head">🌐 Public vs Private IP <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.103)</span></div>
+    <p class="sec-sub">Definition · Ranges · Routing · NAT · Use Cases</p>
+    <div class="cmp2">
+      <div class="cbox c-pub">
+        <h4>🌍 Public IP Address</h4>
+        <ul class="cl">
+          <li>✅ Assigned by your <strong>ISP</strong></li>
+          <li>✅ Globally unique — no two devices share it</li>
+          <li>✅ <strong>Routable</strong> on the internet</li>
+          <li>✅ Required to access the public internet</li>
+          <li>✅ Example: <code style="color:var(--cyan)">203.0.113.45</code></li>
+          <li>💲 Costs money (limited supply)</li>
+          <li>🔐 Exposed to internet threats</li>
+          <li>📦 Used by: Web servers, routers facing internet</li>
+        </ul>
+      </div>
+      <div class="cbox c-priv">
+        <h4>🏠 Private IP Address</h4>
+        <ul class="cl">
+          <li>✅ Assigned by your <strong>router (DHCP)</strong></li>
+          <li>✅ Can be reused in any LAN worldwide</li>
+          <li>✅ NOT routable on internet (requires NAT)</li>
+          <li>✅ Free to use (RFC 1918)</li>
+          <li>✅ Examples: <code style="color:var(--green)">192.168.1.5, 10.0.0.5</code></li>
+          <li>🛡️ Hidden behind router — more secure</li>
+          <li>🔄 Translated to public IP by NAT</li>
+          <li>📦 Used by: PCs, phones, printers in LAN</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>📋 Private IP Ranges (RFC 1918)</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Class</th><th>Private Range</th><th>CIDR</th><th>Total Addresses</th><th>Typical Use</th></tr></thead>
+          <tbody>
+            <tr><td><span class="p pr">A</span></td><td><code>10.0.0.0 – 10.255.255.255</code></td><td>/8</td><td>16,777,216</td><td>Large enterprise networks</td></tr>
+            <tr><td><span class="p pa">B</span></td><td><code>172.16.0.0 – 172.31.255.255</code></td><td>/12</td><td>1,048,576</td><td>Medium corporate networks</td></tr>
+            <tr><td><span class="p pg">C</span></td><td><code>192.168.0.0 – 192.168.255.255</code></td><td>/16</td><td>65,536</td><td>Home &amp; small office networks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="hb hb-c" style="margin-top:12px">
+      <strong>🔑 Special Addresses to Remember</strong>
+      <code style="color:var(--lime)">127.0.0.1</code> = Loopback (localhost) — tests your own network stack &nbsp;|&nbsp;
+      <code style="color:var(--lime)">0.0.0.0</code> = Default route / unspecified address &nbsp;|&nbsp;
+      <code style="color:var(--lime)">255.255.255.255</code> = Limited broadcast
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ STATIC vs DYNAMIC ══════════════════════ -->
+<section class="section" id="statdyn">
+  <div class="container">
+    <div class="sec-head">📌 Static vs Dynamic IP <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.104)</span></div>
+    <p class="sec-sub">Definition · Comparison · Pros/Cons · When to Use Each</p>
+    <div class="cmp2">
+      <div class="cbox c-stat">
+        <h4>📌 Static IP Address</h4>
+        <ul class="cl">
+          <li>📌 Manually configured — never changes</li>
+          <li>✅ Always the same IP every time</li>
+          <li>✅ Essential for servers (web, email, DNS)</li>
+          <li>✅ Easier remote access / port forwarding</li>
+          <li>✅ Better for VPNs and hosting</li>
+          <li>❌ More expensive from ISP</li>
+          <li>❌ Manual configuration required</li>
+          <li>❌ Security risk if IP becomes known</li>
+          <li>💻 Used by: Web servers, printers, CCTV, NAS</li>
+        </ul>
+      </div>
+      <div class="cbox c-dyn">
+        <h4>🔄 Dynamic IP Address</h4>
+        <ul class="cl">
+          <li>🔄 Assigned by DHCP server automatically</li>
+          <li>✅ May change each time you reconnect</li>
+          <li>✅ Free / included in ISP package</li>
+          <li>✅ No manual configuration needed</li>
+          <li>✅ Better for end-user privacy</li>
+          <li>❌ IP changes — hard to host services</li>
+          <li>❌ Requires DHCP server to be running</li>
+          <li>🏠 Used by: Home users, mobile devices, laptops</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code" style="margin-top:18px">
+      <span class="ctag">Linux - IP Config</span>
+<span class="cm"># View current IP (static or dynamic)</span><br>
+<span class="fn">ip</span> addr show<br>
+<span class="fn">ifconfig</span><br><br>
+<span class="cm"># Set static IP (Ubuntu/Debian - netplan)</span><br>
+<span class="cm"># /etc/netplan/01-network.yaml</span><br>
+<span class="kw">network:</span><br>
+  <span class="vr">ethernets:</span><br>
+    <span class="vr">eth0:</span><br>
+      <span class="vr">addresses:</span> [<span class="st">192.168.1.100/24</span>]<br>
+      <span class="vr">gateway4:</span> <span class="st">192.168.1.1</span><br>
+      <span class="vr">nameservers:</span><br>
+        <span class="vr">addresses:</span> [<span class="st">8.8.8.8, 8.8.4.4</span>]<br><br>
+<span class="cm"># Request dynamic IP via DHCP</span><br>
+<span class="fn">dhclient</span> eth0       <span class="cm"># Request DHCP lease</span><br>
+<span class="fn">dhclient</span> -r eth0    <span class="cm"># Release DHCP lease</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SUBNETTING INTRO ══════════════════════ -->
+<section class="section" id="subnetting">
+  <div class="container">
+    <div class="sec-head">✂️ Subnetting Introduction <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.105)</span></div>
+    <p class="sec-sub">What is Subnetting · Definition · Concept · Analogy</p>
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p><strong>Subnetting</strong> is the process of <strong>dividing a large network into smaller, more manageable sub-networks</strong> (subnets). It involves "borrowing" bits from the host portion of an IP address to create additional network portions — effectively splitting one big network into multiple smaller networks.</p>
+    </div>
+    <div class="g2" style="margin-top:16px">
+      <div class="card">
+        <h3>🏢 Subnetting Analogy</h3>
+        <p style="font-size:0.88rem;margin-bottom:12px">Think of a large <strong>office building</strong>:</p>
+        <ul class="cl" style="font-size:0.85rem">
+          <li>🏢 Building = Your entire IP network (e.g., 192.168.1.0/24)</li>
+          <li>🏬 Each floor = A subnet</li>
+          <li>🪑 Each desk = A host IP address</li>
+          <li>🚪 Stairwell = Router between subnets</li>
+          <li>📦 Floor number = Network ID</li>
+          <li>👤 Employee = Device on the network</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🎯 Key Subnetting Concepts</h3>
+        <ul class="cl" style="font-size:0.85rem">
+          <li><span class="p pl">Network ID</span> First address of the subnet (all host bits = 0)</li>
+          <li><span class="p pc">Broadcast ID</span> Last address of subnet (all host bits = 1)</li>
+          <li><span class="p pg">Usable Hosts</span> All addresses between Network ID and Broadcast</li>
+          <li><span class="p pa">Subnet Mask</span> Defines which part is network, which is host</li>
+          <li><span class="p pi">CIDR</span> Prefix notation (e.g., /24 = 24 network bits)</li>
+          <li><span class="p pp">Subnets</span> 2ⁿ where n = borrowed bits</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ WHY SUBNETTING ══════════════════════ -->
+<section class="section" id="whysub">
+  <div class="container">
+    <div class="sec-head">❓ Why Subnetting? <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.106)</span></div>
+    <p class="sec-sub">Reasons · Benefits · Problems it Solves · Real-World Need</p>
+    <div class="g3">
+      <div class="card" style="border-top:3px solid var(--lime)">
+        <div style="font-size:1.8rem;margin-bottom:10px">🔒</div>
+        <h3>Security Isolation</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Separate sensitive departments (Finance, HR) from general users. A breach in one subnet doesn't compromise others.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--cyan)">
+        <div style="font-size:1.8rem;margin-bottom:10px">📉</div>
+        <h3>Reduce Broadcast Traffic</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Broadcasts only reach within their subnet. Smaller broadcast domains = faster, less congested network.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--amber)">
+        <div style="font-size:1.8rem;margin-bottom:10px">💾</div>
+        <h3>Conserve IP Addresses</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Instead of assigning an entire Class A (16M addresses) to a small team, allocate exactly what's needed.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div style="font-size:1.8rem;margin-bottom:10px">⚡</div>
+        <h3>Better Performance</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Smaller networks mean fewer collision domains. Traffic stays local. Routing is more efficient.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--indigo)">
+        <div style="font-size:1.8rem;margin-bottom:10px">🗂️</div>
+        <h3>Logical Organisation</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Group devices by department, function, or location. Finance: 10.1.x.x, HR: 10.2.x.x, IT: 10.3.x.x.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--pink)">
+        <div style="font-size:1.8rem;margin-bottom:10px">🔧</div>
+        <h3>Easier Troubleshooting</h3>
+        <p style="font-size:0.84rem;color:var(--muted)">Problems are contained within subnets. Network admins can quickly identify which subnet has an issue.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SUBNET MASK ══════════════════════ -->
+<section class="section" id="mask">
+  <div class="container">
+    <div class="sec-head">🎭 Subnet Mask <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.107)</span></div>
+    <p class="sec-sub">Definition · Default Masks · How It Works · AND Operation</p>
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p>A <strong>Subnet Mask</strong> is a 32-bit number that tells the network which portion of an IP address is the <strong>network part</strong> and which is the <strong>host part</strong>. It uses binary 1s to mark network bits and 0s to mark host bits. Applied via a binary AND operation with the IP address to extract the Network ID.</p>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>🔢 Default Subnet Masks</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Class</th><th>Default Mask</th><th>CIDR</th><th>Binary</th><th>Network Bits</th><th>Host Bits</th></tr></thead>
+          <tbody>
+            <tr><td><span class="p pr">A</span></td><td>255.0.0.0</td><td>/8</td><td>11111111.00000000.00000000.00000000</td><td>8</td><td>24</td></tr>
+            <tr><td><span class="p pa">B</span></td><td>255.255.0.0</td><td>/16</td><td>11111111.11111111.00000000.00000000</td><td>16</td><td>16</td></tr>
+            <tr><td><span class="p pg">C</span></td><td>255.255.255.0</td><td>/24</td><td>11111111.11111111.11111111.00000000</td><td>24</td><td>8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>⚙️ AND Operation — Finding Network ID</h3>
+      <p style="font-size:0.86rem;margin-bottom:14px">To find the Network ID: perform binary AND between the IP address and Subnet Mask.</p>
+      <div class="code">
+        <span class="ctag">AND Operation</span>
+<span class="cm"># Example: 192.168.1.50 with mask 255.255.255.0</span><br><br>
+IP Address:  <span class="vr">11000000.10101000.00000001.00110010</span>  (192.168.1.50)<br>
+Subnet Mask: <span class="st">11111111.11111111.11111111.00000000</span>  (255.255.255.0)<br>
+AND Result:  <span class="hl">11000000.10101000.00000001.00000000</span>  = <span class="nm">192.168.1.0</span><br><br>
+<span class="cm">✅ Network ID = 192.168.1.0</span><br>
+<span class="cm">✅ Host range = 192.168.1.1 – 192.168.1.254</span><br>
+<span class="cm">✅ Broadcast = 192.168.1.255</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>🔢 Common Subnet Masks (Reference)</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>CIDR</th><th>Subnet Mask</th><th>Hosts</th><th>Subnets from /24</th></tr></thead>
+          <tbody>
+            <tr><td><span class="p pl">/24</span></td><td>255.255.255.0</td><td>254</td><td>1</td></tr>
+            <tr><td><span class="p pl">/25</span></td><td>255.255.255.128</td><td>126</td><td>2</td></tr>
+            <tr><td><span class="p pl">/26</span></td><td>255.255.255.192</td><td>62</td><td>4</td></tr>
+            <tr><td><span class="p pl">/27</span></td><td>255.255.255.224</td><td>30</td><td>8</td></tr>
+            <tr><td><span class="p pl">/28</span></td><td>255.255.255.240</td><td>14</td><td>16</td></tr>
+            <tr><td><span class="p pl">/29</span></td><td>255.255.255.248</td><td>6</td><td>32</td></tr>
+            <tr><td><span class="p pl">/30</span></td><td>255.255.255.252</td><td>2</td><td>64</td></tr>
+            <tr><td><span class="p pl">/32</span></td><td>255.255.255.255</td><td>1 (host route)</td><td>256</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CIDR ══════════════════════ -->
+<section class="section" id="cidr">
+  <div class="container">
+    <div class="sec-head">📏 CIDR Notation <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.108)</span></div>
+    <p class="sec-sub">Classless Inter-Domain Routing · Prefix Length · Notation · Examples</p>
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p><strong>CIDR (Classless Inter-Domain Routing)</strong> is a method for allocating IP addresses and IP routing. Instead of using class-based masks, CIDR uses a <strong>prefix length</strong> (the "/" notation) to specify how many bits are used for the network portion. This allows for more flexible and efficient IP address allocation.</p>
+    </div>
+    <div class="cidr-vis">
+      <h4>CIDR /24 — 192.168.1.0/24</h4>
+      <div class="cidr-bar">
+        <div class="cidr-net" style="width:75%">Network (24 bits)</div>
+        <div class="cidr-host" style="width:25%">Host (8 bits)</div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--muted)">Hosts: 2⁸ - 2 = 254 &nbsp;|&nbsp; Mask: 255.255.255.0</div>
+    </div>
+    <div class="cidr-vis">
+      <h4>CIDR /26 — 192.168.1.0/26</h4>
+      <div class="cidr-bar">
+        <div class="cidr-net" style="width:81.25%">Network (26 bits)</div>
+        <div class="cidr-host" style="width:18.75%">Host (6b)</div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--muted)">Hosts: 2⁶ - 2 = 62 &nbsp;|&nbsp; Mask: 255.255.255.192</div>
+    </div>
+    <div class="cidr-vis">
+      <h4>CIDR /20 — 10.0.0.0/20</h4>
+      <div class="cidr-bar">
+        <div class="cidr-net" style="width:62.5%">Network (20 bits)</div>
+        <div class="cidr-host" style="width:37.5%">Host (12 bits)</div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--muted)">Hosts: 2¹² - 2 = 4,094 &nbsp;|&nbsp; Mask: 255.255.240.0</div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">CIDR</span>
+<span class="cm"># CIDR Format:  IP_Address / Prefix_Length</span><br>
+<span class="vr">192.168.1.0/24</span>   <span class="cm">← 24 bits for network</span><br>
+<span class="vr">10.0.0.0/8</span>       <span class="cm">← 8 bits for network</span><br>
+<span class="vr">172.16.0.0/12</span>    <span class="cm">← 12 bits for network</span><br>
+<span class="vr">192.168.1.64/26</span>  <span class="cm">← 26 bits for network</span><br><br>
+<span class="cm"># Converting CIDR to subnet mask:</span><br>
+/24 → <span class="st">11111111.11111111.11111111.00000000</span> = <span class="nm">255.255.255.0</span><br>
+/26 → <span class="st">11111111.11111111.11111111.11000000</span> = <span class="nm">255.255.255.192</span><br>
+/20 → <span class="st">11111111.11111111.11110000.00000000</span> = <span class="nm">255.255.240.0</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SUBNETTING FORMULA ══════════════════════ -->
+<section class="section" id="formula">
+  <div class="container">
+    <div class="sec-head">🧮 Subnetting Formula <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.109)</span></div>
+    <p class="sec-sub">All Formulas · Equations · How to Calculate · Cheat Sheet</p>
+    <div class="g2">
+      <div class="formula">
+        <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px">Number of Subnets</p>
+        <div class="f">Subnets = 2ⁿ</div>
+        <p>where <strong>n</strong> = number of bits <em>borrowed</em> from host portion</p>
+      </div>
+      <div class="formula">
+        <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px">Usable Hosts per Subnet</p>
+        <div class="f">Hosts = 2ʰ − 2</div>
+        <p>where <strong>h</strong> = remaining host bits after borrowing. -2 for Network ID &amp; Broadcast</p>
+      </div>
+      <div class="formula">
+        <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px">Block Size (Subnet Increment)</p>
+        <div class="f">Block = 256 − (last non-zero octet of mask)</div>
+        <p>Example: Mask 255.255.255.192 → 256-192 = <strong>64</strong> (block size)</p>
+      </div>
+      <div class="formula">
+        <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px">Network + Broadcast IDs</p>
+        <div class="f">Net ID: Host bits all 0<br>Broadcast: Host bits all 1</div>
+        <p>First address = Network ID · Last address = Broadcast · Middle = Usable hosts</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>📊 Subnetting Quick Reference Cheat Sheet</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Borrowed Bits (n)</th><th>Subnets (2ⁿ)</th><th>Host Bits (h)</th><th>Hosts (2ʰ−2)</th><th>Mask (from /24)</th><th>CIDR</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>1</td><td>8</td><td>254</td><td>255.255.255.0</td><td>/24</td></tr>
+            <tr><td>1</td><td>2</td><td>7</td><td>126</td><td>255.255.255.128</td><td>/25</td></tr>
+            <tr><td>2</td><td>4</td><td>6</td><td>62</td><td>255.255.255.192</td><td>/26</td></tr>
+            <tr><td>3</td><td>8</td><td>5</td><td>30</td><td>255.255.255.224</td><td>/27</td></tr>
+            <tr><td>4</td><td>16</td><td>4</td><td>14</td><td>255.255.255.240</td><td>/28</td></tr>
+            <tr><td>5</td><td>32</td><td>3</td><td>6</td><td>255.255.255.248</td><td>/29</td></tr>
+            <tr><td>6</td><td>64</td><td>2</td><td>2</td><td>255.255.255.252</td><td>/30</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ EXAMPLE 1 ══════════════════════ -->
+<section class="section" id="ex1">
+  <div class="container">
+    <div class="sec-head">🔢 Subnetting Example 1 <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.110)</span></div>
+    <p class="sec-sub">Step-by-step: Divide 192.168.1.0/24 into 4 subnets</p>
+    <div class="hb hb-a">
+      <strong>📌 Problem Statement</strong>
+      Network: <strong>192.168.1.0/24</strong> · Required: <strong>4 subnets</strong> · How many host bits to borrow? What are the subnet ranges?
+    </div>
+    <div class="steps" style="margin-top:20px">
+      <div class="step"><div class="sn">1</div><div><h4>Find borrowed bits</h4><p>Need 4 subnets → 2ⁿ ≥ 4 → n = 2 bits. Borrow 2 bits from host portion.</p></div></div>
+      <div class="step"><div class="sn">2</div><div><h4>Calculate new prefix</h4><p>Original /24 + 2 borrowed bits = <strong>/26</strong>. New subnet mask = 255.255.255.192</p></div></div>
+      <div class="step"><div class="sn">3</div><div><h4>Calculate hosts per subnet</h4><p>Remaining host bits = 8 - 2 = 6 bits. Hosts = 2⁶ − 2 = <strong>62 usable hosts</strong> per subnet.</p></div></div>
+      <div class="step"><div class="sn">4</div><div><h4>Calculate block size</h4><p>Block size = 256 − 192 = <strong>64</strong>. Each subnet starts 64 addresses apart.</p></div></div>
+      <div class="step"><div class="sn">5</div><div><h4>List all 4 subnets</h4><p>Start from 192.168.1.0, increment by 64 each time.</p></div></div>
+    </div>
+    <div class="tw" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Subnet #</th><th>Network ID</th><th>First Host</th><th>Last Host</th><th>Broadcast</th><th>CIDR</th></tr></thead>
+        <tbody>
+          <tr><td><span class="p pl">1</span></td><td>192.168.1.<strong>0</strong></td><td>192.168.1.1</td><td>192.168.1.62</td><td>192.168.1.63</td><td>/26</td></tr>
+          <tr><td><span class="p pl">2</span></td><td>192.168.1.<strong>64</strong></td><td>192.168.1.65</td><td>192.168.1.126</td><td>192.168.1.127</td><td>/26</td></tr>
+          <tr><td><span class="p pl">3</span></td><td>192.168.1.<strong>128</strong></td><td>192.168.1.129</td><td>192.168.1.190</td><td>192.168.1.191</td><td>/26</td></tr>
+          <tr><td><span class="p pl">4</span></td><td>192.168.1.<strong>192</strong></td><td>192.168.1.193</td><td>192.168.1.254</td><td>192.168.1.255</td><td>/26</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ EXAMPLE 2 ══════════════════════ -->
+<section class="section" id="ex2">
+  <div class="container">
+    <div class="sec-head">🔢 Subnetting Example 2 <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.111)</span></div>
+    <p class="sec-sub">Divide 172.16.0.0/16 into 8 subnets</p>
+    <div class="hb hb-c">
+      <strong>📌 Problem</strong>
+      Network: <strong>172.16.0.0/16</strong> (Class B) · Required: <strong>8 subnets</strong>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">Example 2</span>
+<span class="cm"># Step 1: Borrowed bits for 8 subnets</span><br>
+2ⁿ ≥ 8  →  n = <span class="nm">3</span> bits<br><br>
+<span class="cm"># Step 2: New prefix = /16 + 3 = /19</span><br>
+New CIDR: <span class="vr">/19</span>  →  Mask: <span class="vr">255.255.224.0</span><br><br>
+<span class="cm"># Step 3: Hosts per subnet</span><br>
+Host bits = 19 total → 32-19 = 13 host bits<br>
+Hosts = 2^13 - 2 = <span class="nm">8,190</span> usable hosts<br><br>
+<span class="cm"># Step 4: Block size = 256 - 224 = 32</span><br>
+Block size: <span class="nm">32</span> (in 3rd octet)<br>
+    </div>
+    <div class="tw" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Subnet</th><th>Network ID</th><th>First Host</th><th>Last Host</th><th>Broadcast</th></tr></thead>
+        <tbody>
+          <tr><td><span class="p pa">1</span></td><td>172.16.0.0</td><td>172.16.0.1</td><td>172.16.31.254</td><td>172.16.31.255</td></tr>
+          <tr><td><span class="p pa">2</span></td><td>172.16.32.0</td><td>172.16.32.1</td><td>172.16.63.254</td><td>172.16.63.255</td></tr>
+          <tr><td><span class="p pa">3</span></td><td>172.16.64.0</td><td>172.16.64.1</td><td>172.16.95.254</td><td>172.16.95.255</td></tr>
+          <tr><td><span class="p pa">4</span></td><td>172.16.96.0</td><td>172.16.96.1</td><td>172.16.127.254</td><td>172.16.127.255</td></tr>
+          <tr><td><span class="p pa">5</span></td><td>172.16.128.0</td><td>172.16.128.1</td><td>172.16.159.254</td><td>172.16.159.255</td></tr>
+          <tr><td><span class="p pa">6</span></td><td>172.16.160.0</td><td>172.16.160.1</td><td>172.16.191.254</td><td>172.16.191.255</td></tr>
+          <tr><td><span class="p pa">7</span></td><td>172.16.192.0</td><td>172.16.192.1</td><td>172.16.223.254</td><td>172.16.223.255</td></tr>
+          <tr><td><span class="p pa">8</span></td><td>172.16.224.0</td><td>172.16.224.1</td><td>172.16.255.254</td><td>172.16.255.255</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ EXAMPLE 3 ══════════════════════ -->
+<section class="section" id="ex3">
+  <div class="container">
+    <div class="sec-head">🔢 Subnetting Example 3 <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.112)</span></div>
+    <p class="sec-sub">Given IP &amp; Mask — Find All Values</p>
+    <div class="hb hb-l">
+      <strong>📌 Problem</strong>
+      Given: <strong>192.168.10.130 / 255.255.255.192 (/26)</strong> · Find: Network ID, Broadcast, First &amp; Last Host, Number of Hosts
+    </div>
+    <div class="steps" style="margin-top:16px">
+      <div class="step"><div class="sn">1</div><div><h4>Identify the CIDR</h4><p>Mask 255.255.255.192 → 192 = 11000000 → 2 extra bits → /26</p></div></div>
+      <div class="step"><div class="sn">2</div><div><h4>Find block size</h4><p>256 − 192 = <strong>64</strong>. Subnets start at: 0, 64, 128, 192, ...</p></div></div>
+      <div class="step"><div class="sn">3</div><div><h4>Identify which subnet 130 falls in</h4><p>130 is between 128 and 191 → This IP is in the <strong>3rd subnet (128–191)</strong></p></div></div>
+      <div class="step"><div class="sn">4</div><div><h4>Calculate all values</h4><p>Network ID = 192.168.10.<strong>128</strong> &nbsp;|&nbsp; Broadcast = 192.168.10.<strong>191</strong></p></div></div>
+      <div class="step"><div class="sn">5</div><div><h4>Usable hosts</h4><p>2⁶ − 2 = <strong>62 usable hosts</strong> → 192.168.10.129 to 192.168.10.190</p></div></div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">Solution</span>
+Given IP:      <span class="vr">192.168.10.130</span><br>
+Subnet Mask:   <span class="vr">255.255.255.192</span>  (/26)<br>
+<span class="cm">─────────────────────────────────────</span><br>
+Network ID:    <span class="hl">192.168.10.128</span>   <span class="cm">(host bits all 0)</span><br>
+First Host:    <span class="st">192.168.10.129</span><br>
+Last Host:     <span class="st">192.168.10.190</span><br>
+Broadcast:     <span class="er">192.168.10.191</span>   <span class="cm">(host bits all 1)</span><br>
+<span class="cm">─────────────────────────────────────</span><br>
+Usable Hosts:  <span class="nm">62</span>  (2^6 - 2)<br>
+Subnet CIDR:   <span class="vr">/26</span><br>
+Block Size:    <span class="nm">64</span>  (256-192)
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NETWORK ID & BROADCAST ID ══════════════════════ -->
+<section class="section" id="netbcast">
+  <div class="container">
+    <div class="sec-head">📡 Network ID &amp; Broadcast ID <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.113)</span></div>
+    <p class="sec-sub">What They Are · Purpose · How to Calculate · Rules</p>
+    <div class="g2">
+      <div class="card" style="border-top:3px solid var(--lime)">
+        <h3>🔵 Network ID (Network Address)</h3>
+        <ul class="cl">
+          <li>✅ <strong>First address</strong> of any subnet</li>
+          <li>✅ All <strong>host bits = 0</strong></li>
+          <li>✅ Identifies the network itself</li>
+          <li>✅ Cannot be assigned to any device</li>
+          <li>✅ Used in routing tables</li>
+          <li>📌 Example: 192.168.1.<strong>0</strong> (last octet = 0)</li>
+          <li>📌 Example: 10.<strong>0.0.0</strong> (Class A)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red)">
+        <h3>📢 Broadcast ID (Broadcast Address)</h3>
+        <ul class="cl">
+          <li>✅ <strong>Last address</strong> of any subnet</li>
+          <li>✅ All <strong>host bits = 1</strong></li>
+          <li>✅ Used to send data to ALL hosts in subnet</li>
+          <li>✅ Cannot be assigned to any device</li>
+          <li>✅ All devices process broadcast packets</li>
+          <li>📌 Example: 192.168.1.<strong>255</strong> (last octet = 255)</li>
+          <li>📌 Example: 192.168.1.<strong>191</strong> for /26 subnet</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">Net &amp; Broadcast</span>
+<span class="cm"># For network 192.168.1.0/24</span><br>
+Network ID: <span class="vr">192.168.1.0</span>    <span class="cm">← first address (reserved)</span><br>
+First Host: <span class="st">192.168.1.1</span>    <span class="cm">← smallest usable</span><br>
+Last Host:  <span class="st">192.168.1.254</span>  <span class="cm">← largest usable</span><br>
+Broadcast:  <span class="er">192.168.1.255</span>  <span class="cm">← last address (reserved)</span><br><br>
+<span class="cm"># For subnet 192.168.1.64/26 (block=64)</span><br>
+Network ID: <span class="vr">192.168.1.64</span>   <span class="cm">← start of this subnet</span><br>
+First Host: <span class="st">192.168.1.65</span><br>
+Last Host:  <span class="st">192.168.1.126</span><br>
+Broadcast:  <span class="er">192.168.1.127</span>  <span class="cm">← end (64+64-1=127)</span><br><br>
+<span class="cm"># Rule: Always subtract 2 from total addresses</span><br>
+<span class="cm"># for the reserved Network ID + Broadcast ID</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IPv6 INTRO ══════════════════════ -->
+<section class="section" id="ipv6">
+  <div class="container">
+    <div class="sec-head">🆕 IPv6 Introduction <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.114)</span></div>
+    <p class="sec-sub">Why IPv6 · Format · Structure · Address Types</p>
+    <div class="card">
+      <h3>📖 Why IPv6 Was Created</h3>
+      <p>IPv4 provides only ~4.3 billion addresses. With billions of smartphones, IoT devices, TVs, and appliances joining the internet, <strong>IPv4 address exhaustion</strong> became a critical problem. IANA exhausted its IPv4 pool in 2011. IPv6 was designed to provide an essentially unlimited address space.</p>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3>🔢 IPv6 Address Format</h3>
+      <div class="ipv6-addr">
+        <span class="ipv6-grp">2001</span><span class="ipv6-sep">:</span><span class="ipv6-grp">0db8</span><span class="ipv6-sep">:</span><span class="ipv6-grp">85a3</span><span class="ipv6-sep">:</span><span class="ipv6-grp">0000</span><span class="ipv6-sep">:</span><span class="ipv6-grp">0000</span><span class="ipv6-sep">:</span><span class="ipv6-grp">8a2e</span><span class="ipv6-sep">:</span><span class="ipv6-grp">0370</span><span class="ipv6-sep">:</span><span class="ipv6-grp">7334</span>
+      </div>
+      <div class="ipv6-addr" style="background:rgba(163,255,0,0.06);border-color:rgba(163,255,0,0.3);color:var(--lime)">
+        2001:db8:85a3::8a2e:370:7334 &nbsp;<span style="color:var(--muted);font-size:0.8rem">(compressed form)</span>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:16px">
+      <div class="card">
+        <h3>📋 IPv6 Structure Rules</h3>
+        <ul class="cl">
+          <li>📏 128-bit address = 16 bytes = 32 hex digits</li>
+          <li>🔢 8 groups of 4 hex digits separated by colons (:)</li>
+          <li>0️⃣ Leading zeros in a group can be omitted: <code>0db8 → db8</code></li>
+          <li>⚡ Consecutive groups of all zeros replaced with <code>::</code> (once only)</li>
+          <li>🔡 Hex digits: 0-9 and a-f (case insensitive)</li>
+          <li>📊 Each group = 16 bits</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🏷️ IPv6 Address Types</h3>
+        <ul class="cl">
+          <li><span class="p pc">Unicast</span> One sender → One receiver</li>
+          <li><span class="p pa">Multicast</span> One sender → Multiple receivers (FF00::/8)</li>
+          <li><span class="p pl">Anycast</span> One sender → Nearest of many (routing optimization)</li>
+          <li><span class="p pg">Link-Local</span> FE80::/10 — auto-configured, LAN only</li>
+          <li><span class="p pi">Loopback</span> ::1 (equivalent to 127.0.0.1)</li>
+          <li><span class="p pr">Unspecified</span> :: (equivalent to 0.0.0.0)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">IPv6 Examples</span>
+<span class="cm"># Full vs Compressed IPv6</span><br>
+Full:       <span class="vr">2001:0db8:0000:0000:0000:0000:0000:0001</span><br>
+Compressed: <span class="vr">2001:db8::1</span>  <span class="cm">(:: = consecutive zeros)</span><br><br>
+<span class="cm"># Special IPv6 Addresses</span><br>
+<span class="st">::1</span>         = Loopback (localhost)<br>
+<span class="st">FE80::/10</span>   = Link-local (auto-configured)<br>
+<span class="st">FC00::/7</span>    = Unique local (private, RFC 4193)<br>
+<span class="st">FF00::/8</span>    = Multicast<br>
+<span class="st">2001::/32</span>   = Teredo tunneling<br>
+<span class="st">2002::/16</span>   = 6to4 tunneling<br><br>
+<span class="cm"># IPv6 + Port in URLs</span><br>
+http://[<span class="vr">2001:db8::1</span>]:8080/path
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IPv6 FEATURES ══════════════════════ -->
+<section class="section" id="ipv6feat">
+  <div class="container">
+    <div class="sec-head">⭐ IPv6 Features <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.115)</span></div>
+    <p class="sec-sub">Improvements over IPv4 · New Capabilities</p>
+    <div class="g3">
+      <div class="card" style="border-top:3px solid var(--cyan)">
+        <div style="font-size:1.8rem;margin-bottom:8px">♾️</div>
+        <h3>Huge Address Space</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">2¹²⁸ = 340 undecillion addresses. Every grain of sand on Earth could have billions of IPs.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--lime)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🔄</div>
+        <h3>Auto-Configuration (SLAAC)</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Stateless Address Auto-Configuration — devices generate their own IP without DHCP server.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--amber)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🔒</div>
+        <h3>Built-in IPSec</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Security (IPSec) is mandatory in IPv6 — all traffic can be encrypted and authenticated natively.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div style="font-size:1.8rem;margin-bottom:8px">⚡</div>
+        <h3>No Broadcast</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">IPv6 eliminates broadcast. Uses multicast and anycast instead — reduces network overhead significantly.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--indigo)">
+        <div style="font-size:1.8rem;margin-bottom:8px">📦</div>
+        <h3>Simplified Header</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">IPv6 header is simpler (40 bytes fixed) vs IPv4 (20-60 bytes variable). Faster router processing.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--pink)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🏃</div>
+        <h3>Mobility Support</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Mobile IPv6 allows devices to move between networks while maintaining the same IP address.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🔀</div>
+        <h3>No NAT Needed</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Enough addresses for every device to have a unique public IP — NAT is unnecessary with IPv6.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--cyan)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🎯</div>
+        <h3>QoS (Flow Labels)</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Flow label field allows routers to identify and handle packets belonging to the same flow for QoS.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--lime)">
+        <div style="font-size:1.8rem;margin-bottom:8px">🔗</div>
+        <h3>Neighbour Discovery (NDP)</h3>
+        <p style="font-size:0.82rem;color:var(--muted)">Replaces ARP. Uses ICMPv6 messages for neighbour discovery, router discovery, and auto-config.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IPv4 vs IPv6 ══════════════════════ -->
+<section class="section" id="4vs6">
+  <div class="container">
+    <div class="sec-head">⚔️ IPv4 vs IPv6 <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.116)</span></div>
+    <p class="sec-sub">Complete Comparison · Differences · Migration</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Feature</th><th>IPv4</th><th>IPv6</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Address Length</strong></td><td>32 bits</td><td>128 bits</td></tr>
+          <tr><td><strong>Address Format</strong></td><td>192.168.1.1 (dotted decimal)</td><td>2001:db8::1 (hexadecimal)</td></tr>
+          <tr><td><strong>Total Addresses</strong></td><td>~4.3 billion (2³²)</td><td>~340 undecillion (2¹²⁸)</td></tr>
+          <tr><td><strong>Address Config</strong></td><td>Manual or DHCP</td><td>SLAAC (auto) or DHCPv6</td></tr>
+          <tr><td><strong>Security</strong></td><td>IPSec optional</td><td>IPSec built-in (mandatory)</td></tr>
+          <tr><td><strong>Header Size</strong></td><td>20–60 bytes (variable)</td><td>40 bytes (fixed)</td></tr>
+          <tr><td><strong>Broadcast</strong></td><td>✅ Yes (ARP uses broadcast)</td><td>❌ No (uses multicast/anycast)</td></tr>
+          <tr><td><strong>NAT Required?</strong></td><td>✅ Usually yes</td><td>❌ Not needed</td></tr>
+          <tr><td><strong>Fragmentation</strong></td><td>By routers or source</td><td>Only by source host</td></tr>
+          <tr><td><strong>Checksum</strong></td><td>In header</td><td>No IP-level checksum (relies on transport)</td></tr>
+          <tr><td><strong>Address Types</strong></td><td>Unicast, Broadcast, Multicast</td><td>Unicast, Multicast, Anycast</td></tr>
+          <tr><td><strong>Loopback</strong></td><td>127.0.0.1</td><td>::1</td></tr>
+          <tr><td><strong>Private Range</strong></td><td>10.x, 172.16.x, 192.168.x</td><td>FC00::/7 (Unique Local)</td></tr>
+          <tr><td><strong>Adoption</strong></td><td>Widely deployed (legacy)</td><td>Growing (33%+ of Google traffic)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ NAT ══════════════════════ -->
+<section class="section" id="nat">
+  <div class="container">
+    <div class="sec-head">🔀 NAT — Network Address Translation <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.117)</span></div>
+    <p class="sec-sub">What is NAT · How It Works · Types · Benefits · Limitations</p>
+    <div class="card">
+      <h3>📖 Definition</h3>
+      <p><strong>NAT (Network Address Translation)</strong> is the process of mapping <strong>private IP addresses to one (or more) public IP addresses</strong> as packets travel through a router/firewall. It allows many devices with private IPs to share a single public IP address for internet access — solving IPv4 exhaustion.</p>
+    </div>
+    <div class="nat-diagram" style="margin-top:16px">
+      <h4 style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--lime);margin-bottom:18px;text-transform:uppercase;letter-spacing:1px">🔀 NAT in Action — Home Network</h4>
+      <div style="overflow-x:auto">
+        <div class="nat-row">
+          <div>
+            <div class="nat-box" style="margin-bottom:6px;border-color:rgba(163,255,0,0.3)">
+              <div style="color:var(--lime);font-weight:700">PC 1</div>
+              <div style="color:var(--muted)">192.168.1.10</div>
+            </div>
+            <div class="nat-box" style="margin-bottom:6px;border-color:rgba(163,255,0,0.3)">
+              <div style="color:var(--lime);font-weight:700">Phone</div>
+              <div style="color:var(--muted)">192.168.1.20</div>
+            </div>
+            <div class="nat-box" style="border-color:rgba(163,255,0,0.3)">
+              <div style="color:var(--lime);font-weight:700">Laptop</div>
+              <div style="color:var(--muted)">192.168.1.30</div>
+            </div>
+          </div>
+          <div class="nat-arrow">→</div>
+          <div class="nat-router">
+            🔀 HOME ROUTER<br>
+            (NAT)<br>
+            <span style="font-size:0.68rem;font-weight:400">Private: 192.168.1.1<br>Public: 203.0.113.5</span>
+          </div>
+          <div class="nat-arrow">→</div>
+          <div class="nat-box" style="border-color:rgba(0,229,255,0.4)">
+            <div style="color:var(--cyan);font-weight:700">🌍 INTERNET</div>
+            <div style="color:var(--muted);font-size:0.7rem">Sees only:<br>203.0.113.5</div>
+          </div>
+          <div class="nat-arrow">→</div>
+          <div class="nat-box" style="border-color:rgba(0,229,255,0.3)">
+            <div style="color:var(--cyan);font-weight:700">Web Server</div>
+            <div style="color:var(--muted)">142.250.80.14</div>
+          </div>
+        </div>
+      </div>
+      <div class="hb hb-l" style="margin-top:0">
+        <strong>💡 How NAT works here</strong>
+        All 3 devices use private IPs (192.168.1.x). When any device accesses the internet, the router replaces the private source IP with the public IP (203.0.113.5) and tracks the mapping. Responses come back to 203.0.113.5 and the router forwards them to the correct private device.
+      </div>
+    </div>
+    <div class="g3" style="margin-top:16px">
+      <div class="card">
+        <h3>📋 Types of NAT</h3>
+        <ul class="cl" style="font-size:0.83rem">
+          <li><span class="p pl">Static NAT</span> 1:1 mapping (one private → one public)</li>
+          <li><span class="p pc">Dynamic NAT</span> Pool of public IPs, assigned dynamically</li>
+          <li><span class="p pa">PAT / NAT Overload</span> Many:1 — uses port numbers to distinguish (most common, used in homes)</li>
+          <li><span class="p pi">DNAT</span> Destination NAT — redirects incoming traffic (port forwarding)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>✅ NAT Advantages</h3>
+        <ul class="cl" style="font-size:0.83rem">
+          <li>✅ Conserves public IPv4 addresses</li>
+          <li>✅ Hides internal network topology</li>
+          <li>✅ Adds layer of security (implicit firewall)</li>
+          <li>✅ Multiple devices share one public IP</li>
+          <li>✅ Transparent to most applications</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>❌ NAT Limitations</h3>
+        <ul class="cl" style="font-size:0.83rem">
+          <li>❌ Breaks end-to-end connectivity</li>
+          <li>❌ Complicates some protocols (FTP, SIP)</li>
+          <li>❌ Adds latency (translation overhead)</li>
+          <li>❌ Not a true security solution</li>
+          <li>❌ Makes IPv6 deployment less urgent</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code" style="margin-top:16px">
+      <span class="ctag">NAT Commands</span>
+<span class="cm"># View NAT translations (Cisco)</span><br>
+show ip nat translations<br>
+show ip nat statistics<br><br>
+<span class="cm"># Linux NAT with iptables (PAT)</span><br>
+<span class="fn">iptables</span> -t nat -A POSTROUTING -o eth0 -j MASQUERADE<br>
+<span class="fn">iptables</span> -A FORWARD -i eth1 -o eth0 -j ACCEPT<br><br>
+<span class="cm"># Port forwarding (DNAT) - forward port 80 to internal server</span><br>
+<span class="fn">iptables</span> -t nat -A PREROUTING -p tcp --dport <span class="nm">80</span> <span class="kw">-j</span> DNAT \<br>
+  --to-destination <span class="st">192.168.1.100:80</span><br><br>
+<span class="cm"># View NAT table</span><br>
+<span class="fn">iptables</span> -t nat -L -n -v
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ REAL ISP EXAMPLE ══════════════════════ -->
+<section class="section" id="isp">
+  <div class="container">
+    <div class="sec-head">🌐 Real ISP Example <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.118)</span></div>
+    <p class="sec-sub">How an ISP Assigns IPs · Subnetting in Practice · End-to-End Flow</p>
+    <div class="hb hb-c">
+      <strong>🎯 Real-World Scenario</strong>
+      An ISP owns 203.0.113.0/24 (256 addresses). They need to allocate IP blocks to customers: 4 large businesses, 8 small businesses, and residential users. How do they subnet it?
+    </div>
+    <div class="steps" style="margin-top:20px">
+      <div class="step"><div class="sn">1</div><div><h4>ISP's IP Block</h4><p>ISP owns 203.0.113.0/24 from Regional Internet Registry (RIR like RIPE, ARIN, APNIC). Total 256 IPs.</p></div></div>
+      <div class="step"><div class="sn">2</div><div><h4>Large Business Allocation (/26)</h4><p>4 large businesses need ~60 hosts each → Use /26 (62 hosts per subnet). Assign 203.0.113.0/26, 203.0.113.64/26, 203.0.113.128/26, 203.0.113.192/26</p></div></div>
+      <div class="step"><div class="sn">3</div><div><h4>Customer Receives Block</h4><p>Business A gets 203.0.113.0/26. Their router WAN interface uses 203.0.113.1. All internet traffic leaves via this public IP.</p></div></div>
+      <div class="step"><div class="sn">4</div><div><h4>Inside the Business — Private NAT</h4><p>Inside the office, private 192.168.10.0/24 network. 254 devices (PCs, printers, phones) all share the one public IP via NAT/PAT.</p></div></div>
+      <div class="step"><div class="sn">5</div><div><h4>Residential Users</h4><p>Home users get dynamic public IPs from ISP's larger pool. Their home router does NAT — all family devices share one public IP.</p></div></div>
+      <div class="step"><div class="sn">6</div><div><h4>Packet Journey</h4><p>Your PC (192.168.1.5) → Home Router NAT (203.0.113.45) → ISP Router → Internet Backbone → Destination Server</p></div></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>🏢 Complete Network Diagram Example</h3>
+      <div class="code">
+        <span class="ctag">Network Map</span>
+INTERNET (BGP Backbone)<br>
+     │<br>
+<span class="cm">     ▼</span><br>
+ISP Router (203.0.113.0/24)<br>
+     │<br>
+<span class="cm">     ├──── Business A (203.0.113.0/26)  ──→ WAN port: 203.0.113.1</span><br>
+<span class="cm">     │                                         └── LAN: 10.0.0.0/8 (NAT)</span><br>
+<span class="cm">     ├──── Business B (203.0.113.64/26) ──→ WAN port: 203.0.113.65</span><br>
+<span class="cm">     │                                         └── LAN: 172.16.0.0/16 (NAT)</span><br>
+<span class="cm">     ├──── Residential DHCP Pool</span><br>
+<span class="cm">     │    (203.0.113.200–203.0.113.250)</span><br>
+<span class="cm">     │    ├── Home A: 203.0.113.200 → 192.168.1.0/24 (NAT)</span><br>
+<span class="cm">     │    └── Home B: 203.0.113.201 → 192.168.0.0/24 (NAT)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ IP PROBLEMS ══════════════════════ -->
+<section class="section" id="problems">
+  <div class="container">
+    <div class="sec-head">🧮 IP Address Problems <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.119)</span></div>
+    <p class="sec-sub">Practice Problems · Solutions · Exam-Style Questions</p>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-num">P1</div>Given 10.0.0.0/8, how many hosts are possible?</div>
+      <div class="qa-a">Class A network. Calculate total host addresses.</div>
+      <div class="qa-ans"><span>✅ Solution:</span> Host bits = 32 - 8 = 24 bits. Hosts = 2²⁴ - 2 = <strong>16,777,214</strong> usable hosts. Subnet mask = 255.0.0.0. First host = 10.0.0.1, Last host = 10.255.255.254, Broadcast = 10.255.255.255</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-num">P2</div>Subnet 192.168.5.0/24 into 8 equal subnets. Show all details.</div>
+      <div class="qa-a">Borrow bits for 8 subnets, find new mask, block size, and list all subnets.</div>
+      <div class="qa-ans"><span>✅ Solution:</span> 2ⁿ ≥ 8 → n=3 bits borrowed → /27 (255.255.255.224). Block = 256-224 = 32. Hosts = 2⁵-2 = 30. Subnets: .0, .32, .64, .96, .128, .160, .192, .224 (all /27)</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-num">P3</div>IP: 172.16.45.200 / Mask: 255.255.240.0 — Find Network ID, Broadcast, First &amp; Last host.</div>
+      <div class="qa-a">255.255.240.0 = /20. 240 = 11110000 → block size = 256-240 = 16 in 3rd octet.</div>
+      <div class="qa-ans"><span>✅ Solution:</span> Block = 16. 45 ÷ 16 = 2 remainder 13. Subnet starts at 32 (2×16). Network ID = 172.16.32.0. Broadcast = 172.16.47.255. First host = 172.16.32.1. Last host = 172.16.47.254. Hosts = 2¹² - 2 = 4,094</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-num">P4</div>How many subnets and hosts if you use /28 from a /24 network?</div>
+      <div class="qa-a">Borrowed bits = 28-24 = 4. Calculate subnets and hosts.</div>
+      <div class="qa-ans"><span>✅ Solution:</span> Borrowed bits = 28-24 = 4. Subnets = 2⁴ = <strong>16 subnets</strong>. Host bits = 32-28 = 4. Hosts = 2⁴-2 = <strong>14 hosts per subnet</strong>. Block size = 256-240 = 16. Mask = 255.255.255.240</div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q"><div class="qa-num">P5</div>Convert IPv6 2001:0db8:0000:0000:0001:0000:0000:0001 to compressed form.</div>
+      <div class="qa-a">Apply IPv6 compression rules: remove leading zeros, replace longest consecutive all-zero groups with ::</div>
+      <div class="qa-ans"><span>✅ Solution:</span> Step 1 - Remove leading zeros: 2001:db8:0:0:1:0:0:1. Step 2 - Find longest run of consecutive :0: groups — the two groups at positions 3-4 and 6-7. Replace first longest run: <strong>2001:db8::1:0:0:1</strong>. (:: can only be used once)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FULL REVISION PAGE ══════════════════════ -->
+<section class="section" id="revision">
+  <div class="container">
+    <div class="sec-head">📚 Full Revision Page <span style="font-size:1rem;color:var(--muted);font-family:'Space Mono',monospace">(P.120)</span></div>
+    <p class="sec-sub">Complete Summary · All Formulas · Key Facts · Quick Reference</p>
+
+    <!-- Master Summary Table -->
+    <div class="card">
+      <h3>📋 IP Classes — Complete Summary Table</h3>
+      <div class="tw" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Class</th><th>Range</th><th>Default Mask</th><th>CIDR</th><th>Net Bits</th><th>Host Bits</th><th>Max Hosts</th><th>Private Range</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><span class="p pr">A</span></td><td>1–126</td><td>255.0.0.0</td><td>/8</td><td>8</td><td>24</td><td>16,777,214</td><td>10.0.0.0/8</td><td>Large orgs</td></tr>
+            <tr><td><span class="p pa">B</span></td><td>128–191</td><td>255.255.0.0</td><td>/16</td><td>16</td><td>16</td><td>65,534</td><td>172.16.0.0/12</td><td>Medium orgs</td></tr>
+            <tr><td><span class="p pg">C</span></td><td>192–223</td><td>255.255.255.0</td><td>/24</td><td>24</td><td>8</td><td>254</td><td>192.168.0.0/16</td><td>Small networks</td></tr>
+            <tr><td><span class="p pi">D</span></td><td>224–239</td><td>N/A</td><td>N/A</td><td>—</td><td>—</td><td>N/A</td><td>N/A</td><td>Multicast</td></tr>
+            <tr><td><span class="p pp">E</span></td><td>240–255</td><td>N/A</td><td>N/A</td><td>—</td><td>—</td><td>N/A</td><td>N/A</td><td>Experimental</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Formulas -->
+    <div style="margin-top:20px">
+      <h3 style="font-family:'Space Mono',monospace;font-size:0.9rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">🧮 ALL SUBNETTING FORMULAS</h3>
+      <div class="g2">
+        <div class="formula"><p style="font-size:0.73rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)">Subnets</p><div class="f">2ⁿ</div><p>n = borrowed host bits</p></div>
+        <div class="formula"><p style="font-size:0.73rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)">Usable Hosts</p><div class="f">2ʰ − 2</div><p>h = remaining host bits</p></div>
+        <div class="formula"><p style="font-size:0.73rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)">Block Size</p><div class="f">256 − last mask octet</div><p>e.g. 256-192=64</p></div>
+        <div class="formula"><p style="font-size:0.73rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)">New CIDR</p><div class="f">old_prefix + n</div><p>e.g. /24 + 2 = /26</p></div>
+      </div>
+    </div>
+
+    <!-- Key Facts Cheat Sheet -->
+    <div class="card" style="margin-top:20px">
+      <h3>⚡ Key Facts — Memorise These!</h3>
+      <div class="code">
+        <span class="ctag">Cheat Sheet</span>
+<span class="cm">━━━━━━━━━━━━━ IP CLASSES ━━━━━━━━━━━━━</span><br>
+Class A: <span class="vr">1-126</span>   · Mask: /8  · Hosts: 16.7M<br>
+Class B: <span class="vr">128-191</span> · Mask: /16 · Hosts: 65,534<br>
+Class C: <span class="vr">192-223</span> · Mask: /24 · Hosts: 254<br>
+Class D: <span class="vr">224-239</span> · Multicast<br>
+Class E: <span class="vr">240-255</span> · Experimental<br>
+<span class="vr">127.x.x.x</span> = Loopback (localhost)<br><br>
+<span class="cm">━━━━━━━━━━ PRIVATE RANGES ━━━━━━━━━━</span><br>
+<span class="st">10.0.0.0/8</span>       = Class A private<br>
+<span class="st">172.16.0.0/12</span>    = Class B private<br>
+<span class="st">192.168.0.0/16</span>   = Class C private ← HOME<br><br>
+<span class="cm">━━━━━━━ SUBNET MASKS TABLE ━━━━━━━</span><br>
+/24 → <span class="nm">255.255.255.0</span>   · Hosts: 254<br>
+/25 → <span class="nm">255.255.255.128</span> · Hosts: 126<br>
+/26 → <span class="nm">255.255.255.192</span> · Hosts:  62<br>
+/27 → <span class="nm">255.255.255.224</span> · Hosts:  30<br>
+/28 → <span class="nm">255.255.255.240</span> · Hosts:  14<br>
+/29 → <span class="nm">255.255.255.248</span> · Hosts:   6<br>
+/30 → <span class="nm">255.255.255.252</span> · Hosts:   2<br><br>
+<span class="cm">━━━━━━━━━ IPv4 vs IPv6 ━━━━━━━━━</span><br>
+IPv4: <span class="vr">32 bits</span>  · 4.3 billion addresses<br>
+IPv6: <span class="vr">128 bits</span> · 340 undecillion addresses<br>
+IPv6 loopback: <span class="vr">::1</span>  (like 127.0.0.1)<br>
+IPv6 link-local: <span class="vr">FE80::/10</span><br><br>
+<span class="cm">━━━━━━━━ IMPORTANT RULES ━━━━━━━━</span><br>
+Network ID = all host bits <span class="nm">0</span><br>
+Broadcast  = all host bits <span class="nm">1</span><br>
+Usable hosts = all addresses between those two<br>
+Always subtract <span class="nm">2</span> for Net ID + Broadcast<br>
+      </div>
+    </div>
+
+    <!-- Linux Commands Reference -->
+    <div style="margin-top:26px">
+      <h3 style="font-family:'Space Mono',monospace;font-size:0.9rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">🐧 Linux IP &amp; Subnet Commands</h3>
+      <div class="g2">
+        <div class="card">
+          <h3>🔍 IP Info &amp; Diagnostics</h3>
+          <div class="code">
+            <span class="ctag">bash</span>
+<span class="cm"># Show all IP addresses</span><br>
+<span class="fn">ip</span> addr show<br>
+<span class="fn">ip</span> -4 addr   <span class="cm"># IPv4 only</span><br>
+<span class="fn">ip</span> -6 addr   <span class="cm"># IPv6 only</span><br><br>
+<span class="cm"># Show routing table</span><br>
+<span class="fn">ip</span> route show<br>
+<span class="fn">ip</span> -6 route  <span class="cm"># IPv6 routes</span><br><br>
+<span class="cm"># Ping (IPv4 / IPv6)</span><br>
+<span class="fn">ping</span> <span class="st">192.168.1.1</span><br>
+<span class="fn">ping6</span> <span class="st">fe80::1</span><br><br>
+<span class="cm"># Show subnet info for interface</span><br>
+<span class="fn">ip</span> addr show eth0<br>
+<span class="fn">ifconfig</span> eth0
+          </div>
+        </div>
+        <div class="card">
+          <h3>🧮 Subnet Calculation Tools</h3>
+          <div class="code">
+            <span class="ctag">bash</span>
+<span class="cm"># Install ipcalc (subnet calculator)</span><br>
+<span class="fn">apt</span> install ipcalc<br><br>
+<span class="cm"># Calculate subnet details</span><br>
+<span class="fn">ipcalc</span> <span class="st">192.168.1.0/26</span><br>
+<span class="cm"># Shows: Netmask, Network, Broadcast</span><br>
+<span class="cm">#        HostMin, HostMax, Hosts/Net</span><br><br>
+<span class="cm"># ipcalc with IP + Mask</span><br>
+<span class="fn">ipcalc</span> <span class="st">10.0.0.0</span> <span class="nm">255.255.255.192</span><br><br>
+<span class="cm"># sipcalc for more detailed output</span><br>
+<span class="fn">apt</span> install sipcalc<br>
+<span class="fn">sipcalc</span> <span class="st">172.16.0.0/20</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔧 IP Configuration</h3>
+          <div class="code">
+            <span class="ctag">bash</span>
+<span class="cm"># Add IP address to interface</span><br>
+<span class="fn">ip</span> addr add <span class="vr">192.168.1.100/24</span> dev eth0<br><br>
+<span class="cm"># Delete IP address</span><br>
+<span class="fn">ip</span> addr del <span class="vr">192.168.1.100/24</span> dev eth0<br><br>
+<span class="cm"># Add default gateway</span><br>
+<span class="fn">ip</span> route add default via <span class="vr">192.168.1.1</span><br><br>
+<span class="cm"># Add static route</span><br>
+<span class="fn">ip</span> route add <span class="vr">10.0.0.0/8</span> via <span class="vr">192.168.1.254</span><br><br>
+<span class="cm"># Flush all IPs on interface</span><br>
+<span class="fn">ip</span> addr flush dev eth0
+          </div>
+        </div>
+        <div class="card">
+          <h3>🌐 Network Discovery</h3>
+          <div class="code">
+            <span class="ctag">bash</span>
+<span class="cm"># Scan subnet for live hosts</span><br>
+<span class="fn">nmap</span> -sn <span class="st">192.168.1.0/24</span><br><br>
+<span class="cm"># Show ARP cache (IP → MAC)</span><br>
+<span class="fn">arp</span> -n<br>
+<span class="fn">ip</span> neigh show<br><br>
+<span class="cm"># Traceroute to destination</span><br>
+<span class="fn">traceroute</span> <span class="st">8.8.8.8</span><br><br>
+<span class="cm"># Who owns a public IP (WHOIS)</span><br>
+<span class="fn">whois</span> <span class="st">203.0.113.5</span><br><br>
+<span class="cm"># Check what network you're on</span><br>
+<span class="fn">ip</span> addr | grep inet
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Key Takeaways -->
+    <div style="background:linear-gradient(135deg,rgba(163,255,0,0.1),rgba(0,229,255,0.06));border:2px solid rgba(163,255,0,0.35);border-radius:20px;padding:32px;margin-top:30px;text-align:center;">
+      <div style="font-family:'Raleway',sans-serif;font-size:1.5rem;font-weight:900;color:var(--lime);margin-bottom:14px">🎓 UNIT 6 — KEY TAKEAWAYS</div>
+      <div class="g3" style="text-align:left;margin-top:16px">
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--lime)">📌 IP Address</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">32-bit unique identifier. Logical address assigned by software. Changes per network.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--cyan)">📌 Subnetting</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">Divides networks. Borrow host bits. Subnets=2ⁿ, Hosts=2ʰ-2. Block=256-mask.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--amber)">📌 Private IPs</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">10.x, 172.16-31.x, 192.168.x — not routable. NAT translates to public.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--green)">📌 IPv6</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">128-bit, hex, colons. Solves IPv4 exhaustion. Built-in security. No broadcast.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--indigo)">📌 CIDR</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">/24 = 24 network bits. Flexible allocation. Replaces classful addressing.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:14px">
+          <strong style="color:var(--pink)">📌 NAT</strong><br>
+          <span style="font-size:0.82rem;color:var(--muted)">Maps private IPs to public. Conserves IPv4. Many devices share one public IP.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="f-brand">IP ADDRESSING &amp; SUBNETTING — UNIT 6</div>
+  <p>🧮 Pages 96–120 · 25 Topics · IPv4 · IPv6 · Subnetting · CIDR · NAT · Linux Commands</p>
+  <p style="margin-top:8px;font-size:0.78rem;opacity:0.4">RFC 791 (IPv4) · RFC 2460 (IPv6) · RFC 1918 (Private) · RFC 4632 (CIDR)</p>
+</footer>
+
+</body>
+</html>
